@@ -37,7 +37,7 @@ stop_server() {
 trap stop_server EXIT
 
 wait_for() { # url
-  for _ in $(seq 60); do curl -s -o /dev/null "$1" && return 0; sleep 0.5; done
+  for _ in $(seq 60); do curl -s -m 2 -o /dev/null "$1" && return 0; sleep 0.5; done
   echo "server did not answer at $1"; return 1
 }
 
@@ -106,13 +106,16 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
   [ -n "$LINKDING_TOKEN" ] && [ -n "$LINKDING_TOKEN_OTHER" ] && [ -n "$LINKDING_TOKEN_JOBS" ] || { echo "could not make the parity users on the port"; exit 1; }
   export LINKDING_TOKEN LINKDING_TOKEN_OTHER LINKDING_TOKEN_JOBS
   # The profile has no API in either app: the original's accounts were set up by its shell script, these by the port's own settings function.
-  change_profile() { # token favicons snapshots
-    curl -s -X POST -H "Authorization: Bearer $1" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
+  change_profile() { # username favicons snapshots: a page's call, so it takes a signed-in session
+    local session
+    session="$(curl -s -X POST "$LINKDING_URL/__jac/auth/login" -d "{\"username\":\"$1\",\"password\":\"parity-pass\"}" \
+      | sed -n 's/.*"token": *"\([0-9a-f]*\)".*/\1/p')"
+    curl -sf -X POST -H "Authorization: Bearer $session" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
       -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2}}" >/dev/null
   }
-  change_profile "$LINKDING_TOKEN" false
-  change_profile "$LINKDING_TOKEN_OTHER" false
-  change_profile "$LINKDING_TOKEN_JOBS" true
+  change_profile parity false
+  change_profile parity2 false
+  change_profile parity3 true
 fi
 
 cd "$here"

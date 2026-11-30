@@ -22,8 +22,8 @@ def reply_field_errors(errors: dict[str, list[str]]) -> ApiReply;
 """The 405 reply for a request whose method the route does not take."""
 def reply_not_allowed(method: str) -> ApiReply;
 
-"""The 400 reply for a body that is not a JSON object."""
-def reply_not_a_dictionary -> ApiReply;
+"""The 400 reply for a body that no object can be read from: one that is not text or not JSON, or JSON of another kind."""
+def reply_bad_body(body: str | None) -> ApiReply;
 
 """A 200 reply that is a file: the transport sends the bytes (base64 text) with `content_type`, as a download named `filename` unless that is empty."""
 def reply_file(content_type: str, data: str, filename: str) -> ApiReply;

@@ -61,3 +61,16 @@ test "only a request that is not a GET and outside the API and the runtime takes
     assert not asked("GET", "/register");
     assert not asked("POST", "/api/tags/") and not asked("POST", "/__jac/auth/login");
 }
+
+test "a content length that is not a number announces no body" {
+    assert body_length("12") == 12;
+    for header in ["", "abc", "1.5", "12abc", "0x10", "-1"] {
+        assert body_length(header) == 0, header;
+    }
+}
+
+test "a body that is not UTF-8 has no text" {
+    assert body_text(b"{}") == "{}";
+    assert body_text(b"") == "";
+    assert body_text(b"\xff\xfe") is None;
+}

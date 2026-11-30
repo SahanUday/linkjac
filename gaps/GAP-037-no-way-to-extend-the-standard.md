@@ -48,5 +48,7 @@ Major, not blocker. A blocker means the milestone's work cannot be done at all; 
 
 M6 note (2026-11-26), our own faults in the stand-in, run on the served app: a request body that is not UTF-8 and a `Content-Length` that is not a number each close the connection with no reply (`curl` exit 52); the server goes on answering. Not run against linkding.
 
+Fixed in the stand-in 2026-11-30: both are answered as linkding answers them (`parity/test_api_bad_requests.py`; the null the first fix needed to send is refused, GAP-060).
+
 ## Cause
 Unknown.

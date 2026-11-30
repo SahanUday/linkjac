@@ -72,6 +72,13 @@ def eventually(read, seconds=40):
     return read()
 
 
+def port_session(username):
+    """The token of a signed-in session of the port, which its pages and command line act with (an API token opens /api/ only)."""
+    response = httpx.post(f"{BASE_URL}/__jac/auth/login", json={"username": username, "password": "parity-pass"}, timeout=20)
+    assert response.status_code == 200, response.text
+    return response.json()["data"]["token"]
+
+
 class WebNetscape:
     """The original's import form and export view, used through a signed-in browser session."""
 
@@ -102,12 +109,12 @@ class WebNetscape:
 
 
 class CliNetscape:
-    """The port's command-line app, which signs in with the parity user's token."""
+    """The port's command-line app, which acts with a signed-in session of a parity user."""
 
-    def __init__(self, program, tmp_path, token=TOKEN):
+    def __init__(self, program, tmp_path, username="parity"):
         self.program = program
         self.tmp_path = tmp_path
-        self.env = {**os.environ, "JAC_REMOTE_API": BASE_URL, "JAC_REMOTE_TOKEN": token}
+        self.env = {**os.environ, "JAC_REMOTE_API": BASE_URL, "JAC_REMOTE_TOKEN": port_session(username)}
 
     def run(self, *args):
         done = subprocess.run([self.program, *args], env=self.env, capture_output=True, text=True, timeout=120)
@@ -142,7 +149,7 @@ def netscape_jobs(tmp_path):
     """The same import and export, for the account whose profile wants favicons and snapshots."""
     program = os.environ.get("PARITY_CLI", "")
     if program:
-        yield CliNetscape(program, tmp_path, TOKEN_JOBS)
+        yield CliNetscape(program, tmp_path, "parity3")
     else:
         driver = WebNetscape("parity3")
         yield driver

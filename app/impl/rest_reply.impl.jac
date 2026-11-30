@@ -20,7 +20,15 @@ impl reply_not_allowed(method: str) -> ApiReply {
     return reply_detail(405, f"Method \"{method}\" not allowed.");
 }
 
-impl reply_not_a_dictionary -> ApiReply {
+impl reply_bad_body(body: str | None) -> ApiReply {
+    if body is None {
+        return reply_detail(400, "JSON parse error - the body is not UTF-8 text");
+    }
+    try {
+        json.loads(body);
+    } except ValueError as fault {
+        return reply_detail(400, f"JSON parse error - {fault}");
+    }
     return reply_field_errors({"non_field_errors": ["Invalid data. Expected a dictionary."]});
 }
 

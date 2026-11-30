@@ -8,7 +8,7 @@ def list_tags_reply(call: ApiCall, owner: Root) -> ApiReply {
 def create_tag_reply(call: ApiCall, owner: Root) -> ApiReply {
     given = body_object(call);
     if given is None {
-        return reply_not_a_dictionary();
+        return reply_bad_body(call.body);
     }
     if "name" not in given {
         return reply_field_errors({"name": ["This field is required."]});

@@ -1,4 +1,4 @@
-impl handle(method: str, path: str, query: str, body: str, origin: str) -> ApiReply {
+impl handle(method: str, path: str, query: str, origin: str, body: str | None = None) -> ApiReply {
     call = make_call(method, path, query, body, origin);
     if not call.segments {
         return reply_not_found();
@@ -15,7 +15,9 @@ impl handle(method: str, path: str, query: str, body: str, origin: str) -> ApiRe
     return reply_not_found();
 }
 
-impl handle_public(method: str, path: str, query: str, body: str, origin: str) -> ApiReply {
+impl handle_public(
+    method: str, path: str, query: str, origin: str, body: str | None = None
+) -> ApiReply {
     if path.startswith("/static/") {
         return static_route(method, path);
     }

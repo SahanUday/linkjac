@@ -3,7 +3,7 @@ id: GAP-059
 title: An auth plugin is not told which endpoint is asked for, so it cannot limit an API token to the API
 kind: limitation
 severity: major
-status: open
+status: worked-around
 area: auth
 milestone: M6
 found: 2026-11-26
@@ -29,7 +29,13 @@ curl -s -X POST http://127.0.0.1:8011/__jac/call/api/admin/export_bookmarks -H "
 The docs promise no more than `caller(headers)`, so a limitation: the plugin (or the endpoint) should be able to tell kinds of credential apart, for example by being given the endpoint, or by an endpoint asking which kind signed its caller in.
 
 ## Workaround
-None. The command-line app and the parity runner use an API token on `:protect` endpoints today. Not tried: the transport refusing `Token` outside `/api/` (it cannot tell a key from a session under `Bearer`).
+Closed in the port on 2026-11-30 by the transport and the auth plugin together, which works only because both are ours. The bridge marks every request under `/api/` with a header (`x-linkjac-api`, library `token_header`) and removes that header from whatever a client sends; `plugins/linkauth` takes an API token only on a marked request, under either keyword, and takes a signed-in session anywhere (`WORKAROUND(GAP-059)` in `libraries/token_header/api_mark.jac`, `plugins/rest_bridge/impl/bridge.impl.jac` and `plugins/linkauth/impl/keyring.impl.jac`). With another transport bound, no request is marked and API tokens open nothing.
+
+Refusing the `Token` keyword outside `/api/` in the transport alone would not have been enough: the same key sent as `Bearer` would still open every endpoint, and the transport cannot tell a key from a session without knowing the plugin's token formats. On the original both keywords are refused outside the API (run 2026-11-30: `/settings/export`, `/settings/general`, `/settings/integrations`, `/bookmarks`, `/tags` answer 302 to the login page; form posts 403).
+
+The cost: the command-line app's `JAC_REMOTE_TOKEN` has to be a signed-in session (`POST /__jac/auth/login`, two weeks), no longer an API token.
+
+Checks: `parity/test_api_token_scope.py` (12, original first).
 
 ## Cause
 Unknown.

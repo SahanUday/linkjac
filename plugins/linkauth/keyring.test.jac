@@ -2,6 +2,7 @@
 
 import tempfile;
 import from common.contract { Secret }
+import from token_header.api_mark { marked_headers }
 
 """A host that gives a data directory and the two superuser settings."""
 obj FakeHost(AuthHost) {
@@ -45,6 +46,10 @@ def refusal(keyring: LinkAuth, action: str, given: dict[str, str]) -> str {
 
 def bearer(token: str) -> dict[str, str] {
     return {"authorization": "Bearer " + token};
+}
+
+def on_the_api(header: str) -> dict[str, str] {
+    return marked_headers({"authorization": header}, True);
 }
 
 glob amy: dict[str, str] = {"username": "amy", "password": "amy-pass"},
@@ -93,13 +98,13 @@ test "a token stays through sign-out and a restart until it is removed by its ow
         keyring.leave(bearer(session.token));
         assert keyring.caller(bearer(session.token)) is None;
         again = opened(top);
-        assert again.caller({"authorization": "Token " + made.token}) == "amy";
+        assert again.caller(on_the_api("Token " + made.token)) == "amy";
         assert refusal(
             again, "delete_token", {"username": "root", "password": "root-pass", "key": made.token}
         )
             == "API token does not exist";
         again.answer("delete_token", {**amy, "key": made.token}, "here");
-        assert again.caller(bearer(made.token)) is None;
+        assert again.caller(on_the_api("Bearer " + made.token)) is None;
     }
 }
 
@@ -110,8 +115,24 @@ test "a session ends at its time, and an inactive account is no one" {
         keyring.session_seconds = -1.0;
         assert keyring.caller(bearer(keyring.answer("login", amy, "here").token)) is None;
         token = keyring.answer("create_token", amy, "here").token;
+        assert keyring.caller(on_the_api("Bearer " + token)) == "amy";
         keyring.ledger.users["amy"].is_active = False;
-        assert keyring.caller(bearer(token)) is None;
+        assert keyring.caller(on_the_api("Bearer " + token)) is None;
         assert refusal(keyring, "login", amy) == wrong_sign_in;
+    }
+}
+
+test "an API token is someone on the REST API only; a session is someone anywhere" {
+    with tempfile.TemporaryDirectory() as top {
+        keyring = opened(top);
+        keyring.answer("add_user", {**amy, **as_root}, "here");
+        token = keyring.answer("create_token", amy, "here").token;
+        session = keyring.answer("login", amy, "here").token;
+        for keyword in ["Token ", "Bearer "] {
+            assert keyring.caller(on_the_api(keyword + token)) == "amy";
+            assert keyring.caller({"authorization": keyword + token}) is None;
+            assert keyring.caller({"authorization": keyword + session}) == "amy";
+            assert keyring.caller(on_the_api(keyword + session)) == "amy";
+        }
     }
 }

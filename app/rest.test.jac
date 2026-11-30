@@ -1,7 +1,7 @@
 import json;
 
 def answer(method: str, path: str, body: str = "", query: str = "") -> ApiReply {
-    return handle(method, path, query, body, "http://test");
+    return handle(method, path, query, "http://test", body);
 }
 
 test "a path id that is not a plain number that fits finds nothing" {
@@ -118,8 +118,8 @@ test "the profile route shows linkding's defaults, and the shared list is empty 
         "{\"url\": \"https://sh-rest.example\", \"title\": \"sh-rest\", \"shared\": true}",
     );
     assert json.loads(
-        handle_public("GET", "/api/bookmarks/shared/", "q=sh-rest", "", "http://test").body
+        handle_public("GET", "/api/bookmarks/shared/", "q=sh-rest", "http://test", "").body
     )["count"]
         == 0;
-    assert handle_public("GET", "/api/bookmarks/", "", "", "http://test").status == 401;
+    assert handle_public("GET", "/api/bookmarks/", "", "http://test", "").status == 401;
 }

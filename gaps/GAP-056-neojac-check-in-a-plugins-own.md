@@ -26,6 +26,8 @@ neojac check
 neojac docs apps/plugins | grep -n "plugin's own directory"
 ```
 
+2026-11-30: `neojac check <module>.jac` does run in a plugin's directory (it takes one program), and on `plugins/linkauth/keyring.jac` it reported a lint error in `ledger.jac` (W3002) that `neojac check` in `app/` and `neojac test` in the plugin had passed over since M6 S1. Whether it holds the wiring to `archwire.jac` was not tried.
+
 ## Expected
 `neojac docs apps/plugins`, "What a plugin imports": "`neojac check` in the plugin's own directory holds it to all of this, with no app around it."
 

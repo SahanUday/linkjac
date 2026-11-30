@@ -8,6 +8,7 @@ import from urllib.parse { urlsplit }
 import from http.server { BaseHTTPRequestHandler, ThreadingHTTPServer }
 import from common.contract { Host }
 import from token_header.words { token_words }
+import from token_header.api_mark { marked_headers }
 import from transport.contract { Transport, Request, Response, Tick, Claim, CannotListen }
 
 """What the running listener needs while it answers: the settings and the app's own handler."""
@@ -47,6 +48,12 @@ def answer(sent: Request) -> Response;
 
 """What linkding says of a `Token` or `Bearer` header that has no key or has spaces in it, or "" for any other header."""
 def header_fault(header: str) -> str;
+
+"""The bytes of body a `Content-Length` header announces; a header that is not a number announces none, as linkding reads it."""
+def body_length(header: str) -> int;
+
+"""A body as text, or None when its bytes are not UTF-8: the app says what that means."""
+def body_text(body: bytes) -> str | None;
 
 """The request for the app's one REST endpoint that stands for `sent`: the guarded one when it carries a token, else the public one."""
 def rest_call_for(sent: Request) -> Request;

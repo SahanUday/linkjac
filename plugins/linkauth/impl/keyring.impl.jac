@@ -45,7 +45,11 @@ impl LinkAuth.caller(headers: dict[str, str]) -> str | None {
     with self.ledger.lock {
         username = "";
         if given in self.ledger.tokens {
-            username = self.ledger.tokens[given].username;
+            # An API token opens the REST API only, as linkding's does; pages and their actions want a session.
+            # WORKAROUND(GAP-059): `caller` is not told what is asked for, so the transport's mark says it.
+            if marked_for_api(headers) {
+                username = self.ledger.tokens[given].username;
+            }
         } else {
             session = self.ledger.sessions.get(digest(given));
             if session is not None and session.expires > time.time() {

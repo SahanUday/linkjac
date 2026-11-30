@@ -1,7 +1,7 @@
 import json;
 import from urllib.parse { parse_qsl }
 
-impl make_call(method: str, path: str, query: str, body: str, origin: str) -> ApiCall {
+impl make_call(method: str, path: str, query: str, body: str | None, origin: str) -> ApiCall {
     segments = [s for s in path.split("/") if s];
     values: dict[str, str] = {};
     for (name, value) in parse_qsl(query, keep_blank_values=True) {
@@ -15,6 +15,12 @@ impl query_value(call: ApiCall, name: str, fallback: str = "") -> str {
 }
 
 impl body_object(call: ApiCall) -> dict[str, any] | None {
+    if call.body is None {
+        return None;
+    }
+    if not call.body {
+        return {};
+    }
     try {
         parsed = json.loads(call.body);
     } except ValueError {

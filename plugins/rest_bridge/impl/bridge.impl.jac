@@ -1,5 +1,5 @@
 impl Gateway.relay(method: str) {
-    length = int(self.headers.get("Content-Length") or "0");
+    length = body_length(self.headers.get("Content-Length") or "");
     body = self.rfile.read(length) if length > 0 else b"";
     headers: dict[str, str] = {};
     for (name, value) in self.headers.items() {
@@ -10,7 +10,7 @@ impl Gateway.relay(method: str) {
         method=method,
         path=parts[0],
         query=parts[1] if len(parts) > 1 else "",
-        headers=headers,
+        headers=marked_headers(headers, False),
         body=body,
         client=self.client_address[0],
     );
@@ -86,20 +86,42 @@ impl header_fault(header: str) -> str {
     return "Invalid token header. Token string should not contain spaces.";
 }
 
+impl body_length(header: str) -> int {
+    try {
+        return max(int(header), 0);
+    } except (ValueError, OverflowError) {
+        return 0;
+    }
+}
+
+impl body_text(body: bytes) -> str | None {
+    try {
+        return body.decode("utf-8");
+    } except ValueError {
+        return None;
+    }
+}
+
 impl rest_call_for(sent: Request) -> Request {
     arguments = {
         "method": sent.method,
         "path": sent.path,
         "query": sent.query,
-        "body": sent.body.decode("utf-8"),
         "origin": "http://" + sent.headers.get("host", ""),
     };
+    text = body_text(sent.body);
+    # WORKAROUND(GAP-060): a null argument is refused, so a body that is not text is left out and the endpoint's default says it.
+    if text is not None {
+        arguments["body"] = text;
+    }
     carries_token = bool(token_words(sent.headers.get("authorization", "")));
+    to_api = not is_static(sent.path);
+    # WORKAROUND(GAP-059): only a request marked here lets the auth plugin take an API token.
     return Request(
         method="POST",
-        path=call_now if carries_token and not is_static(sent.path) else public_call_now,
+        path=call_now if carries_token and to_api else public_call_now,
         query="",
-        headers=dict(sent.headers),
+        headers=marked_headers(sent.headers, to_api),
         body=json.dumps({"args": arguments}).encode("utf-8"),
         client=sent.client,
     );

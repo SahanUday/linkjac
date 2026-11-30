@@ -84,7 +84,7 @@ def refused(reading: DraftReading) -> ApiReply {
 def create_reply(call: ApiCall, owner: Root) -> ApiReply {
     given = body_object(call);
     if given is None {
-        return reply_not_a_dictionary();
+        return reply_bad_body(call.body);
     }
     reading = read_draft(given, BookmarkDraft(url=""), True);
     if reading.errors {
@@ -107,7 +107,7 @@ def has_other_with_url(owner: Root, bookmark: Bookmark, url: str) -> bool {
 def change_reply(call: ApiCall, owner: Root, bookmark: Bookmark) -> ApiReply {
     given = body_object(call);
     if given is None {
-        return reply_not_a_dictionary();
+        return reply_bad_body(call.body);
     }
     reading = read_draft(given, draft_of(bookmark), call.method == "PUT");
     if not reading.errors and has_other_with_url(owner, bookmark, reading.draft.url) {

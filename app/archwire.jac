@@ -139,7 +139,7 @@ graph import {
     rest_reply ++> rest_tags | rest_bookmarks {
         ApiReply,
         reply_not_allowed,
-        reply_not_a_dictionary,
+        reply_bad_body,
         reply_json,
         reply_detail,
         reply_empty,
