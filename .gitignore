@@ -13,3 +13,6 @@ linkauth.json*
 # Claude Code config, not pushed
 CLAUDE.md
 .claude/
+# keys and local settings, never committed
+.env
+.env.*
