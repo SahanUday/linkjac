@@ -66,17 +66,37 @@ Measured 2026-11-26 (`oom_kill` and `memory.peak` of the run's cgroup):
 | same | 8G, default | 3 | 1, 1, 2 of 19 | 1, 1, 2 |
 | same | 4G, `-j 4` | 3 | 0, 0, 0 | 0 (peaks 3522, 3880, 4029 MiB) |
 
-The three runs of the 4G default row are the "edit a file, run the full test, three times" trials: logs `~/.claude-scratch/linkjac/gap038-edit{1,2,3}-4g.log`, made by `~/.claude-scratch/linkjac/gap038-trial.sh`. The same day a natural occurrence came first (5 modules, then 1 on the rerun, after an edit to `archwire.jac`; kernel log: 5 kills at 01:24, 1 at 01:25).
+The three runs of the 4G default row are the "edit a file, run the full test, three times" trials: logs `~/.claude-scratch/linkjac/gap038-edit{1,2,3}-4g.log`, made by `~/.claude-scratch/linkjac/gap038-trial.sh` (log lost, and the script with it; the table's counts are what remains of those runs; excerpt of a re-run of the minimal repro below). The same day a natural occurrence came first (5 modules, then 1 on the rerun, after an edit to `archwire.jac`; kernel log: 5 kills at 01:24, 1 at 01:25).
 
 The earlier occurrences (below) against the user journal's "killed by the OOM killer" lines: kills at 15:47, 16:24, 19:49, 21:35 to 21:36, 22:09, 22:49 and 23:01 to 23:02 on 2026-11-23, the times of the spurious failures. Counts match for occurrences 1 to 3 and runs 12 and 13; the runs at 23:01 and 23:02 reported more modules (11 and 3) than there are kill lines (4 and 2), which is not explained.
 
 Without a memory limit the 12 builds were not run; on a machine with little free memory the same is expected (guess).
 
+## Excerpt of a re-run (2026-12-01, the original logs being lost)
+The first command of the minimal repro (12 trivial modules, cold cache, 2G, no swap, default jobs), run once: exit 1, cgroup `oom_kill 10`. The whole output, with its blank lines and 7 of the 10 like lines in each block cut:
+
+```
+neojac test: 12 modules with tests, 12 to build, on linux-x86_64
+m1.jac: the test runner failed to build
+m10.jac: 1 passed
+m11.jac: the test runner failed to build
+m12.jac: the test runner failed to build
+m2.jac: 1 passed
+...
+2 passed; 2 of 12 modules passed in 50.2s
+FAILED m1.jac (did not build)
+FAILED m11.jac (did not build)
+FAILED m12.jac (did not build)
+...
+```
+
+No line names memory, a signal or a diagnostic. On 2026-11-26 the same command lost all 12 (the table above); this run lost 10.
+
 ## Expected
 `neojac help test` and `neojac docs toolchain/test` give `-j` its default, one per core, and say nothing about memory. A runner whose build process is killed should say so (the signal, or "out of memory"), as a diagnostic or a line naming it, and the default job count could take available memory (the cgroup's limit) into account.
 
 ## Workaround
-`neojac test -j 3` under the 4 GB cap (`WORKAROUND(GAP-038)` in `app/jac.toml`; the instruction is in CLAUDE.md and PLAN.md). `-j 4` passed three times under that cap on 2026-11-26 but needs 4874 MiB where nothing limits it.
+`neojac test -j 2` under the 4 GB cap (`WORKAROUND(GAP-038)` in `app/jac.toml`; the instruction is in CLAUDE.md and PLAN.md). It was `-j 3` until 2026-12-01; lowered for the room it leaves (peak 3261 MiB against 4031 in the table). `-j 4` passed three times under that cap on 2026-11-26 but needs 4874 MiB where nothing limits it.
 
 ## Cause
 Guess: the runner turns any build process that dies into "failed to build" without looking at how it died. That the processes are killed by the kernel for memory is not a guess (kernel log, `memory.events`); how the runner treats their exit was not checked in neojac.
@@ -86,14 +106,14 @@ Twice, `neojac test` in `app/` (under `capped --mem 4G`) reported modules as not
 1. After the refactor edits: `32 passed; 8 of 10 modules passed`, `FAILED rest.jac (did not build)`, `FAILED rest_forms.jac (did not build)`. Only the last six lines of output were read, so any message above them is unknown.
 2. After adding the Netscape modules and tests, with the full output read: for `netscape_import.jac`, `netscape_parse.jac` and `search.jac` the only text was `<module>.jac: the test runner failed to build`. No error code, file or line. The same run also had two real test failures (`clock.jac`, `netscape_export.jac`), which were printed with a traceback.
 Both times the next `neojac test` (and `neojac test netscape_parse.test.jac` alone) passed all those modules, with no source change in between.
-3. M4, 2026-11-23: the first `capped --mem 4G -- neojac test` after adding `web_tags.jac`, `impl/web_tags.impl.jac`, `rename_tag` (in `tags.jac`) and a test in `tags.test.jac` (and the `ui/` and `pages/` modules around them) ended with `FAILED netscape_export.jac (did not build)`, `FAILED netscape_parse.jac (did not build)`, `FAILED rest.jac (did not build)`. Only the last three lines were read (the command tailed its output), so any message above is unknown: the "capture full output" step of the note below was not followed in this run. The next run, with the full output kept in `~/.claude-scratch/linkjac/gap-038-run2.log` and no server or neojac process running (`pgrep` and `ss` showed none), was `59 passed; 13 of 13 modules passed in 11.3s`, with no source change in between. The modules named are not the ones edited. What ran just before the first test run: `neojac check` (clean) and `neojac fmt` on several files.
+3. M4, 2026-11-23: the first `capped --mem 4G -- neojac test` after adding `web_tags.jac`, `impl/web_tags.impl.jac`, `rename_tag` (in `tags.jac`) and a test in `tags.test.jac` (and the `ui/` and `pages/` modules around them) ended with `FAILED netscape_export.jac (did not build)`, `FAILED netscape_parse.jac (did not build)`, `FAILED rest.jac (did not build)`. Only the last three lines were read (the command tailed its output), so any message above is unknown: the "capture full output" step of the note below was not followed in this run. The next run, with the full output kept in `~/.claude-scratch/linkjac/gap-038-run2.log` (log lost) and no server or neojac process running (`pgrep` and `ss` showed none), was `59 passed; 13 of 13 modules passed in 11.3s`, with no source change in between. The modules named are not the ones edited. What ran just before the first test run: `neojac check` (clean) and `neojac fmt` on several files.
 
 Not reproduced in three later tries (after occurrence 2): a full run after `touch` of every `.jac` and removal of `.jac/cache`, at `--mem 4G` and at `--mem 8G` (13 of 13 modules passed each time).
 
 4. M4 S5, 2026-11-23, `neojac test web_actions.test.jac`: `web_actions.jac: the test runner failed to build`, `0 passed; 0 of 1 module passed`. This time the full output was read: above that line the run had printed the real diagnostics (`W2001 unknown name 'create_bookmark'` four times, with file, line and caret). So a "failed to build" line can follow ordinary diagnostics, and occurrences 1 and 3 (read through `tail` only) may have had diagnostics above the lines that were read. It does not explain occurrence 2 (full output read, no diagnostic) or the reruns that passed with no source change.
 
-### Runs since 2026-11-23 (full output kept in `~/.claude-scratch/linkjac/test-2026-11-23.log`)
-Each run is made through `~/.claude-scratch/linkjac/ntest.sh`, which appends `neojac test`'s whole output to the day's log, and first records `pgrep` for neojac, `api-linux`, `cli-linux`, `manage.py`, `vite` and `bun`, and how many sockets listen on 8000, 8010 and 5173. The served binaries are named `api` and `cli` inside `dist/`, so the `api-linux` pattern does not match them; the listener count is the signal for a server. From the log:
+### Runs since 2026-11-23 (full output kept in `~/.claude-scratch/linkjac/test-2026-11-23.log`: log lost)
+Each run is made through `~/.claude-scratch/linkjac/ntest.sh`, which appends `neojac test`'s whole output to the day's log (script and log lost: what follows is what was read from them then), and first records `pgrep` for neojac, `api-linux`, `cli-linux`, `manage.py`, `vite` and `bun`, and how many sockets listen on 8000, 8010 and 5173. The served binaries are named `api` and `cli` inside `dist/`, so the `api-linux` pattern does not match them; the listener count is the signal for a server. From the log:
 - Run 1 (before the script existed; 60 passed, 13 of 13 modules): whether anything was running before it was not recorded; `pgrep` after it showed nothing.
 - Run 2 (20:07, repeat, 60 passed, 13 of 13): no processes, 0 listeners.
 - Run 3 (20:20, 60 passed, 13 of 13): no processes, 1 listener (the port server of a mutation run, on 8010).
