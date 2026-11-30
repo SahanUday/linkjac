@@ -21,27 +21,42 @@ neojac --version                      # neojac 0.4.0 (linux-x86_64, bdb6b2746f64
 mkdir gap060 && cd gap060 && mkdir impl
 printf '[project]\nname = "gap060"\n\n[check.lint]\nignore = ["strip-comments", "strip-docstrings"]\n' > jac.toml
 printf 'graph spaces {\n    space server: native { main; }\n\n    app api { run server; }\n}\n\ngraph layers {\n    """All of it."""\n    layer all { main; }\n}\n' > archwire.jac
-printf '"""Optional arguments."""\n\ndef:pub text(v: str | None) -> str;\n\ndef:pub number(v: int | None) -> str;\n' > main.jac
-printf 'impl text(v: str | None) -> str {\n    return str(v);\n}\n\nimpl number(v: int | None) -> str {\n    return str(v);\n}\n' > impl/main.impl.jac
+printf '"""Endpoints that take an argument that may be None."""\n\nobj Box {\n    has text: str | None;\n}\n' > main.jac
+: > impl/main.impl.jac
+endpoint() { # name, parameter, body
+  printf '\ndef:pub %s(%s) -> str;\n' "$1" "$2" >> main.jac
+  printf 'impl %s(%s) -> str {\n    return str(%s);\n}\n\n' "$1" "$2" "$3" >> impl/main.impl.jac
+}
+endpoint str_bare 'v: str | None' v
+endpoint str_none_default 'v: str | None = None' v
+endpoint str_text_default 'v: str | None = "d"' v
+endpoint none_first 'v: None | str' v
+endpoint list_bare 'v: list[str] | None' v
+endpoint boxed 'v: Box' v.text
+endpoint int_bare 'v: int | None' v
+endpoint bool_bare 'v: bool | None' v
 neojac check && neojac build api
-JAC_API_DATA=$PWD/data JAC_API_LISTEN=127.0.0.1:8021 ./dist/api-linux-x86_64 &
-curl -s -X POST http://127.0.0.1:8021/__jac/call/server/main/text -d '{"args":{"v":null}}'      # rejected: .v: expected a str, got None
-curl -s -X POST http://127.0.0.1:8021/__jac/call/server/main/number -d '{"args":{"v":null}}'    # {"ok": true, "data": "None"}
+JAC_API_DATA=$PWD/data JAC_API_LISTEN=127.0.0.1:8021 ./dist/api-linux-x86_64 & sleep 2
+ask() { echo "$1 $2 -> $(curl -s -X POST http://127.0.0.1:8021/__jac/call/server/main/$1 -d "$2")"; }
+for f in str_bare str_none_default str_text_default none_first list_bare int_bare bool_bare; do ask $f '{"args":{"v":null}}'; done
+ask boxed '{"args":{"v":{"text":null}}}'
+ask str_bare '{"args":{}}'
+ask str_none_default '{"args":{}}'
 kill %1
 ```
 
-Run 2026-11-30:
+Run 2026-12-01 from this block (and the same on 2026-11-30):
 
-| Parameter | `null` | left out |
+| Call | `null` | left out |
 |---|---|---|
-| `str \| None` | refused | refused (missing field) |
-| `str \| None = None` | refused | `None` |
-| `str \| None = "d"` | refused | not run |
-| `None \| str` | refused | not run |
-| `list[str] \| None` | refused | not run |
-| field `str \| None` of an object argument | refused | not run |
-| `int \| None` | `None` | not run |
-| `bool \| None` | `None` | not run |
+| `str_bare` (`str \| None`) | refused | refused (missing field) |
+| `str_none_default` (`= None`) | refused | `None` |
+| `str_text_default` (`= "d"`) | refused | not run |
+| `none_first` (`None \| str`) | refused | not run |
+| `list_bare` (`list[str] \| None`) | refused | not run |
+| `boxed` (an object field `str \| None`) | refused | not run |
+| `int_bare` | taken, `None` | not run |
+| `bool_bare` | taken, `None` | not run |
 
 Not run: other optional types (`float`, `dict`, an `obj`), results (rather than arguments) that are `None`, and a call from a native or browser space.
 

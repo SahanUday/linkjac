@@ -37,11 +37,6 @@ stop_server() {
 }
 trap stop_server EXIT
 
-wait_for() { # url
-  for _ in $(seq 60); do curl -s -m 2 -o /dev/null "$1" && return 0; sleep 0.5; done
-  echo "server did not answer at $1"; return 1
-}
-
 # Both apps may fetch from the fixture's address and no other private one (the original's own setting, read by the port too).
 export LD_ALLOWED_INTERNAL_HOSTS=127.0.0.1
 checks=(.)
@@ -103,6 +98,7 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
   [ -n "$LINKDING_TOKEN" ] && [ -n "$LINKDING_TOKEN_OTHER" ] && [ -n "$LINKDING_TOKEN_JOBS" ] || { echo "could not make the parity users on the port"; exit 1; }
   export LINKDING_TOKEN LINKDING_TOKEN_OTHER LINKDING_TOKEN_JOBS
   # The profile has no API in either app: the original's accounts were set up by its shell script, these by the port's own settings function.
+  # WORKAROUND(GAP-059): a page's call cannot be made with an API token.
   change_profile() { # username favicons snapshots: a page's call, so it takes a signed-in session
     curl -sf -X POST -H "Authorization: Bearer $(session_token "$1" parity-pass)" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
       -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2}}" >/dev/null \

@@ -25,6 +25,18 @@ Peak memory of a cold `neojac test` of `app/` (19 modules with tests, 75 tests, 
 | 4 | 4874 | 0 | 75 passed | 165 s |
 | 12 (the default here) | 8192 (the cap) | 4 | not finished after 600 s, nothing printed after the header | stopped |
 
+How each row was made, from the repository's root (`$work` a new empty directory):
+
+```sh
+mkdir $work/cache && cp -r app plugins libraries $work/
+find $work -name .jac -type d -prune -exec rm -rf {} + ; rm -rf $work/app/dist
+cd $work/app && neojac install
+NEOJAC_CACHE_DIR=$work/cache systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 -- bash -c '
+  timeout 600 neojac test -j 3; echo exit $?          # -j 1, 2, 3, 4, 12
+  group=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
+  cat $group/memory.peak; grep "oom_kill " $group/memory.events'
+```
+
 So under the 4 GB cap (4096 MiB) `-j 3` leaves 65 MiB; `capped` also allows 1 GB of swap. The times are single runs and do not rise or fall steadily with the job count. Why the `-j 12` run did not end, where the runs under 4G and 8G on 2026-11-26 ended with "did not build", is not known.
 
 ### As first reported

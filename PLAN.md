@@ -12,8 +12,8 @@ Update the Status column as work moves: `todo`, `doing`, `done`, `blocked`, `ski
 | M3 | Import, export, CLI | done | a Netscape bookmark file round-trips; admin commands run from a CLI app |
 | M4 | Web UI | closed with exceptions (judged 2026-11-23; see Known deviations: 40 of 41 UI checks pass on the port and 1 is `expected_gap` GAP-045; S7 to S9 not built; sign-up cannot be disabled, GAP-046) | list, search, add, edit, tags pages work in a browser; the same browser checks pass on both apps (checkpoint) |
 | M5 | Background work | done (judged 2026-11-23, see M5 below) | page snapshot and favicon jobs run and a scheduled job fires |
-| M6 | Sign-in and architecture review | doing | sign-in and API tokens work through the `auth` plugin; the architecture picture matches the code and no duplicate implementations remain |
-| M7 | Optional extras | todo | any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions |
+| M6 | Sign-in and architecture review | closed with exceptions (judged 2026-12-01, see M6 below) | sign-in and API tokens work through the `auth` plugin; the architecture picture matches the code and no duplicate implementations remain |
+| M7 | Optional extras | doing | any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions |
 | M8 | Final report | todo | gap list complete and triaged; summary page on the site; team handover |
 
 ## Working rules for slices
@@ -256,6 +256,36 @@ Done-when, quoted from the table: "sign-in and API tokens work through the `auth
   9. in the checks: the two Netscape fixtures and three token clients in `parity/conftest.py`.
   Judged similar shape only: the `find_*` scans over different node types, the `next_*_id` counters, `find_favicon` and `find_favicon_of_site`.
 
+#### Follow-up before closing (2026-11-30 and 12-01)
+
+- [x] Published site checked: HTTP 200, build and deploy green on the last pushed commit
+- [x] The two bridge crashes on bad input fixed, with an empty body and broken JSON (10 checks, original first; 0 of 10 on the port before; 10 mutants and a control, all killed) (GAP-060)
+- [x] GAP-059 closed in the port: API tokens open `/api/` only (12 checks, original first; 6 mutants and a control, all killed: one of them by the harness's own setup, and two only after the checks claimed the transport's mark with the right value)
+- [x] Security review of `plugins/linkauth` (section "Security review"; GAP-061 to 064)
+- [x] GAP-038 restated as ergonomics with peak memory per `-j`; `-j 3` in CLAUDE.md
+- [x] Both targets start clean on every parity run; the persistence script is in `/close-milestone`
+- [x] Duplicates merged (Refactor backlog), then 6 more that the closing audit found
+
+#### M6 done-when, judged 2026-12-01: met with exceptions
+
+Done-when, quoted from the table: "sign-in and API tokens work through the `auth` plugin; the architecture picture matches the code and no duplicate implementations remain".
+
+- **Sign-in and API tokens work through the `auth` plugin: met.** Through `plugins/linkauth`, tokens opening `/api/` only as linkding's do. Exceptions, all under Known deviations: no account or token management in the app (GAP-052, 053), unlimited sign-in attempts, accounts not carried over.
+- **The architecture picture matches the code: met for what it draws.** `neojac check` holds `app/` to its wires and `arch.svg` is redrawn; `neojac check <module>.jac` holds each plugin and library to its own (tried on `linkauth`: GAP-056). **Exception:** the picture does not draw the plugins, nor the libraries beyond a name (GAP-058), so who carries out sign-in and HTTP is in this file, not in the picture.
+- **No duplicate implementations remain: met with exceptions.** Merged: the 9 the last audit listed, 2 found by a search for repeated lines, 6 of the 8 the closing audit found. **Exceptions:** `/api/` and `/static/` are each written in `app/jac.toml` and once in code, which cannot read the setting (GAP-066). Left as similar shape, not the same behaviour: `add_tags`/`set_tags`, `draft_of`/`bookmark_fields`, `tag_counts`/`tags_of_matches`, the web and REST paging and tag making, the `find_*` scans, the `next_*_id` counters, the jobs checks' bookmark makers, `keyring`'s two locked reads, test `seed`s, the exit traps of the two shell scripts. "None remain" rests on one audit and one search of 4-line repeats, neither of which can show that nothing is left; the six fixes after the audit were not audited again.
+
+### M7
+
+Done when (the table's row): "any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions". One of the three, shown working.
+
+Which one (checked 2026-12-01 on this machine): `by llm()` tag suggestions. The desktop window needs GTK 3 and WebKitGTK 4.1 (`neojac docs apps/hosts`) and `libwebkit2gtk-4.1-0` is not installed (a system install, not made without asking). Android needs `adb` and a connected phone; neither `adb` nor `java` is found. A model call needs `ANTHROPIC_API_KEY`, which is not set, but the plugin's `address` setting (`JAC_LLM_ADDRESS`) lets a local stand-in answer, so everything but a real model's answers can be shown. linkding has no such feature, so there is nothing to run on the original: these checks are the port's own.
+
+Slices (stop at the done-when or after 6):
+- [ ] S0 spike: a `by llm()` function in a scratch project, answered by a local stand-in model server
+- [ ] S1 the server's suggestion for one bookmark address, with what a missing key, a refusing and an unreachable model give
+- [ ] S2 the add page offers the suggested tags
+- [ ] S3 checks, mutation, close
+
 ## Security review: plugins/linkauth (2026-12-01)
 
 Method: the plugin's code read, five points questioned, each weakness found fixed with a test. 19 tests in the plugin (9 before). Mutation (scratch copy, one change each): 16 mutants and a control; 15 killed (2 of them by hanging, as a lock never given up should), 1 survived: not syncing the directory after the rename, which no test here can observe. This is a review by the author of the code, not an independent one.
@@ -276,7 +306,7 @@ Left as they are:
 - No limit on a password's length: a 10 MB password hashed in 1.5 s against 1.2 s for 10 bytes, so length adds little.
 - No password change and no way to end all sessions of an account. API tokens do not expire (as linkding).
 - Each sign-in adds a session row until it expires; only a holder of the password can add them.
-- The page keeps its session token in `localStorage`, where any script on the page could read it (the runtime's choice). Passwords travel as sent; TLS is the deployment's.
+- The page keeps its session token in `localStorage`, where any script on the page could read it (the runtime's choice: GAP-065). Passwords travel as sent; TLS is the deployment's.
 - A damaged file stops the server from starting.
 
 ## Port usage
@@ -339,7 +369,7 @@ Where the port differs from linkding or has no proof yet. The final report (M8) 
 - **Credentials are kept in a JSON file, the exception to rule 6 (GAP-051):** a plugin cannot use `root` or the store, so `plugins/linkauth` has persistence of its own (`linkauth.json`, with its own locking). Everything else is under `root`.
 - **Address guard, pinning untested:** the port opens the socket to an address it has checked and never looks the name up again, but no check tells that from connecting by name: a mutant that connects by name passes all of them (no check can make a name resolve differently the second time).
 - **API tokens on `/api/` only (GAP-059, closed 2026-11-30):** as linkding, an API token opens the REST API and nothing else, under either keyword; pages and their calls want a signed-in session (`parity/test_api_token_scope.py`, 12 checks, original first). It takes our transport and our auth plugin together: the bridge marks requests under `/api/` and the plugin takes API keys only there. So the command-line app's `JAC_REMOTE_TOKEN` is now a session token (`POST /__jac/auth/login`, two weeks) and no longer an API token.
-- **Bad requests (2026-11-30):** the two inputs that closed the connection with no reply (a body that is not UTF-8, a `Content-Length` that is not a number) are answered as linkding answers them, and so are an empty body and broken JSON (`parity/test_api_bad_requests.py`, 10 checks, original first). Left different: the words after `JSON parse error - ` are not CPython's; JSON that is not an object gets no `, but got list.` after "Expected a dictionary"; a negative `Content-Length` reads as no body (the original reports a parse error); the body size is not bounded (GAP-037); a token with non-ASCII bytes gets "Invalid token." where the original says the token "should not contain invalid characters." (run on the original 2026-11-30).
+- **Bad requests (2026-11-30):** the two inputs that closed the connection with no reply (a body that is not UTF-8, a `Content-Length` that is not a number) are answered as linkding answers them, and so are an empty body and broken JSON (`parity/test_api_bad_requests.py`, 10 checks, original first). Left different: for a body that is not UTF-8 the words after `JSON parse error - ` are the port's own (for text that is not JSON they are the same: 7 inputs compared, 2026-12-01); JSON that is not an object gets no `, but got list.` after "Expected a dictionary"; a negative `Content-Length` reads as no body (the original reports a parse error); the body size is not bounded (GAP-037); a token with non-ASCII bytes gets "Invalid token." where the original says the token "should not contain invalid characters." (run on the original 2026-11-30).
 - **Smaller:** `date_added` and `date_modified` sent on create are ignored; the profile `version` is the constant `1.47.0`; the bridge stands in for the standard transport (GAP-037).
 
 ## Refactor backlog

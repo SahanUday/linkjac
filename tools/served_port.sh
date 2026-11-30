@@ -12,18 +12,23 @@ build_port() {
   cli_bin="$(ls "$root"/app/dist/cli-*-* | head -1)"
 }
 
+# wait_for <url>: until the server there answers, for half a minute.
+wait_for() {
+  local tries
+  for tries in $(seq 60); do
+    curl -s -m 2 -o /dev/null "$1" && return 0
+    sleep 0.5
+  done
+  echo "server did not answer at $1"; return 1
+}
+
 # start_port <data directory> <port> <log>: serves api_bin in a process group of its own; sets server_pid and port_url.
 # The first account comes from LD_SUPERUSER_NAME and LD_SUPERUSER_PASSWORD, as linkding's does.
 start_port() {
   JAC_API_DATA="$1" JAC_API_LISTEN="127.0.0.1:$2" setsid "$api_bin" > "$3" 2>&1 &
   server_pid=$!
   port_url="http://127.0.0.1:$2"
-  local tries
-  for tries in $(seq 60); do
-    curl -s -m 2 -o /dev/null "$port_url/__jac/auth/" && return 0
-    sleep 0.5
-  done
-  echo "server did not answer at $port_url"; cat "$3"; return 1
+  wait_for "$port_url/__jac/auth/" || { cat "$3"; return 1; }
 }
 
 # ask_auth <action> <JSON>: one action of the auth plugin; prints the reply.

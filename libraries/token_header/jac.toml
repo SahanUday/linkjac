@@ -3,5 +3,6 @@ name = "token_header"
 kind = "library"
 version = "0.1.0"
 
+# WORKAROUND(GAP-056): check this package on its own with `neojac check` on words.jac and api_mark.jac.
 [check.lint]
 ignore = ["strip-comments", "strip-docstrings"]

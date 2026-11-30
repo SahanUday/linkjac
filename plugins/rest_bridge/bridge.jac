@@ -13,7 +13,7 @@ import from refusal.body { not_found, refusal_body }
 import from transport.contract { Transport, Request, Response, Tick, Claim, CannotListen }
 
 """What the running listener needs while it answers: the settings and the app's own handler."""
-glob prefix_now: str = "/api/",
+glob prefix_now: str = "",
      call_now: str = "",
      public_call_now: str = "",
      static_now: str = "",

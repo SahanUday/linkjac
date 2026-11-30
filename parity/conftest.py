@@ -16,6 +16,8 @@ BASE_URL = os.environ.get("LINKDING_URL", "http://127.0.0.1:8000").rstrip("/")
 TOKEN = os.environ.get("LINKDING_TOKEN", "")
 TOKEN_OTHER = os.environ.get("LINKDING_TOKEN_OTHER", "")
 TOKEN_JOBS = os.environ.get("LINKDING_TOKEN_JOBS", "")
+# "original" or "port": which of the two is being checked.
+TARGET = os.environ.get("PARITY_TARGET", "original")
 RESULTS_PATH = os.environ.get("PARITY_RESULTS", "")
 FIXTURE = os.environ.get("FIXTURE_URL", "http://127.0.0.1:9100").rstrip("/")
 # Skips the network fetch and the web archive lookup, so checks do not depend on the internet.
@@ -82,11 +84,31 @@ def port_auth(action, username, **given):
     return httpx.post(f"{BASE_URL}/__jac/auth/{action}", json={"username": username, "password": "parity-pass", **given}, timeout=20)
 
 
+# WORKAROUND(GAP-059): the port's command line cannot be reached with an API token.
 def port_session(username):
     """The token of a signed-in session of the port, which its pages and command line act with (an API token opens /api/ only)."""
     response = port_auth("login", username)
     assert response.status_code == 200, response.text
     return response.json()["data"]["token"]
+
+
+def post_form(client, path, data, page="/settings/general", **options):
+    """Posts a form of the original with the CSRF token that `page` carries."""
+    token = WebNetscape.csrf(client.get(page).text)
+    return client.post(path, data={"csrfmiddlewaretoken": token, **data}, **options)
+
+
+def finished_asset(client, bookmark_id):
+    """The bookmark's first asset once its job is over, or None if it is still pending after the wait."""
+
+    def read():
+        response = client.get(f"/bookmarks/{bookmark_id}/assets/")
+        assert response.status_code == 200, response.text
+        body = response.json()
+        found = body["results"] if isinstance(body, dict) else body
+        return found[0] if found and found[0]["status"] != "pending" else None
+
+    return eventually(read)
 
 
 class WebNetscape:
@@ -105,12 +127,9 @@ class WebNetscape:
         return page[start : page.index('"', start)]
 
     def import_text(self, text, map_private_flag=False):
-        token = self.csrf(self.http.get("/settings/general").text)
-        data = {"csrfmiddlewaretoken": token}
-        if map_private_flag:
-            data["map_private_flag"] = "on"
+        data = {"map_private_flag": "on"} if map_private_flag else {}
         files = {"import_file": ("bookmarks.html", text.encode("utf-8"), "text/html")}
-        assert self.http.post("/settings/import", data=data, files=files).status_code == 302
+        assert post_form(self.http, "/settings/import", data, files=files).status_code == 302
 
     def export_text(self):
         response = self.http.get("/settings/export")
@@ -182,8 +201,7 @@ class WebTokens:
         return self.web.http.get("/settings/integrations")
 
     def create(self, name):
-        token = WebNetscape.csrf(self.page().text)
-        made = self.web.http.post("/settings/integrations/create-api-token", data={"csrfmiddlewaretoken": token, "name": name})
+        made = post_form(self.web.http, "/settings/integrations/create-api-token", {"name": name}, "/settings/integrations")
         assert made.status_code == 302, made.text
         page = self.page().text
         key = re.search(r'value="([0-9a-f]{40})"\s[^>]*id="new-token-key"', page).group(1)
@@ -192,8 +210,7 @@ class WebTokens:
         return Made(key, ident)
 
     def delete(self, made):
-        token = WebNetscape.csrf(self.page().text)
-        self.web.http.post("/settings/integrations/delete-api-token", data={"csrfmiddlewaretoken": token, "token_id": made.handle})
+        post_form(self.web.http, "/settings/integrations/delete-api-token", {"token_id": made.handle}, "/settings/integrations")
 
 
 class PortTokens:
@@ -212,7 +229,7 @@ class PortTokens:
 @pytest.fixture(scope="session")
 def tokens():
     """Makes and removes API tokens of the parity user the way the target lets a user do it."""
-    return PortTokens() if os.environ.get("PARITY_TARGET") == "port" else WebTokens()
+    return PortTokens() if TARGET == "port" else WebTokens()
 
 
 @pytest.fixture(scope="session")

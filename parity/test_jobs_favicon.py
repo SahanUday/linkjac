@@ -3,13 +3,13 @@
 import httpx
 import pytest
 
-from conftest import BASE_URL, FIXTURE, eventually
+from conftest import BASE_URL, FIXTURE, QUIET, eventually
 
 PNG_FILE = "http_127_0_0_1.png"
 
 
 def make(client, url, **fields):
-    response = client.post("/bookmarks/", params={"disable_scraping": "", "disable_html_snapshot": ""}, json={"url": url, **fields})
+    response = client.post("/bookmarks/", params=QUIET, json={"url": url, **fields})
     assert response.status_code == 201, response.text
     return response.json()
 

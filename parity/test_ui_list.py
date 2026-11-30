@@ -3,12 +3,7 @@
 import re
 
 from conftest import BASE_URL
-from ui import bookmark_items, items_of, region
-
-
-def open_list(ui, tag, extra=""):
-    ui.goto(f"{BASE_URL}/bookmarks?q=%23{tag}{extra}")
-    ui.get_by_role("heading", name="Bookmarks", level=1).wait_for()
+from ui import bookmark_items, items_of, open_list, region
 
 
 def test_the_list_shows_title_tags_and_actions_newest_first(ui, make_bookmark, unique):

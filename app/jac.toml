@@ -25,7 +25,7 @@ plugin = "rest_bridge"
 api_prefix = "/api/"
 call_path = "/__jac/call/api/rest/handle"
 public_call_path = "/__jac/call/api/rest/handle_public"
-# favicon_path in favicons.jac names the same path.
+# WORKAROUND(GAP-066): api_prefix and static_prefix are named again in impl/rest_paging.impl.jac and favicons.jac.
 static_prefix = "/static/"
 
 # The address the cli app calls by default (neojac docs apps/crossings); JAC_REMOTE_API overrides it where the program runs.

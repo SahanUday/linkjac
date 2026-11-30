@@ -5,7 +5,7 @@ The app runs with LD_ALLOWED_INTERNAL_HOSTS="10.88.0.0/16, NAMED.test ,.sub.test
 import httpx
 import pytest
 
-from conftest import FIXTURE, eventually
+from conftest import FIXTURE, eventually, finished_asset
 
 PORT = FIXTURE.rsplit(":", 1)[1]
 
@@ -119,12 +119,9 @@ def snapshot_status(client, url):
     assert made.status_code == 201, made.text
     bookmark = made.json()["id"]
 
-    def finished():
-        assets = client.get(f"/bookmarks/{bookmark}/assets/").json()["results"]
-        return assets[0]["status"] if assets and assets[0]["status"] != "pending" else None
-
     try:
-        return eventually(finished)
+        found = finished_asset(client, bookmark)
+        return found["status"] if found else None
     finally:
         client.delete(f"/bookmarks/{bookmark}/")
 

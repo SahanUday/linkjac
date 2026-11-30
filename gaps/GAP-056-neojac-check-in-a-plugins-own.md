@@ -3,7 +3,7 @@ id: GAP-056
 title: neojac check in a plugin's own directory stops with E5152 'no main.jac', though the plugins page says it checks the plugin
 kind: docs
 severity: minor
-status: open
+status: worked-around
 area: cli
 milestone: M6
 found: 2026-11-26
@@ -26,13 +26,13 @@ neojac check
 neojac docs apps/plugins | grep -n "plugin's own directory"
 ```
 
-2026-11-30: `neojac check <module>.jac` does run in a plugin's directory (it takes one program), and on `plugins/linkauth/keyring.jac` it reported a lint error in `ledger.jac` (W3002) that `neojac check` in `app/` and `neojac test` in the plugin had passed over since M6 S1. Whether it holds the wiring to `archwire.jac` was not tried.
+2026-11-30: `neojac check <module>.jac` does run in a plugin's directory (it takes one program), and on `plugins/linkauth/keyring.jac` it reported a lint error in `ledger.jac` (W3002) that `neojac check` in `app/` and `neojac test` in the plugin had passed over since M6 S1. It also holds the wiring to `archwire.jac`, tried the same day on a scratch copy of `linkauth`: with a wire removed the uses of its names are refused (W2001), a wire naming something that is not there is E1145 and E1146, and a rule that admits nothing is E2205.
 
 ## Expected
 `neojac docs apps/plugins`, "What a plugin imports": "`neojac check` in the plugin's own directory holds it to all of this, with no app around it."
 
 ## Workaround
-Check a plugin through the app that declares it (`neojac check` in `app/`) and its own tests (`neojac test .` in the plugin). Neither is said to hold the plugin to its wiring on its own (E2233).
+`neojac check <module>.jac` in the package's directory, for a module that imports the others (`neojac check keyring.jac` in `plugins/linkauth`); the milestone checklist runs it. `neojac check` in `app/` and `neojac test .` in the package as before (`WORKAROUND(GAP-056)` in each plugin's and library's `jac.toml`).
 
 ## Cause
 Unknown.

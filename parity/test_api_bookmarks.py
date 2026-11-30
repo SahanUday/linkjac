@@ -1,11 +1,12 @@
 """API checks for /api/bookmarks/: list, create, get, update, delete, filters and errors."""
 
+from conftest import QUIET
+
 BOOKMARK_FIELDS = {
     "id", "url", "title", "description", "notes", "web_archive_snapshot_url", "favicon_url",
     "preview_image_url", "is_archived", "unread", "shared", "tag_names", "date_added",
     "date_modified", "website_title", "website_description",
 }
-QUIET = {"disable_scraping": "", "disable_html_snapshot": ""}
 
 
 def test_requires_a_token(anonymous):

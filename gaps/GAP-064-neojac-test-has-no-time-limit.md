@@ -25,6 +25,8 @@ timeout 120 neojac test; echo $?
 neojac help test                      # no option for a time limit
 ```
 
+Run 2026-12-01 under `timeout 60`: exit 124; the header line (`neojac test: 1 module with tests, 1 to build, on linux-x86_64`) was all that was printed, the passing test `quick` among what was not.
+
 ## Expected
 `neojac help test` and `neojac docs toolchain/test` give no time limit. A runner would be expected to have one (an option, or a default), and to say which test it is waiting for.
 

@@ -1,12 +1,11 @@
 """An API token opens the REST API and nothing else: the pages, and what the pages do, want a signed-in session."""
 
-import os
 from html.parser import HTMLParser
 
 import httpx
 import pytest
 
-from conftest import BASE_URL, QUIET, TOKEN, TOKEN_JOBS, WebNetscape, port_session
+from conftest import BASE_URL, QUIET, TARGET, TOKEN, TOKEN_JOBS, WebNetscape, port_session, post_form
 
 # The last header is one the port's transport uses between itself and its sign-in; a client's own word for it must count for nothing.
 CREDENTIALS = [("Token", {}), ("Bearer", {}), ("Token", {"X-Linkjac-Api": "yes"}), ("Bearer", {"X-Linkjac-Api": "yes"})]
@@ -76,9 +75,9 @@ class WebPages:
 
     @staticmethod
     def send(client, path, data):
-        token = WebNetscape.csrf(client.get("/login/", headers={"Authorization": ""}).text) if "Authorization" in client.headers else None
-        token = token or WebNetscape.csrf(client.get("/settings/general").text)
-        return client.post(path, data={"csrfmiddlewaretoken": token, **data})
+        # A caller with a token has no session, so its CSRF token comes from the sign-in page.
+        page = "/login/" if "Authorization" in client.headers else "/settings/general"
+        return post_form(client, path, data, page)
 
     def export(self, client):
         response = client.get("/settings/export")
@@ -137,7 +136,7 @@ class PortPages:
 
 
 def pages_of(username):
-    return PortPages(username) if os.environ.get("PARITY_TARGET") == "port" else WebPages(username)
+    return PortPages(username) if TARGET == "port" else WebPages(username)
 
 
 @pytest.fixture(scope="module")

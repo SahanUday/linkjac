@@ -1,3 +1,4 @@
+# WORKAROUND(GAP-059): the token has to be a session's: an API token opens /api/ only.
 impl usage -> str {
     return "usage: cli import <file> [--map-private-flag]\n       cli export [<file>]\nSign in first: set JAC_REMOTE_API to the server and JAC_REMOTE_TOKEN to a session's token.";
 }

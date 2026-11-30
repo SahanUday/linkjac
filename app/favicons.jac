@@ -5,6 +5,7 @@ import re;
 import mimetypes;
 import from urllib.parse { urlsplit }
 
+# WORKAROUND(GAP-066): code cannot read the setting that names this path.
 """The path a kept icon is served under; `static_prefix` in jac.toml has to name the same one."""
 glob favicon_path: str = "/static/";
 
