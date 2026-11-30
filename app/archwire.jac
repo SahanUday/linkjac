@@ -22,7 +22,7 @@ graph layers {
     layer client { cli; }
 
     """What the web pages ask the server for."""
-    layer web { web_list | web_form | web_tags | web_actions | web_settings; }
+    layer web { web_list | web_form | web_tags | web_actions | web_settings | tag_suggestions; }
 
     """Parts of pages: the lists, forms, dialog and navigation they are made of."""
     layer ui { ui.*; }
@@ -81,6 +81,7 @@ graph spaces {
             | admin
             | web_list
             | web_form
+            | tag_suggestions
             | web_tags
             | web_actions
             | rest
@@ -264,6 +265,8 @@ graph import {
     search ++> web_list { BookmarkFilter, search_bookmarks, with_search_settings }
     web_list ++> ui.bookmark_list { bookmark_page, ListedBookmark, ListedTag }
     urls ++> web_form { is_valid_url }
+    urls ++> tag_suggestions { is_valid_url }
+    tags ++> tag_suggestions { list_tags, parse_tag_string, name_key }
     bookmarks ++> web_form {
         BookmarkDraft,
         create_bookmark,
@@ -272,6 +275,8 @@ graph import {
         tag_names_of,
     }
     web_form ++> ui.bookmark_form { save_bookmark }
+    tag_suggestions ++> ui.suggested_tags { suggest_tags, suggestions_offered }
+    ui.suggested_tags ++> ui.bookmark_form { SuggestedTags }
     web_form ++> ui.bookmark_edit { bookmark_fields }
     bookmarks ++> web_actions {
         BookmarkDraft,

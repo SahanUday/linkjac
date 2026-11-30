@@ -28,6 +28,10 @@ impl BookmarkForm(
         }
     }
 
+    def add_tag(name: str) {
+        tag_string = (tag_string.strip() + " " + name).strip();
+    }
+
     return <form onSubmit={save}>
         <label htmlFor="id_url">URL</label>
         <input
@@ -46,6 +50,13 @@ impl BookmarkForm(
         <p>
             Enter any number of tags separated by space and without the hash (#). If a tag does not exist it will be automatically created.
         </p>
+        <SuggestedTags
+            url={url}
+            title={title}
+            description={description}
+            tag_string={tag_string}
+            on_pick={add_tag}
+        />
         <label htmlFor="id_title">Title</label>
         <input id="id_title" value={title} onInput={lambda (e: any) { title = e.target.value; }} />
         <label htmlFor="id_description">Description</label>

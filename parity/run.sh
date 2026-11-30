@@ -3,6 +3,7 @@
 # PARITY_TARGET=original (default): starts the original from reference/ on a new data directory, writes parity/results.json.
 # PARITY_TARGET=port: builds app/, starts it on a fresh data directory, writes parity/results-port.json.
 # LINKDING_URL + LINKDING_TOKEN: check a server that is already running (results.json).
+# PARITY_SUITE=llm (port only): the checks of tag suggestions (llm_checks.py), with a stand-in for the model; writes results-llm-port.json.
 # PARITY_SUITE=guard: only the address guard checks (guard_checks.py), in a network namespace of their own (netns.sh); writes results-guard[-port].json.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -17,6 +18,8 @@ original="$here/../reference/linkding"
 target="${PARITY_TARGET:-original}"
 results="results"
 [ "$suite" = "guard" ] && results="results-guard"
+[ "$suite" = "llm" ] && results="results-llm"
+[ "$suite" = "llm" ] && [ "$target" != "port" ] && { echo "the original has no tag suggestions: PARITY_SUITE=llm runs with PARITY_TARGET=port"; exit 1; }
 export PARITY_RESULTS="$here/$results.json"
 [ "$target" = "port" ] && PARITY_RESULTS="$here/$results-port.json"
 rm -f "$PARITY_RESULTS"
@@ -24,9 +27,11 @@ rm -f "$PARITY_RESULTS"
 server_pid=""
 worker_pid=""
 fixture_pid=""
+model_pid=""
 work=""
 stop_server() {
   [ -n "$fixture_pid" ] && kill -- "-$fixture_pid" 2>/dev/null || true
+  [ -n "$model_pid" ] && kill -- "-$model_pid" 2>/dev/null || true
   if [ -n "$worker_pid" ]; then # the task worker finishes its running task before it stops, so give it a moment, then end it
     kill -- "-$worker_pid" 2>/dev/null || true
     for _ in 1 2 3 4 5 6; do kill -0 "$worker_pid" 2>/dev/null || break; sleep 0.5; done
@@ -55,6 +60,18 @@ wait_for "$FIXTURE_URL/__seen"
 # The favicon provider is the fixture site too.
 export LD_FAVICON_PROVIDER="$FIXTURE_URL/favicon/{domain}"
 export LD_ENABLE_SNAPSHOTS=True
+# No run may reach a model: suggestions are off, except in their own suite, which points them at a stand-in with a made-up key.
+unset LINKJAC_TAG_SUGGESTIONS ANTHROPIC_API_KEY
+if [ "$suite" = "llm" ]; then
+  model_port="${MODEL_PORT:-9200}"
+  ss -ltn | grep -q ":$model_port " && { echo "port $model_port is busy"; exit 1; }
+  setsid python3 "$here/model_stand_in.py" "$model_port" >/dev/null 2>&1 &
+  model_pid=$!
+  export MODEL_URL="http://127.0.0.1:$model_port"
+  wait_for "$MODEL_URL/__seen"
+  export LINKJAC_TAG_SUGGESTIONS=True ANTHROPIC_API_KEY=stand-in-key JAC_LLM_ADDRESS="$MODEL_URL"
+  checks=(llm_checks.py)
+fi
 
 if [ -z "${LINKDING_URL:-}" ] && [ "$target" = "original" ]; then
   port="${PARITY_PORT:-8000}"

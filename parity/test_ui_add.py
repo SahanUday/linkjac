@@ -37,6 +37,12 @@ def test_the_form_has_the_fields_of_a_bookmark(ui):
     assert ui.get_by_role("link", name="Cancel").count() == 1
 
 
+def test_the_form_offers_no_tag_suggestions(ui):
+    open_form(ui)
+    ui.wait_for_load_state("networkidle")
+    assert ui.get_by_role("button", name="Suggest tags").count() == 0
+
+
 def test_saving_makes_a_bookmark_with_what_was_typed(ui, api, unique):
     url = f"https://example.com/{unique}/added"
     open_form(ui)

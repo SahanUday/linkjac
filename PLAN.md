@@ -281,10 +281,17 @@ Done when (the table's row): "any of: desktop window, Android app on the Pixel 6
 Which one (checked 2026-12-01 on this machine): `by llm()` tag suggestions. The desktop window needs GTK 3 and WebKitGTK 4.1 (`neojac docs apps/hosts`) and `libwebkit2gtk-4.1-0` is not installed (a system install, not made without asking). Android needs `adb` and a connected phone; neither `adb` nor `java` is found. A model call needs `ANTHROPIC_API_KEY`, which is not set, but the plugin's `address` setting (`JAC_LLM_ADDRESS`) lets a local stand-in answer, so everything but a real model's answers can be shown. linkding has no such feature, so there is nothing to run on the original: these checks are the port's own.
 
 Slices (stop at the done-when or after 6):
-- [ ] S0 spike: a `by llm()` function in a scratch project, answered by a local stand-in model server
-- [ ] S1 the server's suggestion for one bookmark address, with what a missing key, a refusing and an unreachable model give
-- [ ] S2 the add page offers the suggested tags
-- [ ] S3 checks, mutation, close
+- [x] S0 spike (2026-12-01, scratch): a `by llm()` function answered by a stand-in. One request to `<address>/v1/messages` with the result's JSON schema; a missing key, a 401 or 500, an unreachable address and a reply that does not fit (asked once more) each raise `ByError`
+- [x] S1 server: new `tag_suggestions.jac` (reuses `parse_tag_string`, `name_key`, `list_tags`, `is_valid_url`; nothing existing proposes tags: the `auto_tags` of `/bookmarks/check/` is linkding's rule-based feature and stays empty). 4 unit tests (11 mutants, all killed, 1 after the test was strengthened and 1 rewritten so that it built); 10 server checks (`parity/llm_checks.py`, `PARITY_SUITE=llm`; 15 mutants and a control, all killed, 1 after the check was strengthened)
+- [x] S2 page: `ui/suggested_tags.jac` on the add and edit forms; 5 browser checks (8 mutants, all killed). With the setting off, a check on both apps sees no button, and the text sweep is unchanged (2 mutants, both killed)
+- [x] S3 full run (see below). The milestone is not closed: waiting for the user
+
+#### M7 done-when, judged 2026-12-01: met against a stand-in, not with a real model
+
+Done-when, quoted from the table: "any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions".
+- `by llm()` tag suggestions work from the add and edit pages in a real browser, on the served port, with the standard `anthropic` plugin making the requests: 15 of 15 checks. The model is `parity/model_stand_in.py`.
+- **Not shown:** any answer of a real model (no `ANTHROPIC_API_KEY` here). So whether the request is accepted by the real API, whether its reply is read, how good the tags are, how long a call takes within the 30 s limit, and what it costs are all unknown. One run with a key would settle the first four.
+- The desktop window and the Android app were not attempted (see "Which one").
 
 ## Security review: plugins/linkauth (2026-12-01)
 
@@ -329,6 +336,7 @@ Per unit of the original: what `neojac port --check` said, and what the app's co
 | M3 | `services/importer.py` | refused: class attributes, class decorators, `try`, module-level `logger` | by hand (`netscape_import.jac`) | at the time | GAP-008, 009, 011, 015 |
 | M3 | `management/commands/import_netscape.py` | refused: class attribute, `with`, `*args`/`**kwargs` | by hand (`cli.jac`, `admin.jac`) | at the time | GAP-007, 012, 040 |
 | M6 | `api/auth.py`, `views/auth.py`, `views/settings.py`, `models.ApiToken` (excerpt), `create_initial_superuser`, `ensure_superuser` | 6 of 6 refused (counts of `E4001`/`E4005`: 3/0, 7/0, 12/0, 10/1, 2/1, 2/0) | none used; by hand (`plugins/linkauth`) | before the work, 2026-11-26 | GAP-006 to 012 |
+| M7 | `services/auto_tagging.py` (the nearest unit; linkding has no model suggestions) | would port: 1 source | none used: rule-based auto-tagging is another feature, not ported; the suggestions are designed by hand (`tag_suggestions.jac`) | before the work, 2026-12-01 | none |
 | M5 (guard) | `services/http_client.py` | refused: 1 of 1 source (23 `E4001`, 5 `E4005`: `super()`, class decorator and attributes, `try`, `functools.cache`, class statements, `**kwargs`) | none used; by hand (`address_guard.jac`) | before the work, 2026-11-26 | GAP-006 to 012 |
 | M5 | `website_loader`, `favicon_loader`, `http_client`, `assets`, `tasks`, `singlefile` (`bookmarks/services/`) | 6 of 6 refused (61 lines: try, decorator, class attribute, with, `**`, `*args`, super) | none used; by hand | only afterwards, 2026-11-23 | GAP-006 (note), 007 to 012 |
 
@@ -370,6 +378,7 @@ Where the port differs from linkding or has no proof yet. The final report (M8) 
 - **Address guard, pinning untested:** the port opens the socket to an address it has checked and never looks the name up again, but no check tells that from connecting by name: a mutant that connects by name passes all of them (no check can make a name resolve differently the second time).
 - **API tokens on `/api/` only (GAP-059, closed 2026-11-30):** as linkding, an API token opens the REST API and nothing else, under either keyword; pages and their calls want a signed-in session (`parity/test_api_token_scope.py`, 12 checks, original first). It takes our transport and our auth plugin together: the bridge marks requests under `/api/` and the plugin takes API keys only there. So the command-line app's `JAC_REMOTE_TOKEN` is now a session token (`POST /__jac/auth/login`, two weeks) and no longer an API token.
 - **Bad requests (2026-11-30):** the two inputs that closed the connection with no reply (a body that is not UTF-8, a `Content-Length` that is not a number) are answered as linkding answers them, and so are an empty body and broken JSON (`parity/test_api_bad_requests.py`, 10 checks, original first). Left different: for a body that is not UTF-8 the words after `JSON parse error - ` are the port's own (for text that is not JSON they are the same: 7 inputs compared, 2026-12-01); JSON that is not an object gets no `, but got list.` after "Expected a dictionary"; a negative `Content-Length` reads as no body (the original reports a parse error); the body size is not bounded (GAP-037); a token with non-ASCII bytes gets "Invalid token." where the original says the token "should not contain invalid characters." (run on the original 2026-11-30).
+- **Tag suggestions (M7, not in linkding):** with `LINKJAC_TAG_SUGGESTIONS=True` and an `ANTHROPIC_API_KEY` where the server runs, the add and edit pages show "Suggest tags"; pressing it sends the form's address, title and description and up to 500 of the account's tag names to the model's provider (`claude-opus-5-5`, set in `app/jac.toml`). Off by default, and then the pages are as before. Nothing is saved but what the user adds and saves. Shown only against a local stand-in for the API (`PARITY_SUITE=llm`): **no real model has answered**, so the quality of suggestions, the time and cost of a call, and whether the plugin reads a real reply are untested. No limit on how often a signed-in user may ask. The title and description are what the form holds: the page is not fetched for a suggestion.
 - **Smaller:** `date_added` and `date_modified` sent on create are ignored; the profile `version` is the constant `1.47.0`; the bridge stands in for the standard transport (GAP-037).
 
 ## Refactor backlog
