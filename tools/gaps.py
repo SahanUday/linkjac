@@ -247,7 +247,14 @@ def read_plan() -> list[dict[str, str]]:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) >= 4 and re.fullmatch(r"M\d+", cells[0]):
             rows.append({"id": cells[0], "name": cells[1], "status": cells[2].lower(), "done": cells[3]})
+        elif rows and not line.startswith("|"):
+            break  # the milestone table is the first one; later tables name milestones too
     return rows
+
+
+def is_closed(status: str) -> bool:
+    """Whether a milestone's status, which may carry a note, says no more work is planned on it."""
+    return status.startswith(("done", "closed", "skipped"))
 
 
 def current_milestone(rows: list[dict[str, str]]) -> dict[str, str] | None:
@@ -272,7 +279,7 @@ def open_counts(gaps: list[Gap]) -> dict[str, int]:
 
 def cmd_status(args: argparse.Namespace) -> int:
     rows, gaps = read_plan(), load_gaps()
-    done = sum(r["status"] in ("done", "skipped") for r in rows)
+    done = sum(is_closed(r["status"]) for r in rows)
     now = current_milestone(rows)
     counts = open_counts(gaps)
     print("== linkjac status ==")
@@ -304,12 +311,12 @@ def cmd_update(_: argparse.Namespace) -> int:
     today = dt.date.today().isoformat()
     week = (dt.date.today() - dt.timedelta(days=7)).isoformat()
     now = current_milestone(rows)
-    done = [f"{r['id']} {r['name']}" for r in rows if r["status"] == "done"]
+    done = [f"{r['id']} {r['name']}" for r in rows if is_closed(r["status"])]
     new_today = [g for g in gaps if g.get("found") == today]
     new_week = [g for g in gaps if g.get("found") >= week]
     counts = open_counts(gaps)
     out = [f"## Dogfooding update, {today}", ""]
-    out.append(f"**Progress:** {len(done)}/{len(rows)} milestones done. Now: {now['id'] + ' ' + now['name'] if now else 'finished'}.")
+    out.append(f"**Progress:** {len(done)}/{len(rows)} milestones closed. Now: {now['id'] + ' ' + now['name'] if now else 'finished'}.")
     results = ROOT / "parity" / "results.json"
     if results.exists():
         try:
@@ -458,7 +465,7 @@ def build_site(out: Path) -> None:
     (out / "gaps").mkdir(parents=True, exist_ok=True)
 
     # overview
-    done = sum(r["status"] in ("done", "skipped") for r in rows)
+    done = sum(is_closed(r["status"]) for r in rows)
     pct = int(100 * done / len(rows)) if rows else 0
     now = current_milestone(rows)
     tiles = "".join(f'<div class="tile"><b>{n}</b><span>{s} not resolved</span></div>' for s, n in counts.items())
