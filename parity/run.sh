@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every parity check against one target and writes {"passed": n, "total": m}.
-# PARITY_TARGET=original (default): starts the original from reference/, writes parity/results.json.
+# PARITY_TARGET=original (default): starts the original from reference/ on a new data directory, writes parity/results.json.
 # PARITY_TARGET=port: builds app/, starts it on a fresh data directory, writes parity/results-port.json.
 # LINKDING_URL + LINKDING_TOKEN: check a server that is already running (results.json).
 # PARITY_SUITE=guard: only the address guard checks (guard_checks.py), in a network namespace of their own (netns.sh); writes results-guard[-port].json.
@@ -66,8 +66,11 @@ if [ -z "${LINKDING_URL:-}" ] && [ "$target" = "original" ]; then
   cd "$original"
   # Background tasks stay on: the account that wants favicons and snapshots is parity3 alone. The real single-file needs a browser, so a script that only fetches the page stands in.
   export LD_SINGLEFILE_PATH="$here/single_file_stub.py" LD_SINGLEFILE_UBLOCK_OPTIONS=""
-  # The original keeps a site's favicon for a day, so one fetched in an earlier run would stand in for the fixture's.
-  rm -f data/favicons/http_127_0_0_1.* data/favicons/http_93_184_216_34.*
+  # Everything the original writes goes into a new directory (original_settings.py); reference/linkding/data is left alone.
+  work="$(mktemp -d)"
+  mkdir "$work/favicons" "$work/previews" "$work/assets"
+  export PARITY_DATA="$work" DJANGO_SETTINGS_MODULE=original_settings PYTHONPATH="$here" PYTHONDONTWRITEBYTECODE=1
+  uv run manage.py migrate --noinput > "$work/migrate.log" 2>&1 || { cat "$work/migrate.log"; exit 1; }
   users="$(uv run manage.py shell < "$here/ensure_original_user.py")"
   LINKDING_TOKEN="$(echo "$users" | sed -n 's/^TOKEN=//p')"
   LINKDING_TOKEN_OTHER="$(echo "$users" | sed -n 's/^TOKEN_OTHER=//p')"
@@ -111,11 +114,22 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
     session="$(curl -s -X POST "$LINKDING_URL/__jac/auth/login" -d "{\"username\":\"$1\",\"password\":\"parity-pass\"}" \
       | sed -n 's/.*"token": *"\([0-9a-f]*\)".*/\1/p')"
     curl -sf -X POST -H "Authorization: Bearer $session" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
-      -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2}}" >/dev/null
+      -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2}}" >/dev/null \
+      || { echo "could not change the profile of $1 with a signed-in session"; exit 1; }
   }
   change_profile parity false
   change_profile parity2 false
   change_profile parity3 true
+fi
+
+# A server this script started holds nothing yet; one that does is not the clean start the checks assume.
+if [ -n "$server_pid" ]; then
+  for token in "$LINKDING_TOKEN" "$LINKDING_TOKEN_OTHER" "$LINKDING_TOKEN_JOBS"; do
+    for path in bookmarks/ bookmarks/archived/ tags/; do
+      curl -sf -m 10 -H "Authorization: Token $token" "$LINKDING_URL/api/$path" | grep -q '"count": *0,' \
+        || { echo "not a clean start: $path of a parity account is not empty"; exit 1; }
+    done
+  done
 fi
 
 cd "$here"

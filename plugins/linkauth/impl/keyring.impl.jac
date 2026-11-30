@@ -19,12 +19,11 @@ impl LinkAuth.postinit {
 
 impl LinkAuth.open(host: dyn AuthHost) {
     ledger = Ledger(path=self.path or os.path.join(host.data_dir(), "linkauth.json"));
-    ledger.load();
     self.ledger = ledger;
     name = host.secret(self.superuser_name);
-    if name and name not in ledger.users {
-        password = host.secret(self.superuser_password);
-        with ledger.lock {
+    with ledger {
+        if name and name not in ledger.users {
+            password = host.secret(self.superuser_password);
             ledger.users[name] = User(
                 username=name,
                 password=hash_password(password, self.rounds) if password else "",
@@ -32,8 +31,9 @@ impl LinkAuth.open(host: dyn AuthHost) {
                 is_superuser=True,
                 date_joined=time.time(),
             );
-            ledger.save();
         }
+        # Written even when nothing is added: an older file loses its readable keys and a loose mode.
+        ledger.save();
     }
 }
 
@@ -42,16 +42,18 @@ impl LinkAuth.caller(headers: dict[str, str]) -> str | None {
     if not given {
         return None;
     }
+    kept_as = digest(given);
     with self.ledger.lock {
+        self.ledger.refresh();
         username = "";
-        if given in self.ledger.tokens {
+        if kept_as in self.ledger.tokens {
             # An API token opens the REST API only, as linkding's does; pages and their actions want a session.
             # WORKAROUND(GAP-059): `caller` is not told what is asked for, so the transport's mark says it.
             if marked_for_api(headers) {
-                username = self.ledger.tokens[given].username;
+                username = self.ledger.tokens[kept_as].username;
             }
         } else {
-            session = self.ledger.sessions.get(digest(given));
+            session = self.ledger.sessions.get(kept_as);
             if session is not None and session.expires > time.time() {
                 username = session.username;
             }
@@ -79,13 +81,15 @@ impl LinkAuth.asks(headers: dict[str, str]) -> SignIn {
 
 impl LinkAuth.checked_user(username: str, password: str) -> User {
     with self.ledger.lock {
+        self.ledger.refresh();
         user = self.ledger.users.get(username);
     }
-    if user is None or not password_matches(password, user.password) or not user.is_active {
-        # An unknown name costs a hash too, so the time taken does not tell which names exist.
-        if user is None {
-            hash_password(password, self.rounds);
-        }
+    kept = user.password if user is not None else "";
+    # A name with nothing to try against costs a hash too, so the time taken does not tell which names exist.
+    if not kept {
+        hash_password(password, self.rounds);
+    }
+    if user is None or not password_matches(password, kept) or not user.is_active {
         raise rejected(wrong_sign_in);
     }
     return user;
@@ -95,7 +99,7 @@ def sign_in_session(auth: LinkAuth, given: dict[str, str]) -> Session {
     user = auth.checked_user(given.get("username", ""), given.get("password", ""));
     token = new_key() + new_key();
     now = time.time();
-    with auth.ledger.lock {
+    with auth.ledger {
         for old in [s.digest for s in auth.ledger.sessions.values() if s.expires <= now] {
             del auth.ledger.sessions[old];
         }
@@ -142,7 +146,7 @@ impl LinkAuth.add_user(given: dict[str, str]) -> Session {
         last_name=given.get("last_name", ""),
         date_joined=time.time(),
     );
-    with self.ledger.lock {
+    with self.ledger {
         if username in self.ledger.users {
             raise rejected("A user with that username already exists.");
         }
@@ -155,22 +159,24 @@ impl LinkAuth.add_user(given: dict[str, str]) -> Session {
 impl LinkAuth.create_token(given: dict[str, str]) -> Session {
     user = self.checked_user(given.get("username", ""), given.get("password", ""));
     name = given.get("name", "").strip()[:128] or "API Token";
-    made = ApiToken(key=new_key(), username=user.username, name=name, created=time.time());
-    with self.ledger.lock {
-        self.ledger.tokens[made.key] = made;
+    key = new_key();
+    made = ApiToken(digest=digest(key), username=user.username, name=name, created=time.time());
+    with self.ledger {
+        self.ledger.tokens[made.digest] = made;
         self.ledger.save();
     }
-    return Session(user=user.username, token=made.key, name=name);
+    # The only time the key is seen: what is kept cannot be turned back into it.
+    return Session(user=user.username, token=key, name=name);
 }
 
 impl LinkAuth.delete_token(given: dict[str, str]) -> Session {
     user = self.checked_user(given.get("username", ""), given.get("password", ""));
-    with self.ledger.lock {
-        found = self.ledger.tokens.get(given.get("key", ""));
+    with self.ledger {
+        found = self.ledger.tokens.get(digest(given.get("key", "")));
         if found is None or found.username != user.username {
             raise rejected("API token does not exist");
         }
-        del self.ledger.tokens[found.key];
+        del self.ledger.tokens[found.digest];
         self.ledger.save();
     }
     return Session(user=user.username, token="", name=found.name);
@@ -178,7 +184,7 @@ impl LinkAuth.delete_token(given: dict[str, str]) -> Session {
 
 impl LinkAuth.leave(headers: dict[str, str]) {
     given = credential(headers);
-    with self.ledger.lock {
+    with self.ledger {
         # Signing out ends a session; an API token stays until it is removed.
         if given and digest(given) in self.ledger.sessions {
             del self.ledger.sessions[digest(given)];

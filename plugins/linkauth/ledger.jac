@@ -2,6 +2,8 @@
 
 import json;
 import os;
+import time;
+import fcntl;
 import hashlib;
 import secrets;
 import threading;
@@ -20,9 +22,9 @@ obj User {
         date_joined: float = 0.0;
 }
 
-"""A named API token of a user; it lasts until it is removed."""
+"""A named API token of a user; it lasts until it is removed, and only the digest of its key is kept."""
 obj ApiToken {
-    has key: str,
+    has digest: str,
         username: str,
         name: str,
         created: float = 0.0;
@@ -35,26 +37,33 @@ obj LoginSession {
         expires: float;
 }
 
-"""Everything the plugin keeps, read from and written to the file at `path`."""
+"""Everything the plugin keeps, read from and written to the file at `path`; `lock` is for the threads of one program, the file's own lock for programs that share it."""
 # WORKAROUND(GAP-051): a plugin cannot use root or the store, so this is persistence of its own.
 obj Ledger {
     has path: str,
         users: dict[str, User] = {},
         tokens: dict[str, ApiToken] = {},
-        sessions: dict[str, LoginSession] = {};
-    has lock: threading.Lock postinit;
+        sessions: dict[str, LoginSession] = {},
+        seen: str = "",
+        lock: threading.Lock postinit,
+        held_file: int postinit;
 
     def postinit;
 
-    """Reads what the file holds; a file that is not there yet holds nothing."""
-    def load;
+    """Reads the file again if it is not the one last read or written; a file that is not there holds nothing."""
+    def refresh;
 
-    """Replaces the file with what is held now; the caller holds `lock`."""
+    """Takes both locks and reads what the file holds now, so a change is made to the latest and no one else's is lost."""
+    def __enter__ -> Ledger;
+
+    def __exit__(kind: any, error: any, trace: any);
+
+    """Replaces the file with what is held now; the caller is inside `with` on this ledger."""
     def save;
 }
 
 """A new random token: 40 hex digits, the shape of linkding's API keys."""
 def new_key -> str;
 
-"""What is kept in place of a session's token."""
+"""What is kept in place of a session's token or an API token's key."""
 def digest(token: str) -> str;

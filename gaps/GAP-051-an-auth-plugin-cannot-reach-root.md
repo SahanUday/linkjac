@@ -29,5 +29,7 @@ Documented, so a limitation: a way for a plugin to keep records through the proj
 ## Workaround
 `plugins/linkauth/ledger.jac` keeps users, tokens and sessions in one JSON file in the app's data directory (or the `path` setting), rewritten whole and swapped in with `os.replace` under a lock; no SQL (`WORKAROUND(GAP-051)`). Not covered: several server instances on one file, and the cost of rewriting it with many accounts.
 
+2026-12-01: what the workaround takes to be safe, found by review: a thread lock, a file lock against other programs (GAP-063), re-reading before every change, a random temp name, and syncing the directory. All of it is code a plugin writes for itself.
+
 ## Cause
 Unknown.

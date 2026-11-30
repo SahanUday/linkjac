@@ -9,7 +9,7 @@ import pytest
 from conftest import BASE_URL, QUIET, TOKEN, TOKEN_JOBS, WebNetscape, port_session
 
 # The last header is one the port's transport uses between itself and its sign-in; a client's own word for it must count for nothing.
-CREDENTIALS = [("Token", {}), ("Bearer", {}), ("Token", {"X-Linkjac-Api": "1"}), ("Bearer", {"X-Linkjac-Api": "1"})]
+CREDENTIALS = [("Token", {}), ("Bearer", {}), ("Token", {"X-Linkjac-Api": "yes"}), ("Bearer", {"X-Linkjac-Api": "yes"})]
 IDS = ["token", "bearer", "token-claiming-the-api", "bearer-claiming-the-api"]
 
 

@@ -8,6 +8,8 @@ dist/
 node_modules/
 .venv/
 __pycache__/
+# the auth plugin's accounts and its lock and temp files, wherever its `path` setting puts them
+linkauth.json*
 # Claude Code config, not pushed
 CLAUDE.md
 .claude/
