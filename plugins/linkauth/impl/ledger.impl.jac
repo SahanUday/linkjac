@@ -60,19 +60,15 @@ impl Ledger.refresh {
     if stamp == self.seen {
         return;
     }
+    kept: dict[str, any] = {"users": [], "tokens": [], "sessions": []};
+    if stamp {
+        with open(self.path, encoding="utf-8") as source {
+            kept = json.load(source);
+        }
+    }
     users: dict[str, User] = {};
     tokens: dict[str, ApiToken] = {};
     sessions: dict[str, LoginSession] = {};
-    if not stamp {
-        self.users = users;
-        self.tokens = tokens;
-        self.sessions = sessions;
-        self.seen = stamp;
-        return;
-    }
-    with open(self.path, encoding="utf-8") as source {
-        kept = json.load(source);
-    }
     for row in kept["users"] {
         users[row["username"]] = User(
             username=row["username"],

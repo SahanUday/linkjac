@@ -16,21 +16,15 @@ def query_filter(call: ApiCall) -> BookmarkFilter {
 }
 
 def filter_of(call: ApiCall, owner: Root, archived: bool) -> BookmarkFilter {
-    profile = profile_of(owner);
-    narrowing = query_filter(call);
+    narrowing = with_search_settings(query_filter(call), profile_of(owner));
     narrowing.archived = archived;
     narrowing.shared = query_value(call, "shared", "off");
-    narrowing.legacy = profile.legacy_search;
-    narrowing.lax = profile.tag_search == "lax";
     return narrowing;
 }
 
 def page_reply(call: ApiCall, route: str, found: list[Bookmark]) -> ApiReply {
     window = window_of(call);
-    rows = [
-        bookmark_json(b, call.origin)
-        for b in found[window.offset:window.offset + window.limit]
-    ];
+    rows = [bookmark_json(b, call.origin) for b in shown_by(window, found)];
     return reply_json(200, page_of(call, route, window, len(found), rows));
 }
 
@@ -52,18 +46,6 @@ def sharing_owners(public_only: bool) -> list[Root] {
         }
     }
     return owners;
-}
-
-def set_archived_reply(call: ApiCall, owner: Root, text: str, archive: bool) -> ApiReply {
-    if call.method != "POST" {
-        return reply_not_allowed(call.method);
-    }
-    bookmark = find_bookmark(owner, id_in_path(text));
-    if bookmark is None {
-        return missing_bookmark();
-    }
-    set_archived(bookmark, archive);
-    return reply_empty(204);
 }
 
 impl shared_route(call: ApiCall, public_only: bool) -> ApiReply {
@@ -121,11 +103,7 @@ def change_reply(call: ApiCall, owner: Root, bookmark: Bookmark) -> ApiReply {
     );
 }
 
-def one_reply(call: ApiCall, owner: Root, text: str) -> ApiReply {
-    bookmark = find_bookmark(owner, id_in_path(text));
-    if bookmark is None {
-        return missing_bookmark();
-    }
+def one_reply(call: ApiCall, owner: Root, bookmark: Bookmark) -> ApiReply {
     if call.method == "GET" {
         return reply_json(200, bookmark_json(bookmark, call.origin));
     }
@@ -137,6 +115,31 @@ def one_reply(call: ApiCall, owner: Root, text: str) -> ApiReply {
         return reply_empty(204);
     }
     return reply_not_allowed(call.method);
+}
+
+# The paths under one bookmark: itself, its assets, and the two that move it between the lists.
+def under_bookmark(call: ApiCall, owner: Root) -> ApiReply {
+    below = call.segments[2:];
+    moves = below == ["archive"] or below == ["unarchive"];
+    if below and below[0] != "assets" and not moves {
+        return reply_not_found();
+    }
+    # A wrong method is refused before the bookmark is looked for.
+    if moves and call.method != "POST" {
+        return reply_not_allowed(call.method);
+    }
+    found = find_bookmark(owner, id_in_path(call.segments[1]));
+    if found is None {
+        return missing_bookmark();
+    }
+    if not below {
+        return one_reply(call, owner, found);
+    }
+    if moves {
+        set_archived(found, below == ["archive"]);
+        return reply_empty(204);
+    }
+    return assets_route(call, found, below[1:]);
 }
 
 impl bookmarks_route(call: ApiCall, owner: Root) -> ApiReply {
@@ -161,17 +164,6 @@ impl bookmarks_route(call: ApiCall, owner: Root) -> ApiReply {
         if call.segments[1] == "check" {
             return check_route(call, owner);
         }
-        return one_reply(call, owner, call.segments[1]);
     }
-    if len(call.segments) >= 3 and call.segments[2] == "assets" {
-        found = find_bookmark(owner, id_in_path(call.segments[1]));
-        if found is None {
-            return missing_bookmark();
-        }
-        return assets_route(call, found, call.segments[3:]);
-    }
-    if len(call.segments) == 3 and call.segments[2] in ["archive", "unarchive"] {
-        return set_archived_reply(call, owner, call.segments[1], call.segments[2] == "archive");
-    }
-    return reply_not_found();
+    return under_bookmark(call, owner);
 }

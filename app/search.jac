@@ -26,6 +26,9 @@ obj BookmarkFilter {
         lax: bool = False;
 }
 
+"""`narrowing`, set to read its text as `profile` says: the legacy language or not, and whether a term may match a tag name."""
+def with_search_settings(narrowing: BookmarkFilter, profile: UserProfile) -> BookmarkFilter;
+
 """Split a query string the way linkding's legacy search does."""
 def parse_query_string(text: str) -> ParsedQuery;
 

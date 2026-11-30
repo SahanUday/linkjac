@@ -9,6 +9,7 @@ import from http.server { BaseHTTPRequestHandler, ThreadingHTTPServer }
 import from common.contract { Host }
 import from token_header.words { token_words }
 import from token_header.api_mark { marked_headers }
+import from refusal.body { not_found, refusal_body }
 import from transport.contract { Transport, Request, Response, Tick, Claim, CannotListen }
 
 """What the running listener needs while it answers: the settings and the app's own handler."""

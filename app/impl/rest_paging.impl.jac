@@ -25,6 +25,10 @@ impl window_of(call: ApiCall) -> PageWindow {
     );
 }
 
+impl shown_by[T](window: PageWindow, found: list[T]) -> list[T] {
+    return found[window.offset:window.offset + window.limit];
+}
+
 impl page_of(
     call: ApiCall, route: str, window: PageWindow, count: int, results: list[dict[str, any]]
 ) -> dict[str, any] {

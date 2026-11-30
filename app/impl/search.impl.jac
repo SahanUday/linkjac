@@ -100,3 +100,9 @@ impl search_many(owners: list[Root], narrowing: BookmarkFilter) -> list[Bookmark
 impl search_bookmarks(owner: Root, narrowing: BookmarkFilter) -> list[Bookmark] {
     return search_many([owner], narrowing);
 }
+
+impl with_search_settings(narrowing: BookmarkFilter, profile: UserProfile) -> BookmarkFilter {
+    narrowing.legacy = profile.legacy_search;
+    narrowing.lax = profile.tag_search == "lax";
+    return narrowing;
+}

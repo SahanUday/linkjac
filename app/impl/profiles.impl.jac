@@ -1,9 +1,9 @@
 import hashlib;
 
 impl profile_of(owner: Root) -> UserProfile {
-    found = [owner --> [?:UserProfile]];
-    if found {
-        return found[0];
+    found = find_profile(owner);
+    if found is not None {
+        return found;
     }
     return owner ++> UserProfile();
 }

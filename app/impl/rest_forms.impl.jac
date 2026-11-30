@@ -22,7 +22,7 @@ impl bookmark_json(bookmark: Bookmark, origin: str = "") -> dict[str, any] {
         "description": bookmark.description,
         "notes": bookmark.notes,
         "web_archive_snapshot_url": archive_url_of(bookmark),
-        "favicon_url": origin + "/static/" + bookmark.favicon_file
+        "favicon_url": origin + favicon_path + bookmark.favicon_file
             if bookmark.favicon_file
             else None,
         "preview_image_url": None,

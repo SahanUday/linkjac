@@ -16,11 +16,11 @@ impl Gateway.relay(method: str) {
     );
     if sent.path.startswith(prefix_now) or is_static(sent.path) {
         fault = header_fault(sent.headers.get("authorization", ""));
-        reply = json_reply(401, {"detail": fault})
+        reply = detail_reply(401, fault)
             if fault and not is_static(sent.path)
             else rest_reply_from(answer(rest_call_for(sent)));
     } elif takes_nothing(sent, prefix_now) {
-        reply = json_reply(404, {"detail": "Not found."});
+        reply = detail_reply(404, not_found);
     } else {
         reply = answer(sent);
     }
@@ -127,11 +127,11 @@ impl rest_call_for(sent: Request) -> Request {
     );
 }
 
-def json_reply(status: int, value: any) -> Response {
+def detail_reply(status: int, detail: str) -> Response {
     return Response(
         status=status,
         ctype="application/json",
-        body=json.dumps(value).encode("utf-8"),
+        body=refusal_body(detail).encode("utf-8"),
         headers={},
         events=None,
     );
@@ -153,7 +153,7 @@ def file_reply(kept: dict[str, str]) -> Response {
 # WORKAROUND(GAP-054): a refused token is answered in the runtime's words; linkding's clients expect {"detail": "Invalid token."}.
 impl rest_reply_from(inner: Response) -> Response {
     if inner.status == 401 {
-        return json_reply(401, {"detail": "Invalid token."});
+        return detail_reply(401, "Invalid token.");
     }
     try {
         decoded = json.loads(inner.body.decode("utf-8"));
@@ -170,11 +170,9 @@ impl rest_reply_from(inner: Response) -> Response {
                 events=None,
             );
         }
-        return json_reply(inner.status, {"detail": decoded.get("detail", "")});
+        return detail_reply(inner.status, decoded.get("detail", ""));
     } except (ValueError, KeyError, TypeError, AttributeError) {
-        return json_reply(
-            500, {"detail": "The app answered in a form the REST bridge does not know."}
-        );
+        return detail_reply(500, "The app answered in a form the REST bridge does not know.");
     }
 }
 

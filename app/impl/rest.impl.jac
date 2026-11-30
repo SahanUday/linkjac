@@ -18,7 +18,7 @@ impl handle(method: str, path: str, query: str, origin: str, body: str | None = 
 impl handle_public(
     method: str, path: str, query: str, origin: str, body: str | None = None
 ) -> ApiReply {
-    if path.startswith("/static/") {
+    if path.startswith(favicon_path) {
         return static_route(method, path);
     }
     call = make_call(method, path, query, body, origin);

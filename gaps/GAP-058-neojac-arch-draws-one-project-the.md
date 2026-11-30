@@ -15,6 +15,8 @@ code:
 ## Symptom
 `neojac arch` run in `app/` draws the layers, modules, runtime and npm imports of the app. Who signs callers in and what serves HTTP are not in it: the plugins `linkauth` and `rest_bridge` and the library `token_header` they share, all in this repository and bound or declared by path in `jac.toml`, appear in neither the layers view nor `--view spaces`. Each is a project with a picture of its own.
 
+2026-12-01: once `app/` itself imports a library of this repository (`refusal`), `neojac arch --text` lists its name among the imports beside `stdjac`. Its modules and wires are not drawn, and the plugins and the library only they use (`token_header`) are still absent.
+
 ## Repro
 ```sh
 neojac --version                      # neojac 0.4.0 (linux-x86_64, bdb6b2746f64)

@@ -6,6 +6,7 @@
 # PARITY_SUITE=guard: only the address guard checks (guard_checks.py), in a network namespace of their own (netns.sh); writes results-guard[-port].json.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
+source "$here/../tools/served_port.sh"
 suite="${PARITY_SUITE:-main}"
 if [ "$suite" = "guard" ] && [ -z "${PARITY_IN_NETNS:-}" ]; then # the whole run is capped from outside: capped cannot be used inside the namespace
   exec capped --mem 4G -- env UV_OFFLINE=1 bash "$here/netns.sh" bash "$here/run.sh" "$@"
@@ -86,22 +87,15 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
   port="${PARITY_PORT:-8010}"
   ss -ltn | grep -q ":$port " && { echo "port $port is busy"; exit 1; }
   work="$(mktemp -d)"
-  (cd "$here/../app" && "${cap[@]}" neojac build > "$work/build.log" 2>&1) || { cat "$work/build.log"; exit 1; }
-  bin="$(ls -d "$here"/../app/dist/api-*-* | head -1)"
-  [ -d "$bin" ] && bin="$bin/api"
-  export PARITY_CLI="$(ls "$here"/../app/dist/cli-*-* | head -1)"
-  # The first account, made as linkding makes it; it makes the three parity accounts.
+  build_port "$here/.." "$work/build.log" "${cap[@]}"
+  export PARITY_CLI="$cli_bin"
+  # The superuser makes the three parity accounts.
   export LD_SUPERUSER_NAME=parity-admin LD_SUPERUSER_PASSWORD=parity-admin-pass
-  JAC_API_DATA="$work/data" JAC_API_LISTEN="127.0.0.1:$port" setsid "$bin" > "$work/server.log" 2>&1 &
-  server_pid=$!
-  export LINKDING_URL="http://127.0.0.1:$port"
-  wait_for "$LINKDING_URL/__jac/auth/"
+  start_port "$work/data" "$port" "$work/server.log"
+  export LINKDING_URL="$port_url"
   register() { # username: the account, then an API token of it
-    curl -s -o /dev/null -X POST "$LINKDING_URL/__jac/auth/add_user" \
-      -d "{\"admin\":\"$LD_SUPERUSER_NAME\",\"admin_password\":\"$LD_SUPERUSER_PASSWORD\",\"username\":\"$1\",\"password\":\"parity-pass\"}"
-    curl -s -X POST "$LINKDING_URL/__jac/auth/create_token" \
-      -d "{\"username\":\"$1\",\"password\":\"parity-pass\",\"name\":\"parity\"}" \
-      | sed -n 's/.*"token": *"\([0-9a-f]*\)".*/\1/p'
+    ask_auth add_user "{\"admin\":\"$LD_SUPERUSER_NAME\",\"admin_password\":\"$LD_SUPERUSER_PASSWORD\",\"username\":\"$1\",\"password\":\"parity-pass\"}" > /dev/null
+    api_token "$1" parity-pass parity
   }
   LINKDING_TOKEN="$(register parity)"
   LINKDING_TOKEN_OTHER="$(register parity2)"
@@ -110,10 +104,7 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
   export LINKDING_TOKEN LINKDING_TOKEN_OTHER LINKDING_TOKEN_JOBS
   # The profile has no API in either app: the original's accounts were set up by its shell script, these by the port's own settings function.
   change_profile() { # username favicons snapshots: a page's call, so it takes a signed-in session
-    local session
-    session="$(curl -s -X POST "$LINKDING_URL/__jac/auth/login" -d "{\"username\":\"$1\",\"password\":\"parity-pass\"}" \
-      | sed -n 's/.*"token": *"\([0-9a-f]*\)".*/\1/p')"
-    curl -sf -X POST -H "Authorization: Bearer $session" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
+    curl -sf -X POST -H "Authorization: Bearer $(session_token "$1" parity-pass)" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
       -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2}}" >/dev/null \
       || { echo "could not change the profile of $1 with a signed-in session"; exit 1; }
   }

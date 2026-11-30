@@ -1,7 +1,7 @@
 def list_tags_reply(call: ApiCall, owner: Root) -> ApiReply {
     window = window_of(call);
     everything = list_tags(owner);
-    rows = [tag_json(t) for t in everything[window.offset:window.offset + window.limit]];
+    rows = [tag_json(t) for t in shown_by(window, everything)];
     return reply_json(200, page_of(call, "tags", window, len(everything), rows));
 }
 

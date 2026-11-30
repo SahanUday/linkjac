@@ -70,8 +70,8 @@
 <text x="148" y="1015" textLength="352" lengthAdjust="spacingAndGlyphs">Parts of pages: the lists, forms, dialog and</text>
 <text x="148" y="1033" textLength="224" lengthAdjust="spacingAndGlyphs">navigation they are made of.</text>
 <text x="148" y="1069" textLength="248" lengthAdjust="spacingAndGlyphs">bookmark_edit · bookmark_form ·</text>
-<text x="148" y="1087" textLength="312" lengthAdjust="spacingAndGlyphs">bookmark_list · site_nav · tag_dialog ·</text>
-<text x="148" y="1105" textLength="72" lengthAdjust="spacingAndGlyphs">tag_table</text>
+<text x="148" y="1087" textLength="352" lengthAdjust="spacingAndGlyphs">bookmark_list · confirm_removal · site_nav ·</text>
+<text x="148" y="1105" textLength="176" lengthAdjust="spacingAndGlyphs">tag_dialog · tag_table</text>
 </g>
 <g class="box layer opens" role="button" tabindex="0" aria-label="layer pages" data-id="layer:pages" data-kind="layer"><rect class="frame" x="40" y="1479" width="352" height="90" rx="5"/><rect class="cap" x="52" y="1470" width="56" height="18"/><text class="title" x="60" y="1483" textLength="40" lengthAdjust="spacingAndGlyphs">pages</text>
 <text x="52" y="1501" textLength="224" lengthAdjust="spacingAndGlyphs">The pages the browser shows.</text>
@@ -104,7 +104,7 @@
 <text x="380" y="115" textLength="272" lengthAdjust="spacingAndGlyphs">html · hashlib · json · ssl · http</text>
 </g>
 <g class="box ecosystem outside" data-id="ecosystem:python" data-kind="ecosystem"><rect class="frame" x="776" y="57" width="152" height="36" rx="5"/><rect class="cap" x="788" y="48" width="64" height="18"/><text class="title" x="796" y="61" textLength="48" lengthAdjust="spacingAndGlyphs">Python</text>
-<text x="788" y="79" textLength="48" lengthAdjust="spacingAndGlyphs">stdjac</text>
+<text x="788" y="79" textLength="128" lengthAdjust="spacingAndGlyphs">stdjac · refusal</text>
 </g>
 <g class="box ecosystem outside" data-id="ecosystem:npm" data-kind="ecosystem"><rect class="frame" x="152" y="777" width="120" height="36" rx="5"/><rect class="cap" x="164" y="768" width="40" height="18"/><text class="title" x="172" y="781" textLength="24" lengthAdjust="spacingAndGlyphs">npm</text>
 <text x="164" y="799" textLength="96" lengthAdjust="spacingAndGlyphs">@jac/runtime</text>

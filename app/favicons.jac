@@ -5,6 +5,9 @@ import re;
 import mimetypes;
 import from urllib.parse { urlsplit }
 
+"""The path a kept icon is served under; `static_prefix` in jac.toml has to name the same one."""
+glob favicon_path: str = "/static/";
+
 """A kept icon: its file name, its content type and its bytes as base64 text."""
 # WORKAROUND(GAP-049): no file storage, so the icon is base64 text in the node.
 node Favicon {

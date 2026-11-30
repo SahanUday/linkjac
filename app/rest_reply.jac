@@ -1,5 +1,7 @@
 """Reply: what the REST layer answers with: a status and a JSON body, in the shapes linkding's API uses."""
 
+import from refusal.body { not_found, refusal_body }
+
 """A status and the text of a body; an empty body is sent with no content type."""
 obj ApiReply {
     has status: int,

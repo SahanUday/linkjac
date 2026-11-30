@@ -91,10 +91,11 @@ impl TagTable -> JsxElement {
             </tbody>
         </table>
         {[
-            <div key="ask" role="alertdialog" aria-label="Are you sure?">
-                <button type="button" onClick={lambda { removing = 0; }}>Cancel</button>
-                <button type="button" onClick={confirm_removal}>Confirm</button>
-            </div>
+            <ConfirmRemoval
+                key="ask"
+                on_cancel={lambda { removing = 0; }}
+                on_confirm={confirm_removal}
+            />
             for _ in range(1)
             if removing != 0
         ]}

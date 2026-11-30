@@ -18,7 +18,7 @@ def missing_asset -> ApiReply {
 def list_assets(call: ApiCall, bookmark: Bookmark) -> ApiReply {
     window = window_of(call);
     found = assets_of(bookmark);
-    rows = [asset_json(a, bookmark) for a in found[window.offset:window.offset + window.limit]];
+    rows = [asset_json(a, bookmark) for a in shown_by(window, found)];
     return reply_json(
         200, page_of(call, f"bookmarks/{bookmark.id}/assets", window, len(found), rows)
     );

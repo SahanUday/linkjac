@@ -27,9 +27,14 @@ def expected_gap(gap_id):
     return pytest.mark.xfail(reason=gap_id, strict=True)  # gaps-ok
 
 
+def api_client(token):
+    """A client for /api/ that signs its requests with `token`."""
+    return httpx.Client(base_url=f"{BASE_URL}/api", headers={"Authorization": f"Token {token}"}, timeout=20)
+
+
 @pytest.fixture(scope="session")
 def api():
-    with httpx.Client(base_url=f"{BASE_URL}/api", headers={"Authorization": f"Token {TOKEN}"}, timeout=20) as client:
+    with api_client(TOKEN) as client:
         yield client
 
 
@@ -38,7 +43,7 @@ def other_api():
     """A client for a second account, which must never see the first account's data."""
     if not TOKEN_OTHER:
         pytest.fail("LINKDING_TOKEN_OTHER is not set: the target needs a second account")
-    with httpx.Client(base_url=f"{BASE_URL}/api", headers={"Authorization": f"Token {TOKEN_OTHER}"}, timeout=20) as client:
+    with api_client(TOKEN_OTHER) as client:
         yield client
 
 
@@ -56,7 +61,7 @@ def jobs_api():
     """A client for the account whose profile has favicons and snapshots on; the background-job checks use it alone."""
     if not TOKEN_JOBS:
         pytest.fail("LINKDING_TOKEN_JOBS is not set: the target needs an account with favicons and snapshots on")
-    with httpx.Client(base_url=f"{BASE_URL}/api", headers={"Authorization": f"Token {TOKEN_JOBS}"}, timeout=20) as client:
+    with api_client(TOKEN_JOBS) as client:
         yield client
         wipe_account(client)
 
@@ -72,9 +77,14 @@ def eventually(read, seconds=40):
     return read()
 
 
+def port_auth(action, username, **given):
+    """The reply of the port's auth plugin to one action asked in the name of a parity account."""
+    return httpx.post(f"{BASE_URL}/__jac/auth/{action}", json={"username": username, "password": "parity-pass", **given}, timeout=20)
+
+
 def port_session(username):
     """The token of a signed-in session of the port, which its pages and command line act with (an API token opens /api/ only)."""
-    response = httpx.post(f"{BASE_URL}/__jac/auth/login", json={"username": username, "password": "parity-pass"}, timeout=20)
+    response = port_auth("login", username)
     assert response.status_code == 200, response.text
     return response.json()["data"]["token"]
 
@@ -132,28 +142,26 @@ class CliNetscape:
         return path.read_bytes().decode("utf-8")
 
 
-@pytest.fixture
-def netscape(tmp_path):
-    """Imports and exports Netscape files on the target: the original's web form, or the port's CLI (PARITY_CLI)."""
+def netscape_of(username, tmp_path):
+    """Imports and exports Netscape files for one parity account: the original's web form, or the port's CLI (PARITY_CLI)."""
     program = os.environ.get("PARITY_CLI", "")
     if program:
-        yield CliNetscape(program, tmp_path)
+        yield CliNetscape(program, tmp_path, username)
     else:
-        driver = WebNetscape()
+        driver = WebNetscape(username)
         yield driver
         driver.http.close()
+
+
+@pytest.fixture
+def netscape(tmp_path):
+    yield from netscape_of("parity", tmp_path)
 
 
 @pytest.fixture
 def netscape_jobs(tmp_path):
     """The same import and export, for the account whose profile wants favicons and snapshots."""
-    program = os.environ.get("PARITY_CLI", "")
-    if program:
-        yield CliNetscape(program, tmp_path, "parity3")
-    else:
-        driver = WebNetscape("parity3")
-        yield driver
-        driver.http.close()
+    yield from netscape_of("parity3", tmp_path)
 
 
 class Made:
@@ -191,17 +199,14 @@ class WebTokens:
 class PortTokens:
     """The port's API tokens, made and removed through its auth plugin with the user's name and password."""
 
-    def ask(self, action, **given):
-        return httpx.post(f"{BASE_URL}/__jac/auth/{action}", json={"username": "parity", "password": "parity-pass", **given}, timeout=20)
-
     def create(self, name):
-        response = self.ask("create_token", name=name)
+        response = port_auth("create_token", "parity", name=name)
         assert response.status_code == 200, response.text
         key = response.json()["data"]["token"]
         return Made(key, key)
 
     def delete(self, made):
-        self.ask("delete_token", key=made.handle)
+        port_auth("delete_token", "parity", key=made.handle)
 
 
 @pytest.fixture(scope="session")

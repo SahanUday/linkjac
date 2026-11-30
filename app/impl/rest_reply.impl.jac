@@ -5,11 +5,11 @@ impl reply_json(status: int, value: any) -> ApiReply {
 }
 
 impl reply_detail(status: int, detail: str) -> ApiReply {
-    return reply_json(status, {"detail": detail});
+    return ApiReply(status=status, body=refusal_body(detail));
 }
 
 impl reply_not_found -> ApiReply {
-    return reply_detail(404, "Not found.");
+    return reply_detail(404, not_found);
 }
 
 impl reply_field_errors(errors: dict[str, list[str]]) -> ApiReply {

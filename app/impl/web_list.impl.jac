@@ -11,10 +11,7 @@ impl tags_of_matches(found: list[Bookmark]) -> list[ListedTag] {
 impl bookmark_page(q: str, page: int, archived: bool = False) -> ListPage {
     profile = profile_of(root);
     found = search_bookmarks(
-        root,
-        BookmarkFilter(
-            text=q, archived=archived, legacy=profile.legacy_search, lax=profile.tag_search == "lax"
-        ),
+        root, with_search_settings(BookmarkFilter(text=q, archived=archived), profile)
     );
     size = profile.items_per_page;
     pages = max(1, (len(found) + size - 1) // size);

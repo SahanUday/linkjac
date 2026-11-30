@@ -149,7 +149,7 @@ graph import {
     rest_forms ++> rest_tags { tag_json }
     profiles ++> rest_forms { UserProfile }
     rest_forms ++> rest_bookmarks { DraftReading, bookmark_json, read_draft }
-    rest_paging ++> rest_tags | rest_bookmarks { window_of, page_of }
+    rest_paging ++> rest_tags | rest_bookmarks { window_of, page_of, shown_by }
     tags ++> rest_tags { find_tag_by_id, list_tags, delete_tag, find_or_make_tag }
     bookmarks ++> rest_bookmarks {
         Bookmark,
@@ -164,7 +164,12 @@ graph import {
     }
     bookmarks ++> search_expression { Bookmark, BookmarkDraft, create_bookmark, tag_names_of }
     search_expression ++> search { parse_expression, node_matches }
-    search ++> rest_bookmarks { BookmarkFilter, search_bookmarks, search_many }
+    search ++> rest_bookmarks {
+        BookmarkFilter,
+        search_bookmarks,
+        search_many,
+        with_search_settings,
+    }
     profiles ++> rest_bookmarks { profile_of, find_profile }
     clock ++> search { read_instant }
     tags ++> netscape_parse { parse_tag_string }
@@ -217,7 +222,7 @@ graph import {
     assets ++> rest_assets { Asset, assets_of, find_asset, delete_asset }
     bookmarks ++> rest_assets { Bookmark }
     rest_call ++> rest_assets { ApiCall, id_in_path }
-    rest_paging ++> rest_assets { window_of, page_of }
+    rest_paging ++> rest_assets { window_of, page_of, shown_by }
     rest_forms ++> rest_assets { iso_utc }
     rest_reply ++> rest_assets {
         ApiReply,
@@ -229,7 +234,7 @@ graph import {
         reply_not_found,
     }
     rest_assets ++> rest_bookmarks { assets_route }
-    favicons ++> rest_static { find_favicon }
+    favicons ++> rest_static { find_favicon, favicon_path }
     rest_reply ++> rest_static { ApiReply, reply_not_allowed, reply_not_found, reply_file }
     rest_static ++> rest { static_route }
     profiles ++> web_settings { profile_of }
@@ -254,7 +259,9 @@ graph import {
     bookmarks ++> web_list { Bookmark, tag_names_of }
     tags ++> web_list { name_key }
     profiles ++> web_list { profile_of }
-    search ++> web_list { BookmarkFilter, search_bookmarks }
+    profiles ++> search { UserProfile }
+    favicons ++> rest_forms | rest { favicon_path }
+    search ++> web_list { BookmarkFilter, search_bookmarks, with_search_settings }
     web_list ++> ui.bookmark_list { bookmark_page, ListedBookmark, ListedTag }
     urls ++> web_form { is_valid_url }
     bookmarks ++> web_form {
@@ -274,6 +281,7 @@ graph import {
         delete_bookmark,
     }
     web_actions ++> ui.bookmark_list { archive_bookmark, remove_bookmark }
+    ui.confirm_removal ++> ui.bookmark_list | ui.tag_table { ConfirmRemoval }
     ui.site_nav ++> ui.bookmark_list | ui.tag_table | ui.bookmark_edit | pages.bookmarks.new {
         SiteNav,
     }
