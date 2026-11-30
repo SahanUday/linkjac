@@ -1,7 +1,7 @@
 ---
 id: GAP-038
-title: neojac test builds one module per core whatever the memory allows; a build the kernel kills is reported only as 'the test runner failed to build'
-kind: bug
+title: A build the kernel kills for memory is reported only as 'the test runner failed to build', with no word of memory or a signal
+kind: ergonomics
 severity: major
 status: worked-around
 area: test
@@ -13,6 +13,21 @@ code:
 ---
 
 ## Symptom
+**The finding is the message.** The cause of these failures is known: when `neojac test` builds more modules at once than the memory allows, the kernel kills build processes (shown below by the kernel log and the cgroup's `oom_kill` count). That a build can run out of memory is expected. What is wrong is that the runner says only `<module>.jac: the test runner failed to build`, with no signal, no mention of memory and no diagnostic, so it reads as a broken source file or a flaky compiler, and it took three days to find.
+
+Peak memory of a cold `neojac test` of `app/` (19 modules with tests, 75 tests, empty cache) by job count, run 2026-12-01 on a copy, in a cgroup of `MemoryMax=8G` with no swap, one run each:
+
+| `-j` | Peak (MiB) | Processes killed | Result | Time |
+|---|---|---|---|---|
+| 1 | 2626 | 0 | 75 passed | 187 s |
+| 2 | 3261 | 0 | 75 passed | 133 s |
+| 3 | 4031 | 0 | 75 passed | 191 s |
+| 4 | 4874 | 0 | 75 passed | 165 s |
+| 12 (the default here) | 8192 (the cap) | 4 | not finished after 600 s, nothing printed after the header | stopped |
+
+So under the 4 GB cap (4096 MiB) `-j 3` leaves 65 MiB; `capped` also allows 1 GB of swap. The times are single runs and do not rise or fall steadily with the job count. Why the `-j 12` run did not end, where the runs under 4G and 8G on 2026-11-26 ended with "did not build", is not known.
+
+### As first reported
 `neojac test` reports modules as `<module>.jac: the test runner failed to build` and `FAILED <module>.jac (did not build)` with no diagnostic, no signal and no word about memory, and a later run of the same sources passes. Reproduced on purpose on 2026-11-26: when the run has a memory limit, the kernel kills build processes for running out of memory (`dmesg`: `neojac invoked oom-killer`, `Memory cgroup out of memory: Killed process ... (neojac)`), and each such module is reported that way. By default the runner builds one module for each core (12 here); one cold build of a trivial module peaked at about 1.5 GB. A rerun passes more often because the modules already built are cached, so fewer are built at once.
 
 ## Repro
@@ -49,10 +64,10 @@ Without a memory limit the 12 builds were not run; on a machine with little free
 `neojac help test` and `neojac docs toolchain/test` give `-j` its default, one per core, and say nothing about memory. A runner whose build process is killed should say so (the signal, or "out of memory"), as a diagnostic or a line naming it, and the default job count could take available memory (the cgroup's limit) into account.
 
 ## Workaround
-`neojac test -j 3` under the 4 GB cap (`WORKAROUND(GAP-038)` in `app/jac.toml`; the working rule is in PLAN.md). `-j 4` passed three times but peaked at the cap, so 3 is used.
+`neojac test -j 3` under the 4 GB cap (`WORKAROUND(GAP-038)` in `app/jac.toml`; the instruction is in CLAUDE.md and PLAN.md). `-j 4` passed three times under that cap on 2026-11-26 but needs 4874 MiB where nothing limits it.
 
 ## Cause
-Guess: the build processes are killed by the kernel (shown by the kernel log and `memory.events`), and the runner turns any build process that dies into "failed to build" without looking at how it died. The second half was not checked in neojac.
+Guess: the runner turns any build process that dies into "failed to build" without looking at how it died. That the processes are killed by the kernel for memory is not a guess (kernel log, `memory.events`); how the runner treats their exit was not checked in neojac.
 
 ## History before the cause was found (2026-11-23)
 Twice, `neojac test` in `app/` (under `capped --mem 4G`) reported modules as not built, with no diagnostic, and the very next run of the same sources passed.
