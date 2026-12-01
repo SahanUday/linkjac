@@ -1,6 +1,6 @@
 ---
 id: GAP-069
-title: neojac check hangs with no output when a plugin's archwire.jac has a syntax error
+title: neojac check hangs when a package's archwire.jac has a syntax error and the app serves a browser space
 kind: regression
 severity: minor
 status: open
@@ -15,38 +15,33 @@ code:
 ---
 
 ## Symptom
-`neojac check` printed nothing and did not end, on 2 of 2 first runs of two fresh copies of the project: one stopped after 10 minutes, one by `timeout 240` with an empty cache. In the first, the processes were looked at: `neojac check api --space site`, started by `neojac check api`, waited for a write lock (`/proc/locks`) on a `claims/wiring-*` file in the build cache that its parent `neojac check api` held, at about 1 to 2 percent CPU. Later runs of the first copy ended and printed the E0164 errors.
+`neojac check` does not end when a library or a plugin the app declares has a syntax error in its `archwire.jac`, the app serves a browser space, and the build cache is new. The small project below prints the package's E0164 and E2093 and then stays until it is stopped, on each of 3 runs with one cache. The first two runs on a copy of this project printed nothing. In one, `neojac check api --space site`, started by `neojac check api`, waited for a write lock (`/proc/locks`) on a `claims/wiring-*` file in the build cache that its parent held, at about 1 to 2 percent CPU, and was stopped after 10 minutes.
 
 ## Repro
-Run from this repository; the commit still holds the 0.4.0 sources. The edits fix the app's own wiring and leave the docstrings in the two plugins' `archwire.jac`. A smaller project (one app with two spaces and a library with a docstring in its `archwire.jac`) printed its errors and did not hang, so no smaller repro is known.
-
 ```sh
-neojac --version                    # neojac 0.5.7
-S=~/.claude-scratch/linkjac/hang; mkdir -p $S
-git clone -q . $S/copy && cd $S/copy && git checkout -q 03ca556
-python3 - <<'PY'
-import re, pathlib
-a = pathlib.Path("app/archwire.jac")
-a.write_text(re.sub(r'^[ \t]*""".*?"""[ \t]*\n', '', a.read_text(), flags=re.M|re.S))
-for p in pathlib.Path(".").rglob("*.jac"):
-    t = p.read_text(); n = re.sub(r':protect\b', ':prot', t)
-    if n != t: p.write_text(n)
-for p in pathlib.Path(".").rglob("jac.toml"):
-    t = p.read_text().replace('ignore = ["strip-comments", "strip-docstrings"]\n', '')
-    if "linkauth" in str(p): t = t.replace("interface_ver = 1", "interface_ver = 4")
-    if "rest_bridge" in str(p): t = t.replace("interface_ver = 1", "interface_ver = 2")
-    p.write_text(t)
-PY
-cd app && NEOJAC_CACHE_DIR=$S/cache timeout 240 neojac check; echo $?    # 124, no output
+neojac --version                                   # neojac 0.5.7
+S=~/.claude-scratch/linkjac/hang; rm -rf $S; mkdir -p $S/app/pages $S/lib; cd $S
+printf '[project]\nname = "lib"\nkind = "library"\nversion = "0.1.0"\n' > lib/jac.toml
+printf 'graph layers {\n    """Words."""\n    layer words { words; }\n}\n' > lib/archwire.jac
+printf 'def:pub hello -> str {\n    return "hi";\n}\n' > lib/words.jac
+cd app
+printf '[project]\nname = "app"\n\n[packages]\nlib = { path = "../lib" }\n' > jac.toml
+printf 'graph layers {\n    layer service { svc; }\n    layer pages { pages.*; }\n}\n\ngraph spaces {\n    space api: native { svc; }\n    space site: browser { pages.*; }\n    app api { run api; serve site; }\n}\n' > archwire.jac
+printf 'import from lib.words { hello }\n\ndef:pub greet -> str {\n    return hello();\n}\n' > svc.jac
+printf 'def:pub page -> JsxElement {\n    return <p>hi</p>;\n}\n' > pages/index.jac
+NEOJAC_CACHE_DIR=$S/cache timeout 40 neojac check; echo $?    # four errors, then 124
 ```
 
 ## Expected
-The command ends and reports the syntax errors, as it does on a later run (E2093 and E0164 at the plugin's `archwire.jac`; `neojac docs E2093`). Not tried on 0.4.0, where a docstring in `archwire.jac` was accepted.
+The command ends with the errors and status 1, as it does for the same project without the browser space (`space site` and `serve site` taken out: ends in 5 seconds) and for the same mistake in the app's own `archwire.jac` (`neojac docs E2093`). Not tried on 0.4.0, where a docstring in `archwire.jac` was accepted.
 
 ## Workaround
-None. The wiring errors that lead to it are fixed in the version bump, and no code carries a marker.
+None needed once the wiring parses; no code carries a marker.
 
 ## Cause
-Guess: the parent holds the cache claim on the wiring while the child it started needs the same claim, when a package's wiring fails and nothing has been cached for it.
+Guess: the parent holds the cache claim on the wiring while the child it started for the browser space needs the same claim, when the wiring fails and nothing has been cached for it. Seen too: with the machine's default cache, already used by earlier runs, a project of the same shape ended.
 
 <!-- ## Rechecks: made by `python3 tools/gaps.py recheck`, one line each. `fixed-in` is set by it; `introduced-in` is for kind regression. -->
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. repro run when logged: with an empty cache the check printed the library's E0164 and E2093 and was stopped by timeout (124)
