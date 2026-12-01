@@ -3,10 +3,13 @@ import argparse
 import contextlib
 import importlib.util
 import io
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -153,6 +156,43 @@ class Versions(Tree):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             gaps.main()
         self.assertEqual(path.read_text(), before)
+
+
+class HumanMode(Tree):
+    def track(self) -> None:
+        for args in (["init", "-q"], ["add", "-A"]):
+            subprocess.run(["git", "-C", str(self.root), *args], check=True)
+
+    def check(self, actions: str = "") -> tuple[int, str]:
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": actions}), contextlib.redirect_stdout(out):
+            code = gaps.cmd_check(argparse.Namespace(hook_edit=False, hook_stop=False, quiet=True))
+        return code, out.getvalue()
+
+    def test_a_tracked_jac_toml_that_names_it_is_warned_of_and_is_no_error(self):
+        self.write("app/jac.toml", "[check.lint]\nhuman_mode = true\n")
+        self.write("plugins/p/jac.toml", "check = { lint = { human_mode = false } }\n")
+        for number in range(8):
+            self.write(f"app/m{number}.py", "# a hack\n")
+        self.track()
+        code, said = self.check()
+        self.assertEqual(code, 0)
+        self.assertIn(f"warn:  app/jac.toml:2: {gaps.HUMAN_MODE_SAID}", said)
+        self.assertIn(f"warn:  plugins/p/jac.toml:1: {gaps.HUMAN_MODE_SAID}", said)
+        self.assertNotIn("::warning", said)
+
+    def test_ci_gets_an_annotation(self):
+        self.write("app/jac.toml", "[check.lint]\nhuman_mode = true\n")
+        self.track()
+        self.assertIn(f"::warning file=app/jac.toml,line=2::{gaps.HUMAN_MODE_SAID}", self.check("true")[1])
+
+    def test_comments_other_files_and_untracked_ones_are_not_warned_of(self):
+        self.write("app/jac.toml", "# never human_mode\nignore = [] # human_mode\n")
+        self.write("app/old-jac.toml", "human_mode = true\n")
+        self.write("app/notes/a.md", "human_mode = true in jac.toml\n")
+        self.track()
+        self.write("libraries/l/jac.toml", "human_mode = true\n")
+        self.assertNotIn("human_mode", self.check("true")[1])
 
 
 class Update(Tree):

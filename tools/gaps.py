@@ -9,6 +9,7 @@ import argparse
 import datetime as dt
 import html
 import json
+import os
 import re
 import subprocess
 import sys
@@ -44,6 +45,7 @@ SMELL = re.compile(
     r"monkey-?patch|xfail|skipped?)\b",
     re.IGNORECASE,
 )
+HUMAN_MODE_SAID = "jac.toml names human_mode, which an AI agent never writes (CLAUDE.md rule 9)"
 
 
 # ---------- reading ----------
@@ -237,6 +239,23 @@ def validate_gap(gap: Gap, strict: bool) -> list[str]:
     return errors
 
 
+def human_mode_places() -> list[tuple[str, int]]:
+    """(path, line number) wherever a tracked jac.toml names human_mode outside a comment."""
+    try:
+        listed = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    places = []
+    for name in listed.split("\0"):
+        path = ROOT / name
+        if path.name != "jac.toml" or not path.is_file():
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if re.search(r"\bhuman_mode\b", line.split("#", 1)[0]):
+                places.append((name, number))
+    return places
+
+
 def check_all(strict: bool = True) -> tuple[list[str], list[str]]:
     gaps = load_gaps()
     refs, smells = scan_code()
@@ -259,7 +278,8 @@ def check_all(strict: bool = True) -> tuple[list[str], list[str]]:
             errors.append(f"{gap.path.name}: code has WORKAROUND({gap.id}); set status to worked-around")
         if gap.get("status") == "resolved" and has_marker:
             errors.append(f"{gap.path.name}: resolved, but WORKAROUND({gap.id}) is still in {refs[gap.id][0]}")
-    warnings = list(smells)
+    warnings = [f"{path}:{number}: {HUMAN_MODE_SAID}" for path, number in human_mode_places()]  # first: --quiet cuts the list
+    warnings += smells
     warnings += [f"app/{p}: module has no one-line description (the map needs a docstring or a notes annex)" for p, d in module_docs() if not d]
     return errors, warnings
 
@@ -302,6 +322,9 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"error: {line}")
     for line in warnings[: 5 if args.quiet else 40]:
         print(f"warn:  {line}")
+    if os.environ.get("GITHUB_ACTIONS") == "true":  # a line of a green log goes unseen; an annotation is shown on the run
+        for path, number in human_mode_places():
+            print(f"::warning file={path},line={number}::{HUMAN_MODE_SAID}")
     if not args.quiet or errors:
         print(f"{len(load_gaps())} gaps, {len(errors)} errors, {len(warnings)} warnings")
     return 1 if errors else 0

@@ -14,7 +14,7 @@ Update the Status column as work moves: `todo`, `doing`, `done`, `blocked`, `ski
 | M5 | Background work | done (judged 2026-11-23, see M5 below) | page snapshot and favicon jobs run and a scheduled job fires |
 | M6 | Sign-in and architecture review | closed with exceptions (judged 2026-12-01, see M6 below) | sign-in and API tokens work through the `auth` plugin; the architecture picture matches the code and no duplicate implementations remain |
 | M7 | Optional extras | done (judged 2026-12-01, see M7 below) | any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions |
-| M8 | Living report and triage | todo | every gap has kind, severity, a verified repro and a cited docs page or "docs silent"; the Known deviations and Port usage pages exist on the site; the README has a handover section (run, test, bump, add a gap) |
+| M8 | Living report and triage | todo | every gap has kind, severity, a verified repro (it has a `## Rechecks` line naming the version in `NEOJAC_VERSION`) and a cited docs page or "docs silent"; the Known deviations and Port usage pages exist on the site; the README has a handover section (run, test, bump, add a gap); every number on the site can be rebuilt from the repository; CI is green |
 
 ## Working rules for slices
 

@@ -30,6 +30,10 @@ jobs:
       - run: pip install markdown
       - name: Check the gap log
         run: python tools/gaps.py check
+      - name: Test the gap tool
+        run: python tools/test_gaps.py
+      - name: Test the bump tool
+        run: python tools/bump.py selftest
       - name: Build the site
         run: python tools/gaps.py site --out site
       - uses: actions/configure-pages@v6
