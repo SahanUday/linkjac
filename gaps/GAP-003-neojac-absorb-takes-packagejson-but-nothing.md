@@ -36,4 +36,4 @@ None. Python dependencies are listed by hand with `neojac install --pypi` when n
 Unknown.
 
 ## Rechecks
-- 2026-12-01 neojac 0.5.7: resolved. absorb on a linkding copy took pyproject.toml into [pypi."."] and listed uv.lock's pins as an open item (its archwire fails: GAP-072)
+- 2026-12-01 neojac 0.5.7: resolved. absorb on a linkding copy took pyproject.toml into [pypi."."] and listed uv.lock's pins as an open item (its archwire fails: GAP-072). Accepted by absorb; nothing it wrote was run against the original.

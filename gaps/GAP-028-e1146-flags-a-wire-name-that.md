@@ -46,3 +46,6 @@ In `app/search.jac` the names only its test annex uses are listed in `__all__`, 
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. scratch project: check b.jac and neojac test are quiet, neojac check and check api report E1146 for a name used only in b.test.jac

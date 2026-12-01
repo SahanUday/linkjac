@@ -46,3 +46,6 @@ M6 note (2026-11-26): an auth plugin of our own does not change this: the app st
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: needs-human. the repro is a command of app/, which does not build on 0.5.7; by the docs allroots() still gives no names. Run again after the plugin work

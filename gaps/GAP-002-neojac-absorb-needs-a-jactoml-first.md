@@ -36,4 +36,4 @@ Wrote a two-line jac.toml in the scratch copy, then ran absorb.
 Unknown.
 
 ## Rechecks
-- 2026-12-01 neojac 0.5.7: resolved. a directory with only package.json: neojac absorb exit 0, wrote jac.toml and archwire.jac; toolchain/packages says absorb makes the file
+- 2026-12-01 neojac 0.5.7: resolved. a directory with only package.json: neojac absorb exit 0, wrote jac.toml and archwire.jac; toolchain/packages says absorb makes the file. Accepted by absorb; nothing it wrote was run against the original.

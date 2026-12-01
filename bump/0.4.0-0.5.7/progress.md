@@ -4,9 +4,10 @@
 |---|---|---|---|---|---|---|
 | Plugin family | 0 | 2 | 10 | 2 | 1 | 15 |
 | Batch 1 | 11 | 0 | 6 | 3 | 0 | 20 |
-| **Total** | **11** | **2** | **16** | **5** | **1** | **35** |
+| Batch 2 | 7 | 2 | 8 | 2 | 1 | 20 |
+| **Total** | **18** | **4** | **24** | **7** | **2** | **55** |
 
-32 left. Not counted above: GAP-069 to GAP-072, found on 0.5.7 and recorded still open when logged.
+12 left. Not counted above: GAP-069 to GAP-072, found on 0.5.7 and recorded still open when logged.
 
 ## Plugin family (15 gaps, 2026-12-01)
 
@@ -52,6 +53,25 @@ GAP-046 and GAP-049 are recorded when their workaround is removed (`check` refus
 | GAP-012, 013, 014, 015, 016 | resolved | run | `*args`, `lambda` and nested `def`, bytes and `del`, a global bound by code, an attribute not always bound port |
 
 Port repros ran `--check` and a real port; the ported Jac was not run against the Python.
+
+## Batch 2 (20 gaps, 2026-12-01)
+
+| Gap | Outcome | How | Seen |
+|---|---|---|---|
+| GAP-017 to 023 | resolved | run | each repro accepted by port; ported output compiled, not run against the original; 019 needs `lit` installed |
+| GAP-024 | still-open | run | nothing said of templates |
+| GAP-025 | still-open | run | a test run keeps no store file |
+| GAP-026 | resolved, **pending removal** | run | each test runs alone: the second test sees an empty `root` |
+| GAP-028 | still-open | run | E1146 for a name only a test annex uses |
+| GAP-029 | still-open | run | an aware `datetime` is refused |
+| GAP-038 | changed | run | the message names signal 9, not memory; the default jobs still get killed |
+| GAP-040 | needs-human | docs | the repro needs the app |
+| GAP-041 | still-open | run | 64-bit `int` |
+| GAP-042 | still-open | run | the docs' page example fails W3055 |
+| GAP-043 | resolved, **pending removal** | browser | a page builds another space's `obj` with constant defaults and renders it |
+| GAP-044 | still-open | run | no parameter before a fixed segment |
+| GAP-045 | changed | run | unknown routes are 404; a missing resource under a route is 200 |
+| GAP-047 | still-open | run | check clean, bundle fails |
 
 ## Decision on the plugins
 

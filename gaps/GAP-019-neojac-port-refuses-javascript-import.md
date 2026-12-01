@@ -3,13 +3,14 @@ id: GAP-019
 title: neojac port refuses JavaScript import
 kind: limitation
 severity: minor
-status: open
+status: resolved
 area: port
 milestone: M0
 found: 2026-11-23
 neojac: 0.4.0
 command: neojac port --check import_stmt.js
 code: E4001
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -36,3 +37,6 @@ None needed in M0. The affected units are written by hand in Jac in later milest
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: resolved. neojac port --check and neojac port exit 0 on import_stmt.js with lit installed (without it, E4016). Accepted by port; ported output compiled, not run against the original.

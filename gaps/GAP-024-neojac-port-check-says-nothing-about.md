@@ -31,3 +31,6 @@ None. The UI is designed by hand in M4.
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. port --check over a copy of linkding's 44 templates says only '2 sources would port', nothing of the .html files; an .html or .css file is skipped in a directory, and E4004 when named; toolchain/port says nothing of templates

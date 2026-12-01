@@ -32,3 +32,6 @@ Props are named `url0`, `tags0`, ... and copied into `has url = url0` (`WORKAROU
 
 ## Cause
 Unknown. Guess: the generated code declares the state with the prop's name in the same scope.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. a prop url and has url: neojac check clean, build fails 'Identifier url has already been declared'

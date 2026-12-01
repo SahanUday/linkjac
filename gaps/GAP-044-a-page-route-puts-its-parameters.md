@@ -33,3 +33,6 @@ Docs silent on a parameter before a fixed segment. A way to write `/bookmarks/<i
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. pages/bookmarks/[id]/edit.jac builds the route /bookmarks/[id]/edit/:id, taken literally; /bookmarks/5/edit is 404

@@ -50,4 +50,4 @@ None for the port. The data model is designed by hand with `root` and `store` in
 Unknown.
 
 ## Rechecks
-- 2026-12-01 neojac 0.5.7: resolved. class_attrs.py ports; models_like.py would port in a project with django installed and the module wired (outside a project it is E1100, django not found)
+- 2026-12-01 neojac 0.5.7: resolved. class_attrs.py ports; models_like.py would port in a project with django installed and the module wired (outside a project it is E1100, django not found). Accepted by port; ported output compiled, not run against the original.
