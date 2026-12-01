@@ -26,7 +26,7 @@ Repros run in scratch projects under `timeout`; "docs" means the repro is a read
 | GAP-037 | still-open | docs, 030-033 | no way to extend `http`; a plugin is never imported |
 | GAP-046 | resolved, **not yet recorded** | run | `[auth] registration = false` refuses `register`; no admin way to add an account then, but `JAC_AUTH_REGISTRATION=true` and a restart. The sign-in form was not looked at |
 | GAP-049 | resolved, **not yet recorded** | run | a `File` held by a node was read back after a restart |
-| GAP-050 | changed | run, docs | `accountbook` can be extended, but no documented way to declare it outside neojac's tree |
+| GAP-050 | changed | run, docs | `accountbook` is documented as extendable; declared by version, by repository and by the documented path from outside neojac's tree, it does not resolve |
 | GAP-051 | still-open | docs | a plugin still cannot reach the graph or the store |
 | GAP-052 | still-open | docs | no server-side caller id |
 | GAP-053 | changed | docs | a page can call a plugin action; the reply is still a Session |
