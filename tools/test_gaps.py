@@ -1,0 +1,209 @@
+"""Tests of gaps.py on small fixture trees. `python3 tools/test_gaps.py`; the site tests need the `markdown` package."""
+import argparse
+import contextlib
+import importlib.util
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gaps  # noqa: E402
+
+# Written in two parts so that this file holds no marker of its own.
+MARK = "WORKAROUND" "(GAP-001)"
+HAS_MARKDOWN = importlib.util.find_spec("markdown") is not None
+
+
+def gap_text(gap_id: str, status: str = "open", kind: str = "bug", extra: str = "") -> str:
+    return (
+        f"---\nid: {gap_id}\ntitle: Title of {gap_id}\nkind: {kind}\nseverity: minor\nstatus: {status}\narea: other\n"
+        f"milestone: M0\nfound: 2026-01-01\nneojac: 0.1.0\n{extra}---\n\n## Symptom\nIt broke.\n\n"
+        "## Repro\n```sh\nneojac --version\n```\n\n## Expected\nNo break.\n\n## Workaround\nNone.\n\n## Cause\nUnknown.\n"
+    )
+
+
+class Tree(unittest.TestCase):
+    """gaps.py pointed at a fixture tree for the length of one test."""
+
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name)
+        before = (gaps.ROOT, gaps.GAPS, gaps.JOURNAL, gaps.PLAN)
+        self.addCleanup(lambda: [setattr(gaps, n, v) for n, v in zip(("ROOT", "GAPS", "JOURNAL", "PLAN"), before)])
+        gaps.ROOT, gaps.GAPS = self.root, self.root / "gaps"
+        gaps.JOURNAL, gaps.PLAN = self.root / "journal", self.root / "PLAN.md"
+        self.write("gaps/_TEMPLATE.md", "")
+
+    def write(self, name: str, text: str) -> Path:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def gap(self, gap_id: str, **given) -> Path:
+        return self.write(f"gaps/{gap_id}-x.md", gap_text(gap_id, **given))
+
+    def recheck(self, gap_id: str, version: str, outcome: str, note: str = "seen") -> None:
+        with contextlib.redirect_stdout(io.StringIO()):
+            gaps.cmd_recheck(argparse.Namespace(gap=gap_id, version=version, outcome=outcome, note=note))
+
+    def errors(self) -> str:
+        return "\n".join(gaps.check_all()[0])
+
+
+class CommentLayout(Tree):
+    def test_markers_and_descriptions_come_from_the_source(self):
+        self.gap("GAP-001", status="worked-around")
+        self.write("app/tags.jac", f'"""Tags: what they are."""\n\n# {MARK}: why.\ndef f {{ }}\n')
+        self.write("plugins/p/p.jac", f'"""P."""\n# {MARK}: here too.\n')
+        self.assertEqual(self.errors(), "")
+        self.assertEqual(gaps.scan_code()[0], {"GAP-001": ["app/tags.jac:3", "plugins/p/p.jac:2"]})
+        self.assertEqual(gaps.module_docs(), [("tags.jac", "Tags: what they are.")])
+
+
+class NotesLayout(Tree):
+    NOTES = ("# tags\n\nTags: what the notes\nsay they are.\n\nA second paragraph.\n\n## f\n\nWhat f is for.\n\n"
+             f"{MARK}: why,\nover two lines of workaround text.\n")
+
+    def test_markers_and_descriptions_come_from_the_notes(self):
+        self.gap("GAP-001", status="worked-around")
+        self.write("app/tags.jac", "def f { }\n")
+        self.write("app/notes/tags.md", self.NOTES)
+        self.assertEqual(self.errors(), "")
+        refs, warnings = gaps.scan_code()
+        self.assertEqual(refs, {"GAP-001": ["app/notes/tags.md:12"]})
+        self.assertEqual(warnings, [])
+        self.assertEqual(gaps.module_docs(), [("tags.jac", "Tags: what the notes say they are.")])
+
+    def test_notes_beside_a_module_in_a_folder_and_at_the_root(self):
+        self.gap("GAP-001", status="worked-around")
+        self.write("app/ui/list.jac", "def f { }\n")
+        self.write("app/ui/notes/list.md", "# list\n\nBeside the module.\n")
+        self.write("app/ui/form.jac", '"""From the docstring."""\n')
+        self.write("app/cli.jac", "def f { }\n")
+        self.write("notes/cli.md", f"# cli\n\nAt the root.\n\n## f\n{MARK}: why.\n")
+        self.assertEqual(self.errors(), "")
+        self.assertEqual(gaps.scan_code()[0], {"GAP-001": ["notes/cli.md:6"]})
+        self.assertEqual(dict(gaps.module_docs()),
+                         {"cli.jac": "At the root.", "ui/form.jac": "From the docstring.", "ui/list.jac": "Beside the module."})
+
+    def test_a_marker_elsewhere_in_a_note_is_not_counted_and_is_said(self):
+        self.gap("GAP-001", status="worked-around")
+        self.write("app/notes/tags.md", f"# tags\n\n{MARK}: above any declaration.\n\n## f\n\nSee {MARK}.\n")
+        self.assertIn(f"no {MARK}", self.errors())
+        self.assertEqual(gaps.scan_code()[0], {})
+        self.assertEqual(sum("marker not counted" in w for w in gaps.check_all()[1]), 2)
+
+
+class Versions(Tree):
+    def test_resolved_needs_fixed_in_and_no_marker(self):
+        self.gap("GAP-001", status="resolved")
+        self.assertIn("needs `fixed-in`", self.errors())
+        self.gap("GAP-001", status="resolved", extra="fixed-in: 0.2.0\n")
+        self.assertEqual(self.errors(), "")
+        self.write("app/notes/a.md", f"## f\n\n{MARK}: still here.\n")
+        self.assertIn(f"resolved, but {MARK}", self.errors())
+
+    def test_versions_must_look_like_one_and_a_regression_needs_its_own(self):
+        self.gap("GAP-001", kind="regression")
+        self.assertIn("needs `introduced-in`", self.errors())
+        self.gap("GAP-001", kind="regression", extra="introduced-in: soon\nfixed-in: 0.2\n")
+        self.assertIn("`introduced-in` must be a version", self.errors())
+        self.assertIn("`fixed-in` must be a version", self.errors())
+        self.gap("GAP-001", kind="regression", extra="introduced-in: 0.2.0\n")
+        self.assertEqual(self.errors(), "")
+
+    def test_recheck_resolved_sets_status_and_fixed_in(self):
+        path = self.gap("GAP-001")
+        self.recheck("GAP-001", "0.2.0", "resolved", "runs\n now")
+        found = gaps.Gap(path)
+        self.assertEqual((found.get("status"), found.get("fixed-in")), ("resolved", "0.2.0"))
+        self.assertEqual([r[1:] for r in gaps.rechecks(found)], [("0.2.0", "resolved", "runs now")])
+        self.assertEqual(self.errors(), "")
+
+    def test_other_outcomes_only_add_a_line(self):
+        path = self.gap("GAP-001")
+        for version, outcome in (("0.2.0", "still-open"), ("0.3.0", "changed"), ("0.4.0", "needs-human")):
+            before = path.read_text()
+            self.recheck("GAP-001", version, outcome)
+            self.assertTrue(path.read_text().startswith(before.rstrip()))
+        self.assertEqual([r[2] for r in gaps.rechecks(gaps.Gap(path))], ["still-open", "changed", "needs-human"])
+        self.assertEqual(path.read_text().count("## Rechecks"), 1)
+        self.assertEqual(gaps.Gap(path).get("status"), "open")
+
+    def test_a_line_joins_its_section_when_another_follows(self):
+        path = self.write("gaps/GAP-001-x.md", gap_text("GAP-001") + "\n## Rechecks\n- 2026-01-02 neojac 0.2.0: changed. a\n\n## Extra\ntext\n")
+        self.recheck("GAP-001", "0.3.0", "still-open", "b")
+        self.assertEqual([r[3] for r in gaps.rechecks(gaps.Gap(path))], ["a", "b"])
+        self.assertIn("\n\n## Extra\ntext\n", path.read_text())
+
+    def test_unknown_outcomes_gaps_and_versions_are_refused(self):
+        path = self.gap("GAP-001")
+        before = path.read_text()
+        for gap_id, version, note in (("GAP-002", "0.2.0", "x"), ("GAP-001", "new", "x"), ("GAP-001", "0.2.0", " ")):
+            with self.assertRaises(SystemExit):
+                self.recheck(gap_id, version, "resolved", note)
+        argv = sys.argv
+        self.addCleanup(setattr, sys, "argv", argv)
+        sys.argv = ["gaps.py", "recheck", "GAP-001", "0.2.0", "fixed", "--note", "x"]
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            gaps.main()
+        self.assertEqual(path.read_text(), before)
+
+
+@unittest.skipUnless(HAS_MARKDOWN, "needs the markdown package")
+class Site(Tree):
+    def build(self) -> dict[str, str]:
+        out = self.root / "site"
+        gaps.build_site(out)
+        return {p.relative_to(out).as_posix(): p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
+
+    def test_resolved_upgrades_and_versions(self):
+        self.gap("GAP-001")
+        self.gap("GAP-002", kind="regression", extra="introduced-in: 0.2.0\n")
+        self.gap("GAP-003")
+        self.gap("GAP-004")
+        self.recheck("GAP-001", "0.2.0", "resolved", "fixed <now>")
+        self.recheck("GAP-003", "0.2.0", "changed", "differs")
+        self.recheck("GAP-004", "0.2.0", "changed", "differs")
+        self.recheck("GAP-004", "0.2.0", "still-open", "was a slip")
+        for name in ("summary.md", "result.md", "adopt.md"):
+            self.write(f"bump/0.1.0-0.2.0/{name}", f"# words of {name}\n")
+        self.write("bump/0.2.0-0.10.0/summary.md", "# not finished\n")
+        pages = self.build()
+        self.assertEqual(self.errors(), "")
+        resolved = pages["resolved.html"]
+        self.assertIn("Fixed in 0.2.0", resolved)
+        self.assertIn("fixed &lt;now&gt;", resolved)
+        self.assertNotIn("GAP-003", resolved)
+        upgrades = pages["upgrades.html"]
+        self.assertIn("neojac 0.1.0 to 0.2.0", upgrades)
+        self.assertNotIn("0.10.0", upgrades)
+        self.assertIn("words of adopt.md", upgrades)
+        parts = upgrades.split("<h3>")
+        self.assertEqual([("GAP-001" in p, "GAP-002" in p, "GAP-003" in p, "GAP-004" in p) for p in parts[1:]],
+                         [(True, False, False, False), (False, True, False, False), (False, False, True, False)])
+        index = pages["index.html"]
+        self.assertIn("<h2>Versions</h2>", index)
+        self.assertIn("<tr><td>0.2.0</td><td>0</td><td>1</td><td>1</td></tr>", index)
+        self.assertIn("<tr><td>0.1.0</td><td>4</td><td>0</td><td>0</td></tr>", index)
+        self.assertIn('href="resolved.html"', index)
+        self.assertIn('href="upgrades.html"', index)
+        self.assertIn('id="resolved"', pages["gaps.html"])
+        gap_page = pages["gaps/GAP-001.html"]
+        self.assertIn('<ol class="timeline">', gap_page)
+        self.assertEqual(gap_page.count("<h2>Rechecks</h2>"), 1)
+
+    def test_empty_pages_say_so(self):
+        self.gap("GAP-001")
+        pages = self.build()
+        self.assertIn("No gap is resolved yet", pages["resolved.html"])
+        self.assertIn("No version change has a result yet", pages["upgrades.html"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,11 +8,13 @@ Needs `git`, `curl`, `uv` and Python 3 on Linux or WSL2. linkding's frontend bui
 
 ```sh
 git clone <this repo> && cd linkjac
-bash tools/setup.sh        # installs neojac, clones linkding at the pinned commit
+bash tools/setup.sh        # installs the neojac release named in NEOJAC_VERSION, clones linkding at the pinned commit
 git add -A && git commit -m "Pin linkding"
 ```
 
 Then enable the site: GitHub, Settings, Pages, Source: GitHub Actions. The repo must be public on a free account.
+
+The project stays on the neojac release named in `NEOJAC_VERSION`. It changes only through the version bump (`tools/bump.py`), on a `bump/` branch.
 
 ## Working
 
@@ -29,9 +31,12 @@ Each day: do a slice of the current milestone in `PLAN.md`, log what neojac coul
 | `app/` | The Jac project |
 | `reference/` | The original app, read-only |
 | `arch.svg` | Architecture picture from `neojac arch`, shown on the site |
-| `tools/gaps.py` | `new`, `check`, `status`, `update`, `map`, `site` |
+| `tools/gaps.py` | `new`, `recheck`, `check`, `status`, `update`, `map`, `site`; tests in `tools/test_gaps.py` |
+| `tools/bump.py` | Compares the docs of two neojac versions: `doctor`, `snapshot`, `diff`, `impact`, `list`, `selftest` |
+| `bump/` | Docs snapshots by version, and one folder per version change |
+| `NEOJAC_VERSION` | The neojac release in use |
 
-GitHub's language bar leaves out the test harness (`parity/`) and the site tooling (`tools/gaps.py`, via `.gitattributes`), so it shows the port's own code.
+GitHub's language bar leaves out the test harness (`parity/`) and the Python and shell scripts in `tools/` (via `.gitattributes`): they run the project (gap log, site, version bump, secret scan) and are not the port, so the bar shows the port's own code.
 
 Bytes of source by language (2026-11-23, `.jac` and `.py` files only, no generated or dependency folders):
 

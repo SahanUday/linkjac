@@ -1,4 +1,5 @@
-# gaps.py builds the site in CI; it is tooling, not the port
-tools/gaps.py linguist-vendored
+# the scripts that run the project (gap log, site, version bump, secret scan) are tooling, not the port
+tools/*.py linguist-vendored
+tools/*.sh linguist-vendored
 # the parity checks are the test harness, not the port
 parity/** linguist-vendored

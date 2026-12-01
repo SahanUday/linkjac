@@ -8,6 +8,8 @@ area: other
 milestone: M0
 found: 2026-01-01
 neojac: 0.0.0
+fixed-in:
+introduced-in:
 command:
 code:
 ---
@@ -30,3 +32,5 @@ _fill in_ What was done instead, or "None." Mark each place in code with `WORKAR
 
 ## Cause
 Unknown.
+
+<!-- ## Rechecks: made by `python3 tools/gaps.py recheck`, one line each. `fixed-in` is set by it; `introduced-in` is for kind regression. -->

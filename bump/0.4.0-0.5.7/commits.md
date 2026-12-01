@@ -1,0 +1,392 @@
+# Commits 0.4.0 to 0.5.7 (subjects cut at 150 characters; grep, do not read whole)
+
+## v0.5.0 (2026-11-24)
+- 88beafe launch login prints the link and the code, and opens nothing: the pages say so
+- be79ef3 emplace of a map of libcxx's own items is not bound yet, and the page says so where it names emplace
+- 77145e6 npm's table of what is rejected names E5090's two addon cases
+- 990b50e An import in a comptime if branch the target does not take is not made, whether it names a Jac module, a Python file, a C module or an include
+- 9b902a7 std::sort over a vector's iterators and std::call_once with a def, in a checked example of the standard library's function templates
+- 991fa6c C++ libraries: a std class over a module's class binds whether the module reaches it or not, with emplace, a key given as a place and its iter
+- f04a3bb Every command holds the build cache from its start to its end, a step inside it within its hold, and the TypeScript neojac fetches is one entr
+- 91afba4 An addon that registers itself from a static constructor is E5090 by name, an npm tree's addons build for --target from their Jac, Node-API's 
+- 32e60b5 A header ported with its source stays beside the Jac while C that stays reads it and moves to replaced-by-neojac/ in the run nothing does, wit
+- 723a958 E1642's and E5271's examples print what the compiler prints: the place of the report, the jac.toml row E5271 points at, and the import a std m
+- 78e1bd6 Revert "A module's own code is a body as a function's is: its locals are dropped after their last use and at its end, which the ownership page
+- 7581a0b A module's own code is a body as a function's is: its locals are dropped after their last use and at its end, which the ownership page's examp
+- 496ee63 E1642 has its entry: several C++ functions of one name written as that name
+- 8b68321 The C++ mapping page has the row for a lambda with no capture given to a library's function template
+- 3bb31aa The commands page has build's --target for an npm tree's addons
+- 9ebe03f E5271 has its entry (an extension that defines none of the entries it is loaded by), and E1641's reads for a member template and a free functi
+- 5dd2618 C++ libraries: a std class over a module's class is that module's, a template argument may be a pointer, push_back_move and emplace_back of a 
+- 4406e5f An extension exports its entry points and nothing else, every other definition local to it: jac.toml's exports key on a c row, what absorb --r
+- 0eb44d2 The C++ mapping page has the rows for a function given where C++ takes a function pointer, a method given by its class, a member template dedu
+- a9d8543 A lifetimebound member's loan makes giving its owner away E1304, classes and templates of one name are named by their qualified names, an inst
+- 8b7790f E1641 has its entry, and the C modules page says a C++ member template that takes a callable is called by its own name with a def or a static 
+- fcdd888 E5133's two reasons for a base no Jac class can derive are quoted as the compiler words them, and the C modules page says nothing of std::sign
+- aead7d8 A pointer a C++ member gives is a loan of its receiver only where C++ declares it so; a class's protected virtuals are forwarded, and a class 
+- 78180e5 A Jac function given for a C++ function pointer, in C++ built without exceptions, ends the program where it raises, naming itself and the poin
+- 22587c7 sqlfile: of the programs that start at once on one file, one makes it or upgrades it, and the others find it done; each read its layout and th
+- 241a8db std's function templates are called by their instances (std_min_T0_T0[i32]), std::signbit's overloads are named for each target, and a std enu
+- d348c19 docs: an app that is deleted goes in the minute that follows
+- 385c8d0 A pointer a C++ class's member gives is a loan of its receiver: the object is kept while the pointer, a copy or a pointer computed from it is 
+- 8c13048 An extension's row names the other C modules it links: links in the jac.toml reference, what the record writes of it and of Node's headers, an
+- 659b0ef E5270 has its entry: an extension module that leaves to its host a symbol another of the project's C modules defines, fixed by the row's links
+- 5591617 docs: what happens to the calls in flight when a write is refused, what that costs, and what a write takes with it of a call still running
+- b51f87f docs: a launched app's bounds and its account's, a machine of its own for each instance, job and build, an app held over its bounds, logs that
+- 4670889 docs: a query's status line shows the steps of a check up to checking types
+- f294b33 docs: the accounts file's layout is 2
+- 1dec090 The cpython pages say a default reading a global bound once is made with the def, that an annotation may name a module variable or be a string
+- 2826e98 The C++ pages say what binds now: a member's const char * result is a ptr[i8] into the object, whose str and print give its text; an overloade
+- 8ac3539 E1640 has its entry: a static is written through the class that declares it, and the statics pages say the one difference the cpython host has
+- a71f464 docs: in neojac arch's code, a click with Ctrl held goes back and forth between a declaration and its impl
+- 21b3cf1 The C++ and Python mapping pages, as the tables print them: a member's const char * result, emplace_back, a default left to the member, a str 
+- bf8d806 docs: the commands page with neojac launch's sign-in at a page, its domains' proof and its delete
+- b704408 docs: neojac arch shows a module's code when the module is opened, and none for a layer or an arrow
+- a911ef3 E2336's entry opens with the message as it is now: a parameter of init that C++ cannot give is said there too
+- 3cad4a6 transport http: the header a gateway writes a request's client into is a setting, client_header, so that what is counted by client is counted 
+- eb63f9b docs: signing in a program that shows no page, in the server's guide, the auth interface's and the accounts book's; and neojac launch login, w
+- 710b581 auth: a program that shows no page is signed in by someone at one: the interface's three steps of it (version 2), and accountbook's, kept by t
+- 95ab511 The testing page says neojac test sets NEOJAC to itself, whatever it held before
+- 621811f E1624's entry compares two strings by compare_std_string
+- d5c0168 The port page says an object in memory nothing constructed is never ported: a placement new, an explicit destructor call, an object in memory 
+- 442f6f9 A Rust generic function's instance is named through its import, by any name it was imported as, and lends only what the instance's own types b
+- 60f2af1 On cpython a bare any is no annotation, a module starts in Python's order and may be loaded by its path under another name, a static written t
+- 803b353 [install.pypi."<dir>"] has its section: its groups and extras, what absorb writes from uv, E5158; a recorded tree's requirements are its metad
+- e1a6b9e docs: neojac arch's code view, the language server's index kept per program, its two tiers of checking and its two processes, and neojac query
+- 0cc66f5 The C modules page's keyword for a left-out default is C++'s, apart from the functions page's
+- f61c52f std's free functions, constants and enumerators are named std_ in libcxx, a constant default may be left out, a std class's number fields are 
+- d95b827 E1639 and E1623 have entries, and a Jac function given for a C++ function pointer has its section: its signature, a class lent or owned, an ex
+- fa5ef0d The Python mapping page, as the table prints it: an if whose platform test guards run-time operands, and a constant read from a module already
+- 2908cb9 E4005's example, here and on the port page, is a refusal port still makes: module code after if __name__ == "__main__", since a yield's value 
+- a305dbf A C module's ported sources are its jac, an addon built from them exports Node-API's entry points, a tree with no wheel has a dev space, conft
+- 7774638 The Jac lock and the GIL's five rules and a Python thread's heap given back, an indexed pointer to a C function pointer, an iterator's class, 
+- 4e520b0 E1624 and E5221 have entries: Jac's own == of two C++ class values is refused, naming op_eq, op_ne or is, and a str literal holding a surrogat
+- 1628b15 The Python mapping page, as the table prints it: a pair of surrogates in a str literal on a JavaScript host
+- 687f8ed E1638's entry opens with the message as it is now: which half does not hold, the field or the pointer, and what the program gave
+- 70c783a The C and C++ mapping pages, as the tables print them: a pointer to a function pointer, a struct that mirrors a run of a class's fields, a vec
+- b06e993 What a package's script builds: PyO3's build is given neojac's own CPython by PYO3_PYTHON when install builds a package from a crate's source
+- cc5742e The format page says a format writes nothing but the files it formats, the manifests its wire mends stand up put back as they were
+- ac33906 E1146's entry: in a cpython space a name a wire binds is an attribute Python reads of the module, so its wire is used
+- 3a2189f Two surrogate escapes side by side are two code points natively and on cpython, as in Python, and one character on a JavaScript host, whose st
+- dddd36d A Python list given where a list of sized numbers is wanted is Python's own, shared both ways, each item held to its width as it arrives and a
+- 38cda99 What emit-js writes gives a source map's sourceRoot for the example's own module
+- 4d09ef7 A laid npm tree holds each Jac source at its place, a link to the project's file, and its source maps name it there; emit-js --laid; a link of
+- 740102d C++ modules: a library container's iterator under the name a program writes, walked by its own members, and std_atomic; E5133's entry covers a
+- 73f250e The commands page gives emit-js's usage as help prints it, its options named below it
+- 847a6b6 The commands page names emit-js's --laid, as help prints it
+- 9378890 The JavaScript and Python mapping pages, as the tables print them: what a port of TypeScript keeps of its types, and a str literal that holds 
+- a3334a7 The C++ mapping page, as the table prints it: a library container's iterator under the name a program writes, a range for over a library conta
+- 7c0ce33 E1154's entry says a C record field of an obj or a struct has an address
+- 80f2001 The packages page says neojac launch sends nothing of replaced-by-neojac/, so a launched project's extension modules are built from their reco
+- e2fd20a A port check puts back each file it tried in place with its times of change, and a crate's second check takes cargo's plan from the cache
+- 2a68304 A CRTP instance's member that gives T * is typed as the class deriving the instance, through a subclass too
+- e93644d The port page says what a port of TypeScript promises of types: no run-time check its source did not write, a value taken on trust any whereve
+- 73ae56f A send through yield from over a container names the container's class, a union send type is checked at the yield, and serialize_iterator has 
+- 9b56327 The C libraries page keeps a C record field of an obj in the object, with a record's value semantics, and the C and Rust skill names held[T](f
+- f3f4eff E1638 has its entry, and the pointers page finds an object C holds by the address of a C record it keeps in place: held[T](f=p), and addressof
+- 7e0fe8e The C++ mapping page, as the table prints it: a class with a library base a program makes with new, a C record a class holds first and the cas
+- 2b801dc The JavaScript mapping page, as the table prints it: a place keeps TypeScript's type only where no value TypeScript took on trust reaches it
+- 2e4c28c docs: what a launched app is held to on the platform, and what the platform refuses of sign-up and of domains
+- b5e02b1 docs: what a server prints of a call that failed says where it was raised, the calls it passed through
+- c78c160 docs: a member of js_meta() as the module's own import.meta, a Jac function's text to JavaScript, keyword arguments of a native call of a Java
+- 4fa88c5 docs: add_note and __notes__ in a traceback, hasattr of a property and a Self property, an empty list or dict among a tuple's items, a class i
+- c8ff8c4 The Rust and JavaScript mapping pages, as the tables print them: ok_or with ?, a lent value declared before its match, import.meta read member
+- 90d5059 docs: a generator's send and the value of a yield, its type under Generator[Y, S, R] and Iterator[Y], the first send of None, and yield from h
+- 1b82087 The C++ and Python mapping pages, as the tables print them: list forms of a set and a vector of a file's own classes, a range for over them, a
+- 6147736 docs: E2336 names its base by its template form, and a Python value's isinstance said only of what the compiler does
+- 9f90075 docs: a Self result tested through a subclass, C++ lists where C++ takes an initializer_list, C records across a C++ interface, a method hidin
+- 55aa6c6 docs: a local with no ownership annotation is a managed place (E1637 for an own binding that takes from one, E1256 gone), a Rust generic funct
+- dd98265 docs: the JavaScript and Rust mapping pages are the compiler's again: a last object pattern as keyword-only parameters and extra arguments onl
+- b9a09b0 docs: every command that takes more than a moment says what it is doing, the steps of the commands that print an answer, and whose Rust a neoj
+- 4d66705 docs: the table of what absorb moves names gyp files by kind
+- 3cec5e1 docs: the adopting skill says absorb tests a tree that configures pytest, and that a record moves every gyp file aside
+- ff3fd00 accountbook: registration, a setting that says whether one an app does not know may make themselves an account; a Book says the user an outsid
+- 07fee7d docs: absorb tests a tree that configures pytest with the one group that names it; a laid tree's top links the project's entries beside it; a 
+- 9519806 docs: an array of C records in a record and in an array's items, a static method's value with defaults equal to itself, Self in a static metho
+- 882f8d3 docs: neojac launch signs in to the platform at launch.neojac.dev unless an address is given
+- 3bddfe4 docs: E1236 is gone and E1001 names two records of one tag by their modules; E1420 takes C records; E2336 and E5220 have entries; a class body
+- 8e8e2e7 docs: the grammar page and the C, C++ and Rust mapping pages are the compiler's again: a try among a class's members, arrays of records and on
+- bca1adf docs: the pages' examples of recorded builds, extension modules and spaces use the pages' own names
+- 6d1f101 docs: an npm tree that names no package needs nothing installed, and fmt --fix reports an annex that does not parse and writes nothing
+- b951ed5 docs: a JavaScript host's default is the module's default only, a forwarder's js_meta().main, a nested def called ahead of its definition, and
+- 6ee3957 docs: a call of a function pointer holding None raises TypeError, check judges a borrow a call returns, and an extension's class with a privat
+- c28dda2 docs: a static method of positional parameters is the function itself as a value, a borrow may start at a struct local (E1306 for returning on
+- 99c31d4 docs: a Jac class makes its C++ base with super.init, first in init (E2335); E4014, E4015 and E4012's group have entries; E2236 is a quoted it
+- e353d72 docs: the C and C++ mapping pages are the compiler's again: a reference to a local record, a static member's address, an assignment used for i
+- e33d8c7 docs: the C, Rust, Python and JavaScript mapping pages are the compiler's again: nullable function pointers, wide text and a hoisted division;
+- 2754a37 docs: getpass on Windows, where the password is read from the console as CPython reads it
+- cdc1c85 docs: the struct borrow example lends in a function
+- d93991b docs: the C and Rust skill names a function pointer that may be null, wide text of a literal and a header library's function template instance
+- decbc88 docs: a native space's pattern holds every module below it, a crate that ports whole leaves jac.toml its extension row naming the Jac, a modul
+- 6ff6725 docs: on cpython a module holds the names it imports as its attributes, a property is Python's @property, and -> None is kept as the annotatio
+- d854244 docs: a TypeScript source's forwarder is the JavaScript file of its stem with its face beside it, a laid forwarder declares only what the modu
+- 6426fad docs: a Rust Vec of numbers as a read-only buffer and the BufferError while a view is out, default() of a type that implements Default, Box<dy
+- 5abc6e5 docs: a borrow counts from where it is made, a struct borrow in a local or a result is the place it lends, and a parallel loop that calls hold
+- 994de9e docs: wide text of a literal, a C function pointer that may be null as Callable[...] | None, a C++ header library's function templates and fre
+- 14f2fd0 docs: E1619 and E1622 have their pages: wide text of a str that is no literal, and a C++ function template's instance its template does not ta
+- 245d8ce docs: the C++, Rust and JavaScript mapping pages are the compiler's again: references as borrows, function template instances and a move assig
+- 9331111 docs: the Rust mapping page says if let Ok, a tuple pattern, a map with a hasher of its own and a block given to py.detach, and states each Py
+- 0906b22 docs: the npm, Python and C and Rust skills say what rounds of the port since built: faces, classes over values, E4017, E4018, held's check, R
+- 9ab4270 docs: a tuple handler's name narrowed by not isinstance, a target-chosen module read as Python reads it, a crate ported as one group, and a re
+- 734b6ae docs: Rust slices as bytes and a Vec's slice methods, a tuple that borrows; an extension module's face to Python, and sets, sized ints and exc
+- 63c0e60 docs: C's const unsigned char parameters, records by value through a function pointer, a C module reached by name and by wires as one; held ch
+- 6919e16 docs: a C function pointer from dl takes and gives a C record by value, with C's div as the example
+- 01d7a63 docs: the mapping and commands pages are the compiler's again, with E2312 to E2315, E4017 and E4018, a class over a value, a face held to its 
+- 64db1af docs: a field with no ownership annotation as a managed place on the borrows page and in the C and Rust skill
+- 9be464c docs: a Rust iterator's items borrow what it borrows and a Vec lends its item by index, port's TypeScript faces and laid npm trees, an app's p
+- 783f369 docs: js_invoke, js_with_length and js_promise, a .d.ts face, a ported npm tree's commands in its laid tree, a class in a code body on each ho
+- 573d66e docs: a C module's name and headers, a system header as one, a module read for its recorded platforms, and @packed and @align on an import blo
+- 2731021 docs: held_at, a field with no ownership annotation as a managed place and del of a field, and a C++ class made by T(), stores through a membe
+- 049d01c docs: a global read before the code that makes it has run raises NameError, del of a module's global in a cpython space, a callback that takes
+- 8f52f70 docs: a JavaScript space's pattern holds every module below it, checked there though nothing imports it, and [project] exclude takes a person'
+- cf4ab2e docs: E1621, E2300 and E2301, E2270 and E2290 as the compiler words them, hasattr of a module at compile time, and a module's Python name
+- 7debf44 jaclang_org: the site's example snippets are excluded from the project, and two modules nothing used are put right or removed
+- 8bfc62a docs: the C++, Rust and JavaScript mapping pages are what port prints of their tables: function templates, held classes, iterator chains, late
+- 0ecf51e docs: the C and Rust skill names sizeof, and a function value passed to C converted
+- 247d6df docs: E1195 and E1249 say what a function value's conversion and a Callable parameter of a function C calls now allow
+- 0f3324f docs: the build cache's sweep: nothing waits on it, one at a time, and what it leaves to the next
+- 7310cb3 docs: what absorb excludes from git's ignore list, an npm package's dev space and its suite, a project's check of a module no space holds, a p
+- 7da6b33 docs: a Python module imported only under a test of the platform ports in its importer's group
+- dffc8b3 docs: a module's global holding a function called through the module, and an assert's message of any object in a cpython space
+- f29ac8c docs: the C and Rust skill names Rust's slices, iterators and generic methods' instances
+- 2f333b2 docs: Rust's slices of numbers as rust.Slice[T], an iterator's next, a generic method's instance named at the call, and str as a type argument
+- bb06faf docs: the npm skill names js_unpack, and async for over JavaScript's async iterables on every host
+- b4bdfde docs: a Jac function's JavaScript name and length, and async for over JavaScript's async iterables, natively too; js_unpack; a JavaScript file
+- 4299eff docs: a component that returns JsxElement | None shows nothing for None
+- b27a791 docs: C modules: an anonymous member as anon0, a record whose tag is a function's name as struct_<tag>, a Callable parameter of a Jac function
+- d23b6bf docs: a function value's C address, ptr(c) and Callable[...](c) of a variable, a parameter or a field, the TypeError of one that has none, and
+- 9c61750 docs: sizeof(T) from jaclang.comptime, C's size of a type for the target, on the compile-time values, reflection and pointers pages, with E163
+- 4bbcebe docs: the five mapping pages as port writes now: C++ operator new and delete from libcxx, a class the run makes with new as an obj, namespaces
+- 2c01b4f docs: what a hold leaves to held and release
+- 36f83b5 docs: a C++ module's class template named by its template form, a header library's functions wherever its directory defines them, and E1030 wh
+- 09f9661 docs: a Jac object C keeps, by hold, held and release, with E1635, and the C++ mapping page with classes with virtual functions and reinterpre
+- aa856a2 docs: a port of Python keeps its unannotated parameters, a C function declared without a prototype binds with none, and the Python porting ski
+- c9ba9e3 docs: rust's Result of Jac's types and Rust's unit as None, and an app's artifact holding the shared libraries its program loads
+- 15c6d42 docs: a global JavaScript takes through its face or live, CommonJS exports live, a forwarder naming its module; natively a coroutine crossing 
+- e6ca02e docs: a Python tree's suite over what its spaces emit, its test group from cibuildwheel, its modules' Python names, an npm tree's Node files a
+- ab7c7f8 docs: in a cpython space an import in module code binds the module's glob, init is Python's __init__, the space's directories are its package 
+- e43f69a docs: @packed and @packed(n) beside @align, and a parameter with no annotation in a cpython space, E0052 everywhere else
+- 883ec99 docs: the mapping and grammar pages for the compiler as it is, E1420's template, and E1620, E2311 and E2325 with what they report: a C++ membe
+- c7b682f docs: a launched app with a function scheduled every few seconds never sleeps, and what turns its scheduled functions off
+- a6f079a docs: neojac launch, an app sent to the hosting platform and looked after there: its guide, the commands page, the environment's configuration
+- b7c6a08 docs: a Rust type argument that is a reference and a value lent by a str or bytes argument, an array of pointers, a method called with its typ
+- 71681d4 docs: a Jac function's JavaScript face, its arguments bound alike on every host, async generators crossing to JavaScript, and an include takin
+- c980f19 docs: Python's postponed annotations as text, TYPE_CHECKING imports, optional imports, a stub's attribute of another platform, re-exports and 
+- c7a52f0 docs: a module whose stem holds a dot in a wire, an npm tree's tests on what its space emits, the test tables absorb writes, a space's own npm
+- 12e9106 docs: the C, Rust and JavaScript mapping pages are port's tables again; E2310 holds a wire and a path of a directory that is no identifier, an
+- df17117 accountbook: the accounts of a username, an email and a password, their sessions and GitHub sign-in, over wherever they are kept, a library; t
+- f73add8 A files plugin says how many bytes a piece of an upload is, so one that keeps a file as numbered parts is given parts of its size: files' inte
+- cd18886 The vite and expo bundlers' wires name their serve modules quoted, as a module whose file stem holds a dot is named
+- d0bf407 docs: the porting skills say what a wheel's Jac modules, a killed port and C's ... do now
+- b51cc30 docs: a union or a record a system header declares, held by value, with a checked example
+- 7c0b07f docs: a C++ library class's operators and conversions as op_ members, a reference parameter as a borrow, an opaque handle, and a C function pa
+- 20cca6c docs: postponed annotations are Python's in a cpython space, and a module imported at the top and in a body starts with the program
+- 864d2fd docs: an object literal's method (js_as_method), how a JavaScript caller's arguments and a function's result cross, a browser space's project 
+- ea28133 docs: an extension module built from a Jac module, a C module that is an interpreter's C API, and a wheel holding its project's Jac modules
+- ce11a3c docs: type parameter packs, and E1615 to E1618, E2310, E4013 and E4031
+- 468e83b docs: the mapping, grammar and commands pages are the compiler's again: C's ... as a pack, C++ library operators, Python's unbound names, Java
+- b3d217c ui: the table's comment names a JSX runtime's source once
+- f072a51 The React binding runs on a node space too: its elements are made by react's jsx-runtime, and the contract documents [ui.jsx] source
+- 6886557 The Vite plugin resolves a project file's import of a Jac module of the space to the module's forwarder, as bundle.json's jac_modules names it
+- 6089ebc docs: absorb declares a node or browser space for an npm tree and a _dev space for a Python tree's tests and scripts
+- fb35477 docs: E5173 leaves a module Python lacks to W1100
+- a732ea1 docs: module code that awaits on wasm32-wasi, and a bad yield on every host
+- b4729fb docs: a module whose stem is no identifier is imported by its quoted path, and a wired import stays in its comptime if branch
+- caa14b6 docs: E5132 names every key of a C module's table, a crates key's refusals, and where a project's table is reported
+- ebb1d54 docs: a Rust value that borrows is a local, a Rust value prints as Rust shows it, and port reads a crate with the project's features
+- afd6876 docs: the C++ standard library's classes are libcxx's, named by their template form
+- cb33082 docs: an owner given to a managed place drops at its last reference, an owned container's items drop with it, and a &mut argument is a mutable
+- dc71287 docs: a port run follows its plan, claims the project and journals each change; E4011, E4012, E4016 and E4030, and E4002's new wording
+- 603ad02 docs: a space of a Python project or an npm tree, what a cpython space starts from, and a class a function of the program decorates
+- 667d294 docs: the five mapping pages are what port prints of its tables now
+- 136f6d8 docs: a C module's crates and vendored keys, and a header outside its directory that its headers name
+- 5e8a86e docs: E2236 and E2237 speak of npm trees, and E5200 of libcxx
+- 4de0d68 docs: js_rest, js_delete and js_prototype, and the value js_set_item gives
+- 52974b2 docs: port's page says a wheel's module is refused while its tests hold none back
+- 020c773 docs: the C++ table says which objects their owner's scope destroys and which __del__ does
+- 2202285 docs: the C modules page lists the opaque struct once
+- aec9de7 docs: a C++ class whose destructor runs code is scoped, and E1256 reports a field as a local
+- faa2429 docs: the Python porting skill says what port writes of a kept comparison, a def in module code, a class in a function and a tree's tests
+- e17d8be docs: in a project port wires a body's import and a re-export, a Python tree's tests and scripts are its space's clients, and absorb drops the
+- fb580b2 docs: a cpython space's modules keep their docstrings under strip-docstrings and fmt --fix
+- 5e47149 docs: a Rust map is looked up and indexed by its key's borrowed form, Option<&N> crosses as the number, and rust's slice functions are Rust's 
+- 820aba4 docs: a unity build's source and the files it includes port together, E4043 for the source held back
+- dad071f docs: a class in a code body is made by Python in a cpython space and refused elsewhere, and a cpython module's __file__ is its source's path
+- 9af19b3 docs: rustc -vV names the standard library it compiles against beside its own build, and a build compiles again for another sysroot
+- 935a029 docs: a crate's profile rustflags are given to rustc as cargo gives them, and another target's standard library is kept by how it was compiled
+- dd9c506 examples: the raylib cube shooter, one game written in Jac, C, Rust and Python, each built and run by neojac and timed against the others
+- 3b4a7b8 docs: File in a cpython space, whose files are the app's
+- 4674daf docs: pnpm's lock is read by neojac itself, and nothing is fetched to read it
+- 493930f docs: None crosses as null for every type it is a value of, and jaclang.comptime's nullable
+- 1af21fb docs: Files, a page of its own, and the pages that list the abstractions, the built-in words, what crosses, the server's routes, an app's data
+- a53c0a1 feat: JacYac's profile pictures are files
+- eb7b138 feat: a reply's body sent a piece at a time (transport's interface 2), which a file's bytes are sent as
+- d838b6e feat: the files abstraction: its contract, and the standard plugin local_files
+- 8c7f165 docs: absorb moves what jac.toml, jac.lock and a record stand in for into replaced-by-neojac/
+- 1d9d295 docs: a record is of one platform, which each extension module lists; what npm's addon build needs on Linux; and which file a C name belongs t
+- ee741b5 docs: pnpm's and bun's locks are what npm is held to, and jac.lock names the locks it was resolved under
+- e3f00d7 docs: a lock another tool wrote is what an install is held to, and what closes it
+- 58595ad docs: what neojac writes from now on in an absorbed repository, and what can go
+- ede100a docs: a workspace: link is jac.toml's own form, and what absorb rewrites of pnpm's
+- 274d577 docs: a Node addon recorded from its node-gyp build and built from its C modules; a C module's ldflags
+- 3f3800f docs: the suites of a project's npm trees and crates, named in jac.toml, and the package a recorded absorb declares
+- 02ed270 docs: the adoption skill's archwire example is one file of a project, not a program
+- 82c9757 docs: the README says what neojac is for, and how to start
+- 3d19ae9 docs: what a package compiles as it is installed, it compiles with neojac's compilers
+- 89419c9 docs: a package of the archwire, a Python project in a space by its directory, and its wheel
+- 0fc2b6f docs: a Python project of the repository is built and tested: [wheel], [test.pypi], extension modules built, and what a record writes
+- fe26951 docs: neojac install installs what a Python project of the repository depends on
+- 5139e5d docs: a recorded build's C becomes a C module, and SDKROOT is a C module's too
+- 973bef1 docs: neojac absorb --record, which runs a Python project's build and writes the extension it linked from a crate
+- 24373f0 docs: [extensions], a module a build makes from a crate or a C module
+- 7cf24b1 docs: NEOJAC_EXE names the neojac whose tools a build runs
+- 79b178d docs: NEOJAC_RECORD_TO, which has cc, ar, the linkers and cargo record each run
+- 385265d docs: an npm tree is its directory's package.json, workspaces, a Python project's manifest, and absorb of a whole repository
+
+## v0.5.1 (2026-11-24)
+- 22dfb76 The status page says what each check is of, not the address asked: the site, signing in and launching, the usage statistics, and launched apps
+- 52ac7b2 docs: a week's report of usage statistics is sent as it stands, once a day at most: again when more was recorded and a last time once the week
+- f05f855 docs: how a week's report of usage statistics is sent: by which commands, alongside them and never in their way, done when the collector takes
+- 016b9d7 docs: a held app's reason is said by deploy, logs and the console
+- 9b44664 docs: an account made at the sign-up page, an address checked before it launches, the console, and an app or an account the platform's operato
+- 4bf0f34 docs: signing in through Google, a checked address and a password reset, the mail abstraction and its smtp plugin, address_checked, and the in
+- 4930f46 Accounts sign in through Google, check an address and reset a password by mail: auth's interface is version 3, a mail abstraction with smtp as
+- edee25f docs: the usage statistics a release of neojac records: every field of a report, what one never holds, the notice, the telemetry command, and 
+- 0cba181 docs: a function at a path of its own may say the headers its body is sent with, and a page of a server with no browser space is such a functi
+- 567615a A status page for the launch platform: a scheduled workflow asks the platform and one launched app every five minutes, from outside both, and 
+- 8d3db3d The language server checks a module as its own program
+
+## v0.5.2 (2026-11-25)
+- 5e23b82 docs: python3.15 in the cache is a small program that becomes neojac
+- c4fd9af docs: python3.15 in the cache is neojac's own file under that name
+- 268be60 docs: a destructor is a @reads call's only for an object the call makes, and what a value of unknown class does is the declaration's word
+- 6916c32 The access tag for a signed-in caller is :prot, clipped as :pub and :priv are: the pages, the skills, the example and the auth abstraction say
+- 399ff22 docs: python3.15 and node are each a name in a directory of its own
+- be3081c docs: Python and Node are parts of neojac, run in its own process
+- f973972 docs: python among the names, the linked programs' directory, and what installing removes of an older release
+- 377b30c docs: the messages, the names and the uninstall as they are
+- f3b60ec expo: Gradle's node is the Node that runs the bundler, wherever that is
+- ac67f27 docs: a release is one file, which carries its runtime, its toolchain and its pages
+- cecb146 docs: the packages command's examples show auth's interface at 4
+- 513f471 docs: a @reads violation is reported at its statement, and what the check takes for the call's own
+- b629a49 docs: tools are ByTool values, @reads says which a round runs at once, and a method may be answered by
+- a73aee7 llm: a request has its cost by the rates jac.toml gives the plugin, and a call says why it ended
+- 31b67bf Where an app is launched, the platform builds it for a place of its own: the launch page says what the project leaves open the platform provid
+- 75e8543 docs: stdjac holds each abstraction's words in a module of its own, and the pages name those modules
+- 6626b8b A place provides: the plugins page says who writes which file (an app's author, a plugin's, whoever runs a place), what a place is (kind = "pl
+- c888fb7 auth has settings of its own: AuthSettings in its contract holds what every auth plugin means the same by (registration, email_required, sessi
+- 4497d04 docs: a package's place is its directory however a declaration writes it: relative, absolute or through a link, one directory is one place, an
+- c07bd91 docs: fmt --fix removes comments and docstrings, and keeps what they said in the notes annex where jac.toml's [fmt] says notes = true; an AI a
+- 4a7e269 The notes the fixer wrote of the packages and the examples are deleted
+- 9d14b2b The shooter's README says how the project is laid out now: an archwire.jac of one layer, and the twins set aside
+- b4890e7 sqlfile: a file's layout and what it holds are read in one statement, of the file at one moment: a program that looked as another made the fil
+- 112fb51 docs: every project keeps the rules, and every command judges them; select adds, human_mode is what lets a hand-written project take rules out
+- 1db6f3b The examples keep the rules: the site names no rules of its own, its bodies in impl/ and what its comments said in notes/; the shooter has its
+- 5e89b13 The abstractions, their standard plugins and the libraries keep the rules every project keeps: no comment and no docstring, what they said in 
+- 0bc81e4 docs: a module that imports a C++ module or a Rust crate is settled together with what it imports
+- 782b9c9 docs: a name bound in module code is dropped as a function's local is
+- 212a629 docs: neojac docs --check holds a rule a page quotes to the grammar
+- 28f1a89 docs: an archwire.jac is an archwire, with its own production and its own keywords: the grammar page and the rules the pages quote, as the par
+- f86683d Docs: a module's untagged file names the module, whose file for this machine is what precommit checks
+- ad3dc16 Docs: the language server checks a module of the runtime as it checks any module
+- b5ee336 Docs: neojac's own lint exclusions no longer name its runtime
+- eaa24e9 The language server keeps a standby that has a module's imports settled
+- 8d6b9c8 Docs: a runtime module is checked as any module is, and E5153 is gone
+
+## v0.5.3 (2026-11-25)
+
+## v0.5.4 (2026-11-28)
+- a9a655a The fmt page and the examples are as on main: the layout of a string in parts waits for a later neojac
+- 1f15703 The docs for what is asked while a turn runs: it waits, and is the next turn
+- 0c54e0b The trees are put back as the released neojac fmt lays them out, and the fmt page says which divisions of a string are kept
+- 4472146 The abstractions, stdjac, the libraries and the examples as neojac fmt now lays them out
+- 45db4f3 The docs for strings written in parts, a test's name in parts, and neojac arch's cards
+- a962028 The viewer's page as it is now: a canvas that pans and zooms, one picture becoming the next, the agent and the running app in a panel beside i
+- 0cffe5d The docs for neojac arch with an agent, the turns protocol a tool is built on, and making another space's object: arch, a new turns page, cros
+- 6321749 Docs: where an error raised in compile-time code is reported
+- 4ca0bd4 apps/data: the comparison runs after every call, one that changed nothing included
+- 0c8aae5 stdjac graph: a node's kept edges are a set, so a commit and a reach cost in proportion to the graph held
+- f6bf905 Rust modules: reexports, a dependency's types, generic arguments, closures Rust keeps, and tasks that wait in Rust
+- d11a8f6 llm openai: its archwire.jac holds no docstring, as the others
+- 645fcfa archwire.jac holds no docstrings, and the arch page says what neojac arch now shows: lines that join, what changed since a revision, and its r
+- d24fd89 docs: the processors a test run shares, NEOJAC_SLOTS, and what tests take turns on
+- 5741d89 NEOJAC_TEST_DIR is a keyword of the environment page alone
+- 687aa84 docs: neojac test runs each test by itself, in a directory of its own, and names the slowest
+- ca35b76 A program that carries calls alone still starts with a library's pages: the transport refusal names only the project's own pages and routes, a
+- 4d31cf3 The sign-in pages' server module and the example site's components are laid out as neojac fmt now lays them out: two globals joined, and what 
+- eada811 E5273's page says the attribute is not HTML's spelling, as the compiler's message now does
+- 04f6b20 The docs say that under the dom JSX form React's className, htmlFor and onDoubleClick on an element are refused, E5273, whose message names HT
+- 7432671 stdjac's sign-in pages are Jac: the device page, the two a mailed link opens and the way back from another service are pages of stdjac's brows
+- 808aaf6 A library's archwire may declare browser spaces, which every app whose program loads the library serves at the base the library's jac.toml giv
+- 0803078 The Markup example on the components page is laid out as neojac fmt lays it out
+- 1c05b6c The docs say what the dom ui plugin is: the DOM's own calls against neojac's runtime, fine-grained, no npm package and no bundler, attributes 
+- a3d8d79 A served space whose pages are files under pages/ answers only its routes with its document: an app's plan carries each space's route patterns
+- c7937ee The docs say a class or an enum wired from another space's module is that type in the caller, as the checker takes it, and only a glob is refu
+- 20d7438 A browser space with no bundler is served as the compiler writes it: the docs say what its document holds and that it imports no npm package (
+- 9e8e727 The Vite bundler says a space has no npm tree when it has none: its message's quotes no longer end the string, which threw a ReferenceError in
+- 9e00297 The docs say what a page that draws its own sign-in form or answers a mailed link calls: signed_in_account, sign_in_asks, sign_in_with, finish
+- 262add7 The compiler lowers JSX itself: the docs say an element is a call of the library's jsx under React and Preact, with its text as JSX's rules ma
+- 8c2fee8 A served space's files are sent with the headers jac.toml gives it, [spaces.<space>.headers], and with nosniff; its document is revalidated wi
+- bb610ff A ui plugin's [ui.jsx] form says what the compiler makes of JSX: react, preact and react_native are calls of their source's jsx-runtime, solid
+- b7ef72e The docs say compile-time code evaluates a conditional expression
+- f994886 restspec says its defaults as the conditional expressions they are
+- 7224049 The ui plugin dom is neojac's own runtime: a space's elements are made with the DOM's own calls, what reads state updates itself and is dispos
+- a71cc1c The docs say a spread's attribute names are checked as markup writes them
+- a3000c7 A restspec function that returns Markup is served as text/html with no envelope, unless its restspec says otherwise, as jaclang.comptime's ret
+- 5016260 The docs say what JSX is in a native space: Markup, HTML text, with how each child and attribute is written, unsafe_html, and E1644 and E1645
+- 0b25417 Pages in Jac: the branch begins
+- 21c34fe docs: NEOJAC_STORE reads stdjac as a part of its own, and abstractions and libraries as one tree
+- a599f09 docs: a plugin, a library, an abstraction or a contract is checked as a package, and refused as a program (E5184)
+- bdb126b docs: a typed dict or set is not given to a dict[K, any] or set[any] place
+- 51576d4 examples/jaclang_org: three test modules written for Jac as neojac defines it
+- e444dc9 The workflows' checkout action is pinned to v7.0.1, which runs on Node 24
+- dfc72b6 launch says which release of neojac an app is built with: the one that launched it, of those the platform builds apps with; one built from sou
+- e8654d7 docs: CONTRIBUTING says the release check holds stdjac/ too, and what the label does in a paragraph of its own
+- 207e350 scripts/check.py: stdjac/ is held to the release as a package, and a module is what [check] exclude leaves
+- 94e5e7f docs: what the release check runs, how to run it, and the label; a plugin is checked by its module
+- 5e93102 Release check: every pull request checked by the latest release, and a label for one that needs an unreleased neojac
+- 86b9571 scripts/check.py: what this repository holds, checked by the neojac that runs it
+- ff1fe04 docs: the model plugins section keeps what a project sets and what can surprise it
+- bbcfdc0 docs: the providers table lists the ones tested with openai, and names the rest that are set up the same way
+- 5446783 docs: the anthropic and openai plugins share one section, with a table of the providers each reaches
+- 1d22f08 llm: the openai plugin sends back the extra content a provider gives a tool call, which Gemini's thought signatures need
+- 55035ec CONTRIBUTING and the README say stdjac is here, and which of its modules the compiler calls by name
+- ec487b6 stdjac is here, in stdjac/, as a release ships it in rt/stdjac/
+- 18ad379 docs: update: a command that stays up, an editor's language server among them, keeps a ready release waiting
+- 256e94c docs: neojac update: how neojac replaces itself with a newer release, which neojac follows the releases by itself, and where it keeps what
+- 6142c99 llm: an openai plugin, a model behind an OpenAI-compatible Chat Completions API
+
+## v0.5.5 (2026-11-28)
+- d89372e A turn's end says what it changed, and the history has no Play
+- d2632a1 neojac arch counts a branch's changes from the main branch
+- e3cd5ba A project is built by its apps: the build, check and apps pages, E5152 and E5153, the skills, and the shooter example
+- 96b869a The arch page: the app's card in a project that declares no app
+- 63d8aa4 The arch page on the app's card, and what a build says of an app's calls
+- 6bde687 A desktop app that is framed opens no window of its own
+- e1894f0 The arch page and the commands page: --png's --no-sandbox
+- 19f4aee The arch and turns pages: an agent's sessions, any number at a time
+- ae8052e The arch page: a module's box is filled with blue
+- c89969c The arch page: a module is drawn in blue
+- 5cf7357 The arch page says what a box's bar, frame color and chevron mean
+- f2be018 An agent is handed what is asked while it works, and an image it looks at is shown
+- 892d243 The trees as neojac fmt lays out a string that begins its line
+- 23532d1 The parts of a string stand under its first where the string begins its line
+- 655a659 neojac arch's picture has a legend
+- ec99b81 The abstractions, stdjac, the libraries and the examples as neojac fmt now lays them out
+- 99beee2 neojac fmt writes a string that runs past the line in parts
+
+## v0.5.6 (2026-11-29)
+- ed33771 C for WebAssembly, a project's library in a wasm module, and what a wasm space takes from its page
+- 39adfb7 neojac code's usage, in lines that fit
+- 8582fba neojac code opens a project in a browser, a directory with no archwire.jac among them; neojac arch prints the picture
+
+## v0.5.7 (2026-11-30)
+- bd648f1 Docs: a narrower float widens, what a C pointer parameter takes, a page's files, an agent's browser sessions
+- 2402cde stdjac: a served path is a URL's, decoded before its file is looked for
+- 29cc8af library/raylib and skills/building-a-game: a float given to raylib needs no conversion
+- ff3adb1 library/raylib and skills/building-a-game: how to see what a function takes, and one local for two types
+- 46fc6d0 E2346, a name used without its wire; the game skill names it and says why bx, by fails
+- 872cb80 skills/building-a-game: a new skill; reserved words and f32 where a game meets them
+- 2a462b6 interop/c-modules: a const void * parameter takes a buffer's bytes
+- 761f0b0 raylib, C modules in a wasm space, a program in a page, and apps that only serve
+- 6200ef0 --listen takes a port alone

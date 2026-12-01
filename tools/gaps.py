@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gap-log and project tooling: new, check, status, update, map, site.
+"""Gap-log and project tooling: new, recheck, check, status, update, map, site.
 
 Dependency-free except `site`, which needs the `markdown` package.
 """
@@ -21,7 +21,7 @@ PLAN = ROOT / "PLAN.md"
 SCAN_DIRS = ["app", "parity", "plugins", "libraries"]
 SCAN_EXT = {".jac", ".py", ".toml", ".sh", ".ts", ".tsx", ".js", ".json", ".md"}
 
-KINDS = ["bug", "gap", "limitation", "docs", "ergonomics"]
+KINDS = ["bug", "gap", "limitation", "docs", "ergonomics", "regression"]
 SEVERITIES = ["blocker", "major", "minor", "nit"]
 STATUSES = ["open", "worked-around", "resolved"]
 AREAS = [
@@ -31,6 +31,10 @@ AREAS = [
 ]
 REQUIRED_KEYS = ["id", "title", "kind", "severity", "status", "area", "milestone", "found", "neojac"]
 SECTIONS = ["Symptom", "Repro", "Expected", "Workaround", "Cause"]
+VERSION_KEYS = ["fixed-in", "introduced-in"]
+VERSION = re.compile(r"\d+\.\d+\.\d+")
+OUTCOMES = ["resolved", "still-open", "changed", "needs-human"]
+RECHECK = re.compile(rf"^- (\d{{4}}-\d{{2}}-\d{{2}}) neojac (\S+?): ({'|'.join(OUTCOMES)})\.\s*(.*)$")
 PLACEHOLDER = "_fill in_"
 MARKER = re.compile(r"WORKAROUND\(([^)]*)\)")
 GAP_ID = re.compile(r"GAP-\d{3,}")
@@ -80,37 +84,94 @@ def section_text(body: str, name: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
-def scan_code() -> tuple[dict[str, list[str]], list[str]]:
-    """Return ({gap id: ['path:line', ...]}, smell warnings)."""
-    refs: dict[str, list[str]] = {}
-    smells: list[str] = []
-    for name in SCAN_DIRS:
+def scanned_files() -> list[Path]:
+    """The files that may carry a marker: the code folders, and every notes folder (the root's too)."""
+    found: set[Path] = set()
+    for name in SCAN_DIRS + ["notes"]:
         base = ROOT / name
         if not base.is_dir():
             continue
-        for path in sorted(base.rglob("*")):
+        for path in base.rglob("*"):
             if not path.is_file() or path.suffix not in SCAN_EXT or path.name == "README.md":
                 continue
-            if any(part in {"node_modules", ".jac", "dist", "__pycache__"} for part in path.parts):
-                continue
-            try:
-                lines = path.read_text(encoding="utf-8").splitlines()
-            except (UnicodeDecodeError, OSError):
-                continue
-            rel = path.relative_to(ROOT)
-            for number, line in enumerate(lines, 1):
-                found = MARKER.search(line)
-                if found:
+            if not set(path.relative_to(ROOT).parts) & {"node_modules", ".jac", "dist", "__pycache__"}:
+                found.add(path)
+    return sorted(found)
+
+
+def is_note(path: Path) -> bool:
+    return path.suffix == ".md" and "notes" in path.relative_to(ROOT).parts[:-1]
+
+
+def note_paragraphs(lines: list[str]):
+    """Yield (heading level above, heading text, number of the first line, lines) for each paragraph of a notes file."""
+    level, heading, start, held, fence = 0, "", 0, [], False
+    for number, line in enumerate(lines + [""], 1):
+        fence ^= line.lstrip().startswith("```")
+        title = None if fence else re.match(r"(#{1,6})\s+(.*)", line)
+        if title or not line.strip():
+            if held:
+                yield level, heading, start, held
+            held = []
+            if title:
+                level, heading = len(title.group(1)), title.group(2).strip()
+            continue
+        if not held:
+            start = number
+        held.append(line)
+
+
+def scan_code() -> tuple[dict[str, list[str]], list[str]]:
+    """Return ({gap id: ['path:line', ...]}, smell warnings).
+
+    In code and config a marker is any line that has one; in a notes file it is a paragraph under a `##` heading that starts with one.
+    """
+    refs: dict[str, list[str]] = {}
+    smells: list[str] = []
+    for path in scanned_files():
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except (UnicodeDecodeError, OSError):
+            continue
+        rel = path.relative_to(ROOT)
+        counted: set[int] = set()  # line numbers of a notes file that belong to a marked paragraph
+        if is_note(path):
+            for level, _, start, held in note_paragraphs(lines):
+                found = MARKER.match(held[0])
+                if level >= 2 and found:
+                    counted.update(range(start, start + len(held)))
                     for gap_id in GAP_ID.findall(found.group(1)):
-                        refs.setdefault(gap_id, []).append(f"{rel}:{number}")
-                elif SMELL.search(line) and "gaps-ok" not in line:
-                    smells.append(f"{rel}:{number}: {line.strip()[:90]}")
+                        refs.setdefault(gap_id, []).append(f"{rel}:{start}")
+        for number, line in enumerate(lines, 1):
+            if number in counted:
+                continue
+            found = MARKER.search(line)
+            if found and not is_note(path):
+                for gap_id in GAP_ID.findall(found.group(1)):
+                    refs.setdefault(gap_id, []).append(f"{rel}:{number}")
+            elif found:
+                smells.append(f"{rel}:{number}: marker not counted (it must start a paragraph under a `##` heading)")
+            elif SMELL.search(line) and "gaps-ok" not in line:
+                smells.append(f"{rel}:{number}: {line.strip()[:90]}  (workaround-like text without a GAP marker)")
     return refs, smells
 
 
 
+def noted_description(module: Path) -> str:
+    """The first paragraph under `# <module>` in the module's notes annex, or "" when there is none."""
+    base = ROOT / "app"
+    inside = module.relative_to(base).with_suffix(".md")
+    for notes in (module.parent / "notes" / inside.name, base / "notes" / inside, ROOT / "notes" / inside):
+        if not notes.is_file():
+            continue
+        for level, _, _, held in note_paragraphs(notes.read_text(encoding="utf-8").splitlines()):
+            if level == 1 and not MARKER.match(held[0]):
+                return " ".join(line.strip() for line in held)
+    return ""
+
+
 def module_docs() -> list[tuple[str, str]]:
-    """(path relative to app/, first docstring line) for each Jac module."""
+    """(path relative to app/, one-line description) for each Jac module: from its notes annex, else its docstring."""
     base = ROOT / "app"
     found: list[tuple[str, str]] = []
     if not base.is_dir():
@@ -123,6 +184,7 @@ def module_docs() -> list[tuple[str, str]]:
         text = path.read_text(encoding="utf-8")
         match = re.match(r'\s*(?:#[^\n]*\n\s*)*"""(.*?)"""', text, re.DOTALL)
         doc = match.group(1).strip().splitlines()[0] if match and match.group(1).strip() else ""
+        doc = noted_description(path) or doc
         found.append((str(path.relative_to(base)), doc))
     return found
 
@@ -150,8 +212,15 @@ def validate_gap(gap: Gap, strict: bool) -> list[str]:
             errors.append(f"{name}: `{key}` must be one of {', '.join(allowed)}")
     if gap.get("found") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", gap.get("found")):
         errors.append(f"{name}: `found` must be YYYY-MM-DD")
+    for key in VERSION_KEYS:
+        if gap.get(key) and not VERSION.fullmatch(gap.get(key)):
+            errors.append(f"{name}: `{key}` must be a version such as 0.4.0")
     if not strict:
         return errors
+    if gap.get("status") == "resolved" and not gap.get("fixed-in"):
+        errors.append(f"{name}: status resolved needs `fixed-in`")
+    if gap.get("kind") == "regression" and not gap.get("introduced-in"):
+        errors.append(f"{name}: kind regression needs `introduced-in`")
     for title in SECTIONS:
         text = section_text(gap.body, title)
         if text is None:
@@ -184,13 +253,13 @@ def check_all(strict: bool = True) -> tuple[list[str], list[str]]:
     for gap in gaps:
         has_marker = gap.id in refs
         if gap.get("status") == "worked-around" and not has_marker:
-            errors.append(f"{gap.path.name}: status worked-around but no WORKAROUND({gap.id}) in app/ or parity/")
+            errors.append(f"{gap.path.name}: status worked-around but no WORKAROUND({gap.id}) in the code or the notes")
         if gap.get("status") == "open" and has_marker:
             errors.append(f"{gap.path.name}: code has WORKAROUND({gap.id}); set status to worked-around")
         if gap.get("status") == "resolved" and has_marker:
             errors.append(f"{gap.path.name}: resolved, but WORKAROUND({gap.id}) is still in {refs[gap.id][0]}")
-    warnings = [f"{s}  (workaround-like text without a GAP marker)" for s in smells]
-    warnings += [f"app/{p}: module has no one-line docstring (the map needs it)" for p, d in module_docs() if not d]
+    warnings = list(smells)
+    warnings += [f"app/{p}: module has no one-line description (the map needs a docstring or a notes annex)" for p, d in module_docs() if not d]
     return errors, warnings
 
 
@@ -287,6 +356,10 @@ def cmd_status(args: argparse.Namespace) -> int:
         print(f"Now: {now['id']} {now['name']} [{now['status']}]  ({done}/{len(rows)} milestones done)")
         print(f"Done when: {now['done']}")
     print("Gaps not resolved: " + ", ".join(f"{n} {s}" for s, n in counts.items()) + f" (total {len(gaps)})")
+    by_status = ", ".join(f"{sum(g.get('status') == s for g in gaps)} {s}" for s in STATUSES)
+    regressions = [g for g in gaps if g.get("kind") == "regression"]
+    unresolved = sum(g.get("status") != "resolved" for g in regressions)
+    print(f"Gaps by status: {by_status}. Regressions: {len(regressions)} ({unresolved} not resolved)")
     recent = sorted(gaps, key=lambda g: g.id)[-3:]
     for gap in recent:
         print(f"  {gap.id} [{gap.get('severity')}/{gap.get('status')}] {gap.get('title')}")
@@ -367,6 +440,55 @@ def cmd_new(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------- recheck ----------
+
+def set_front(text: str, key: str, value: str) -> str:
+    """`text` with a front matter key set; a key it lacks is added at the end of the front matter."""
+    end = text.find("\n---\n", 4)
+    head, rest = text[:end], text[end:]
+    head, found = re.subn(rf"^{key}:.*$", lambda _: f"{key}: {value}", head, count=1, flags=re.MULTILINE)
+    return (head if found else f"{head}\n{key}: {value}") + rest
+
+
+def add_recheck(text: str, line: str) -> str:
+    """`text` with `line` as the last entry of `## Rechecks`, a section made at the end on first use."""
+    section = re.search(r"^## Rechecks[ \t]*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    if not section:
+        return f"{text.rstrip()}\n\n## Rechecks\n{line}\n"
+    kept = text[: section.end()].rstrip()
+    after = text[section.end():]
+    return f"{kept}\n{line}\n" + (f"\n{after}" if after else "")
+
+
+def rechecks(gap: Gap) -> list[tuple[str, str, str, str]]:
+    """(date, version, outcome, note) for each line of a gap's rechecks."""
+    lines = (section_text(gap.body, "Rechecks") or "").splitlines()
+    return [m.groups() for line in lines if (m := RECHECK.match(line.strip()))]
+
+
+def cmd_recheck(args: argparse.Namespace) -> int:
+    found = [g for g in load_gaps() if g.id == args.gap]
+    if not found:
+        sys.exit(f"no gap {args.gap}")
+    if not VERSION.fullmatch(args.version):
+        sys.exit("the version must be such as 0.5.7")
+    note = " ".join(args.note.split())
+    if not note:
+        sys.exit("--note must say what was seen")
+    path = found[0].path
+    text = path.read_text(encoding="utf-8")
+    if args.outcome == "resolved":
+        text = set_front(set_front(text, "status", "resolved"), "fixed-in", args.version)
+    line = f"- {dt.date.today().isoformat()} neojac {args.version}: {args.outcome}. {note}"
+    path.write_text(add_recheck(text, line), encoding="utf-8")
+    print(f"{args.gap}: {args.outcome} on {args.version}")
+    if args.outcome == "resolved" and args.gap in scan_code()[0]:
+        print(f"note: WORKAROUND({args.gap}) is still in {', '.join(scan_code()[0][args.gap])}; `check` fails until it is removed")
+    if args.outcome == "changed":
+        print("note: edit the gap's Symptom and Cause to what happens now")
+    return 0
+
+
 # ---------- site ----------
 
 STYLE = """
@@ -413,21 +535,29 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 24px 12px;margin:14px 0}
 .muted{color:var(--muted)}
 article h1{font-size:22px;margin:18px 0 8px}
+header div{flex-wrap:wrap;height:auto;min-height:60px}
+.toggle{align-self:center;color:var(--muted);font-size:15px}
+.timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.timeline li{position:relative;padding:0 0 14px}
+.timeline li::before{content:"";position:absolute;left:-24px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 """
 
 FILTER_JS = """
 const rows=[...document.querySelectorAll('tbody tr')];
 const controls=[...document.querySelectorAll('[data-filter]')];
+const withResolved=document.getElementById('resolved');
 function apply(){
   const q=document.getElementById('q').value.toLowerCase();
   let shown=0;
+  const asked=controls.some(c=>c.dataset.filter==='status'&&c.value==='resolved');
   rows.forEach(r=>{
-    const ok=controls.every(c=>!c.value||r.dataset[c.dataset.filter]===c.value)&&(!q||r.textContent.toLowerCase().includes(q));
+    const ok=(withResolved.checked||asked||r.dataset.status!=='resolved')&&controls.every(c=>!c.value||r.dataset[c.dataset.filter]===c.value)&&(!q||r.textContent.toLowerCase().includes(q));
     r.hidden=!ok;if(ok)shown++;
   });
   document.getElementById('count').textContent=shown+' of '+rows.length+' shown';
 }
 controls.forEach(c=>c.addEventListener('change',apply));
+withResolved.addEventListener('change',apply);
 document.getElementById('q').addEventListener('input',apply);apply();
 """
 
@@ -445,7 +575,8 @@ def badge(value: str, kind: str = "") -> str:
 
 
 def page(title: str, body: str, active: str, root: str = "") -> str:
-    nav = [("index.html", "Overview"), ("gaps.html", "Gaps"), ("plan.html", "Plan"), ("structure.html", "Structure"), ("journal.html", "Journal")]
+    nav = [("index.html", "Overview"), ("gaps.html", "Gaps"), ("resolved.html", "Resolved"), ("upgrades.html", "Upgrades"),
+           ("plan.html", "Plan"), ("structure.html", "Structure"), ("journal.html", "Journal")]
     links = "".join(
         f'<a href="{root}{href}"{" class=on" if href == active else ""}>{label}</a>' for href, label in nav
     )
@@ -455,6 +586,91 @@ def page(title: str, body: str, active: str, root: str = "") -> str:
         f"<title>{html.escape(title)}</title><style>{STYLE}</style></head><body>"
         f'<header><div><b>linkjac · neojac dogfooding</b>{links}</div></header><main>{body}</main></body></html>'
     )
+
+
+def version_order(version: str) -> tuple:
+    """A sort key that puts versions in number order, and what is no version before them all."""
+    return (1, tuple(int(n) for n in version.split("."))) if VERSION.fullmatch(version) else (0, (version,))
+
+
+def table(headings: list[str], rows: list[str]) -> str:
+    head = "".join(f"<th>{h}</th>" for h in headings)
+    return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
+
+
+def gap_links(gaps: list[Gap]) -> str:
+    if not gaps:
+        return '<p class="muted">None.</p>'
+    items = "".join(f'<li><a href="gaps/{g.id}.html">{g.id}</a> {html.escape(g.get("title"))}</li>' for g in gaps)
+    return f"<ul>{items}</ul>"
+
+
+def versions_table(gaps: list[Gap]) -> str:
+    seen = {g.get(key) for g in gaps for key in ["neojac"] + VERSION_KEYS} - {""}
+    rows = [
+        f"<tr><td>{html.escape(v)}</td><td>{sum(g.get('neojac') == v for g in gaps)}</td>"
+        f"<td>{sum(g.get('fixed-in') == v for g in gaps)}</td>"
+        f"<td>{sum(g.get('introduced-in') == v and g.get('kind') == 'regression' for g in gaps)}</td></tr>"
+        for v in sorted(seen, key=version_order, reverse=True)
+    ]
+    return table(["neojac", "Gaps found on it", "Resolved by it", "Regressions introduced by it"], rows) if rows else ""
+
+
+def resolved_page(gaps: list[Gap]) -> str:
+    done = [g for g in gaps if g.get("status") == "resolved"]
+    body = "<h1>Resolved</h1>"
+    for version in sorted({g.get("fixed-in") for g in done}, key=version_order, reverse=True):
+        rows = []
+        for g in (g for g in done if g.get("fixed-in") == version):
+            history = rechecks(g)
+            note = history[-1][3] if history else ""
+            rows.append(
+                f'<tr><td><a href="gaps/{g.id}.html">{g.id}</a></td><td>{html.escape(g.get("title"))}</td>'
+                f'<td>{badge(g.get("severity"))}</td><td>{html.escape(g.get("neojac"))}</td>'
+                f"<td>{html.escape(version)}</td><td>{html.escape(note)}</td></tr>"
+            )
+        body += f"<h2>Fixed in {html.escape(version or 'an unnamed version')}</h2>"
+        body += table(["ID", "Gap", "Severity", "Found in", "Fixed in", "Last recheck"], rows)
+    return body if done else body + '<p class="muted">No gap is resolved yet.</p>'
+
+
+def upgrades_page(gaps: list[Gap]) -> str:
+    """One section for each version change that has a result.md; only files that are tracked are read."""
+    bumps = []
+    base = ROOT / "bump"
+    for folder in base.iterdir() if base.is_dir() else []:
+        named = re.fullmatch(rf"({VERSION.pattern})-({VERSION.pattern})", folder.name)
+        if named and (folder / "result.md").is_file():
+            bumps.append((version_order(named[2]), version_order(named[1]), named[1], named[2], folder))
+    body = "<h1>Upgrades</h1>"
+    for _, _, old, new, folder in sorted(bumps, reverse=True):
+        body += f"<h2>neojac {old} to {new}</h2>"
+        for name in ("summary.md", "result.md", "first-contact.md", "adopt.md"):
+            if (folder / name).is_file():
+                body += f"<article>{render_markdown((folder / name).read_text(encoding='utf-8'))}</article>"
+        changed = [g for g in gaps if [r[2] for r in rechecks(g) if r[1] == new][-1:] == ["changed"]]
+        for title, listed in (
+            (f"Resolved by {new}", [g for g in gaps if g.get("fixed-in") == new]),
+            (f"Regressions introduced by {new}",
+             [g for g in gaps if g.get("introduced-in") == new and g.get("kind") == "regression"]),
+            ("Changed, by the last recheck", changed),
+        ):
+            body += f"<h3>{title}</h3>{gap_links(listed)}"
+    return body if bumps else body + '<p class="muted">No version change has a result yet.</p>'
+
+
+def timeline(gap: Gap) -> str:
+    entries = "".join(
+        f"<li><b>neojac {html.escape(version)}</b> {badge(outcome)} <span class=muted>{date}</span>"
+        f"<br>{html.escape(note)}</li>"
+        for date, version, outcome, note in rechecks(gap)
+    )
+    return f'<h2>Rechecks</h2><ol class="timeline">{entries}</ol>' if entries else ""
+
+
+def without_rechecks(body: str) -> str:
+    """A gap's text without the section the timeline shows."""
+    return re.sub(r"^## Rechecks[ \t]*$.*?(?=^## |\Z)", "", body, flags=re.MULTILINE | re.DOTALL)
 
 
 def build_site(out: Path) -> None:
@@ -485,6 +701,7 @@ def build_site(out: Path) -> None:
         f'<h2>Progress</h2><div class="bar"><i style="width:{pct}%"></i></div>'
         f'<p class="muted">{done} of {len(rows)} milestones done'
         + (f" · now: {html.escape(now['id'] + ' ' + now['name'])}" if now else "") + "</p>"
+        + (f"<h2>Versions</h2>{versions_table(gaps)}" if gaps else "")
         + ("<h2>Blockers and major gaps</h2><table><thead><tr><th>ID</th><th>Gap</th><th>Severity</th><th>Status</th></tr></thead>"
            f"<tbody>{top_rows}</tbody></table>" if top_rows else "")
         + ("<h2>Latest journal</h2>" + latest if latest else "")
@@ -509,16 +726,21 @@ def build_site(out: Path) -> None:
         f'<div class="filters"><input id="q" placeholder="Search" aria-label="Search gaps">'
         f'{options(SEVERITIES, "Any severity", "severity")}{options(STATUSES, "Any status", "status")}'
         f'{options(KINDS, "Any kind", "kind")}{options(AREAS, "Any area", "area")}'
+        '<label class="toggle"><input type="checkbox" id="resolved"> show resolved</label>'
         '<span id="count" class="muted" style="align-self:center"></span></div>'
         "<table><thead><tr><th>ID</th><th>Gap</th><th>Severity</th><th>Status</th><th>Kind</th><th>Area</th><th>Step</th></tr></thead>"
         f"<tbody>{table_rows}</tbody></table><script>{FILTER_JS}</script>"
     )
     (out / "gaps.html").write_text(page("Gaps", body, "gaps.html"), encoding="utf-8")
 
+    (out / "resolved.html").write_text(page("Resolved", resolved_page(gaps), "resolved.html"), encoding="utf-8")
+    (out / "upgrades.html").write_text(page("Upgrades", upgrades_page(gaps), "upgrades.html"), encoding="utf-8")
+
     # gap pages
     for g in gaps:
         fields = [("Kind", g.get("kind")), ("Area", g.get("area")), ("Milestone", g.get("milestone")),
-                  ("Found", g.get("found")), ("neojac", g.get("neojac")), ("Command", g.get("command")),
+                  ("Found", g.get("found")), ("neojac", g.get("neojac")), ("Introduced in", g.get("introduced-in")),
+                  ("Fixed in", g.get("fixed-in")), ("Command", g.get("command")),
                   ("Diagnostic", g.get("code"))]
         meta = "".join(f"<div><small>{k}</small>{html.escape(v)}</div>" for k, v in fields if v)
         where = ""
@@ -529,7 +751,8 @@ def build_site(out: Path) -> None:
             f'<p class="muted"><a href="../gaps.html">← All gaps</a></p>'
             f"<h1>{html.escape(g.get('title'))}</h1>"
             f"<p>{html.escape(g.id)} · {badge(g.get('severity'))} {badge(g.get('status'))}</p>"
-            f'<div class="meta">{meta}</div>{render_markdown(g.body)}{where}'
+            f'<div class="meta">{meta}</div>{render_markdown(without_rechecks(g.body) if rechecks(g) else g.body)}'
+            f"{timeline(g)}{where}"
         )
         (out / "gaps" / f"{g.id}.html").write_text(page(g.id, body, "gaps.html", "../"), encoding="utf-8")
 
@@ -586,6 +809,13 @@ def main() -> int:
     new.add_argument("--area", choices=AREAS, default="other")
     new.add_argument("--milestone", default="M0")
     new.set_defaults(func=cmd_new)
+
+    recheck = sub.add_parser("recheck", help="record what re-running a gap on a version showed")
+    recheck.add_argument("gap")
+    recheck.add_argument("version")
+    recheck.add_argument("outcome", choices=OUTCOMES)
+    recheck.add_argument("--note", required=True)
+    recheck.set_defaults(func=cmd_recheck)
 
     check = sub.add_parser("check", help="validate gaps and WORKAROUND markers")
     check.add_argument("--quiet", action="store_true")

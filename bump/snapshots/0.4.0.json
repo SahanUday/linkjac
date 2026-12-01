@@ -1,0 +1,5300 @@
+{
+ "commands": {
+  "absorb": {
+   "forms": [
+    "neojac absorb [<directory>] [--tree <tree>]"
+   ],
+   "options": [
+    "--tree"
+   ]
+  },
+  "arch": {
+   "forms": [
+    "neojac arch [<layer> | <module>] [--mermaid | --json | --text]",
+    "neojac arch [<layer> | <module>] --svg <file> | --png <file>",
+    "neojac arch --view spaces [--profile <profile>] [<output>]"
+   ],
+   "options": [
+    "--diagnostics",
+    "--json",
+    "--listen",
+    "--mermaid",
+    "--png",
+    "--profile",
+    "--svg",
+    "--text",
+    "--view"
+   ]
+  },
+  "browse": {
+   "forms": [
+    "neojac browse open <url> [--no-sandbox] [--chrome <path>]",
+    "neojac browse open <url> --cdp <address>",
+    "neojac browse back | forward | reload | close [--all]",
+    "neojac browse snapshot [-i]",
+    "neojac browse click | dblclick | hover | focus <element>",
+    "neojac browse check | uncheck | scrollintoview <element>",
+    "neojac browse fill | type <element> <text>",
+    "neojac browse select <element> <option>...",
+    "neojac browse upload <element> <file>...",
+    "neojac browse press | keydown | keyup <key>",
+    "neojac browse scroll <up | down | left | right> [<pixels>]",
+    "neojac browse mouse move <x> <y> | wheel <dy> [<dx>]",
+    "neojac browse mouse down | up [<button>]",
+    "neojac browse get title | url | text [<element>] | html [<element>]",
+    "neojac browse get value | box <element> | count <selector>",
+    "neojac browse get attr <element> <name>",
+    "neojac browse is visible | enabled | checked <element>",
+    "neojac browse eval <javascript>",
+    "neojac browse wait <element> | <milliseconds> | --text <text>",
+    "neojac browse wait --url <pattern> | --load <state> | --fn <javascript>",
+    "neojac browse console | errors [--clear]",
+    "neojac browse network requests [--filter <text>] [--clear]",
+    "neojac browse cookies [set <name> <value> | clear]",
+    "neojac browse storage <local | session> [<key> | clear]",
+    "neojac browse storage <local | session> set <key> <value>",
+    "neojac browse state save | load <file>",
+    "neojac browse tab [new [<url>] | <number> | close [<number>]]",
+    "neojac browse frame <element> | main",
+    "neojac browse dialog [accept [<text>] | dismiss]",
+    "neojac browse set viewport <width> <height>",
+    "neojac browse screenshot [<file>] [--full]",
+    "neojac browse pdf <file>",
+    "neojac browse session list",
+    "neojac browse serve [--no-sandbox] [--chrome <path> | --cdp <address>]"
+   ],
+   "options": [
+    "--all",
+    "--cdp",
+    "--chrome",
+    "--clear",
+    "--domain",
+    "--expires",
+    "--filter",
+    "--fn",
+    "--full",
+    "--httponly",
+    "--load",
+    "--no-sandbox",
+    "--path",
+    "--samesite",
+    "--secure",
+    "--session",
+    "--text",
+    "--timeout",
+    "--url",
+    "-i"
+   ]
+  },
+  "build": {
+   "forms": [
+    "neojac build [<program>...] -o <out> [<option>...]",
+    "neojac build [<app>...] [--profile <profile>]"
+   ],
+   "options": [
+    "--c-archive",
+    "--cpu",
+    "--diagnostics",
+    "--emit-ir",
+    "--gui",
+    "--lib",
+    "--memory",
+    "--monitor",
+    "--profile",
+    "--release",
+    "--rt",
+    "--target",
+    "--verify-reuse",
+    "-o"
+   ]
+  },
+  "cargo": {
+   "forms": [
+    "neojac cargo|rustc|rustdoc [<argument>...]"
+   ],
+   "options": []
+  },
+  "cc": {
+   "forms": [
+    "neojac cc|c++ [-target <triple>] <clang argument>...",
+    "neojac clang|clang++|ar|ranlib|dlltool|lib <argument>...",
+    "neojac ld.lld|ld64.lld|lld-link|wasm-ld <argument>...",
+    "neojac objcopy --strip-debug|--discard-all|--strip-all <file>"
+   ],
+   "options": []
+  },
+  "check": {
+   "forms": [
+    "neojac check [<program>] [<option>...]",
+    "neojac check [<app>...] [--profile <profile>]",
+    "neojac check [<app>] --space <space> [<option>...]"
+   ],
+   "options": [
+    "--diagnostics",
+    "--lib",
+    "--memory",
+    "--profile",
+    "--rt",
+    "--space",
+    "--target"
+   ]
+  },
+  "dev": {
+   "forms": [
+    "neojac dev <app> [<option>...] [-- <argument>...]"
+   ],
+   "options": [
+    "--",
+    "--fresh",
+    "--listen",
+    "--profile"
+   ]
+  },
+  "docs": {
+   "forms": [
+    "neojac docs [--json]",
+    "neojac docs section <heading> [--json]",
+    "neojac docs <page | word> [--json]",
+    "neojac docs search <text> [-n <count>] [--json]",
+    "neojac docs [<page | word>] --serve [--listen <address>]",
+    "neojac docs --path",
+    "neojac docs --check"
+   ],
+   "options": [
+    "--check",
+    "--json",
+    "--listen",
+    "--path",
+    "--serve",
+    "-n"
+   ]
+  },
+  "emit-js": {
+   "forms": [
+    "neojac emit-js <space> -o <dir> [--app <app> [--profile <profile>]]",
+    "neojac emit-py <space> -o <dir> [--app <app> [--profile <profile>]]"
+   ],
+   "options": [
+    "--app",
+    "--diagnostics",
+    "--profile",
+    "-o"
+   ]
+  },
+  "fmt": {
+   "forms": [
+    "neojac fmt [--check] [--fix] <path>..."
+   ],
+   "options": [
+    "--check",
+    "--fix"
+   ]
+  },
+  "grammar": {
+   "forms": [
+    "neojac grammar <parser.jac> [--page] [-o <file>]"
+   ],
+   "options": [
+    "--page",
+    "-o"
+   ]
+  },
+  "help": {
+   "forms": [
+    "neojac help [<command>]",
+    "neojac help --markdown"
+   ],
+   "options": [
+    "--markdown"
+   ]
+  },
+  "install": {
+   "forms": [
+    "neojac install [--frozen]",
+    "neojac install --pypi <package>...",
+    "neojac install --npm <package>... [--tree <tree>]"
+   ],
+   "options": [
+    "--frozen",
+    "--npm",
+    "--pypi",
+    "--tree"
+   ]
+  },
+  "lsp": {
+   "forms": [
+    "neojac lsp"
+   ],
+   "options": []
+  },
+  "node": {
+   "forms": [
+    "neojac node [<node argument>...]"
+   ],
+   "options": []
+  },
+  "npm": {
+   "forms": [
+    "neojac npm [<npm argument>...]",
+    "neojac npx [<npx argument>...]"
+   ],
+   "options": []
+  },
+  "packages": {
+   "forms": [
+    "neojac packages [--json]"
+   ],
+   "options": [
+    "--json"
+   ]
+  },
+  "parse": {
+   "forms": [
+    "neojac parse [--tree] <file.jac | @list>..."
+   ],
+   "options": [
+    "--tree"
+   ]
+  },
+  "port": {
+   "forms": [
+    "neojac port [--check] [-o <out>] [<option>...] <path>...",
+    "neojac port --mapping <language>"
+   ],
+   "options": [
+    "--check",
+    "--diagnostics",
+    "--mapping",
+    "-o"
+   ]
+  },
+  "precommit": {
+   "forms": [
+    "neojac precommit [--all] [--verify] [<path>...]",
+    "neojac precommit --install [--force]"
+   ],
+   "options": [
+    "--all",
+    "--force",
+    "--install",
+    "--verify"
+   ]
+  },
+  "python": {
+   "forms": [
+    "neojac python [<python argument>...]"
+   ],
+   "options": []
+  },
+  "query": {
+   "forms": [
+    "neojac query <what> <file>[:<line>[:<column>]]"
+   ],
+   "options": []
+  },
+  "remove": {
+   "forms": [
+    "neojac remove --pypi <package>...",
+    "neojac remove --npm <package>... [--tree <tree>]"
+   ],
+   "options": [
+    "--npm",
+    "--pypi",
+    "--tree"
+   ]
+  },
+  "run": {
+   "forms": [
+    "neojac run [<program>] [<option>...] [-- <argument>...]",
+    "neojac run <app> [--fresh] [--profile <profile>] [-- <argument>...]"
+   ],
+   "options": [
+    "--",
+    "--cpu",
+    "--diagnostics",
+    "--fresh",
+    "--gui",
+    "--memory",
+    "--monitor",
+    "--profile",
+    "--release",
+    "--rt",
+    "-o"
+   ]
+  },
+  "skills": {
+   "forms": [
+    "neojac skills [--json]",
+    "neojac skills <name> [--json]",
+    "neojac skills install [<name>...] [--to <dir>]"
+   ],
+   "options": [
+    "--json",
+    "--to"
+   ]
+  },
+  "test": {
+   "forms": [
+    "neojac test [<path>...] [<option>...]",
+    "neojac test <file.jac> -o <runner> [<option>...]"
+   ],
+   "options": [
+    "--diagnostics",
+    "--rt",
+    "--target",
+    "-j",
+    "-k",
+    "-o"
+   ]
+  },
+  "version": {
+   "forms": [
+    "neojac version"
+   ],
+   "options": []
+  }
+ },
+ "diagnostics": {
+  "E0001": "reference/diagnostics/e00-1",
+  "E0002": "reference/diagnostics/e00-1",
+  "E0003": "reference/diagnostics/e00-1",
+  "E0005": "reference/diagnostics/e00-1",
+  "E0013": "reference/diagnostics/e00-1",
+  "E0014": "reference/diagnostics/e00-1",
+  "E0020": "reference/diagnostics/e00-1",
+  "E0022": "reference/diagnostics/e00-1",
+  "E0026": "reference/diagnostics/e00-1",
+  "E0030": "reference/diagnostics/e00-1",
+  "E0032": "reference/diagnostics/e00-1",
+  "E0033": "reference/diagnostics/e00-1",
+  "E0034": "reference/diagnostics/e00-1",
+  "E0044": "reference/diagnostics/e00-1",
+  "E0045": "reference/diagnostics/e00-1",
+  "E0046": "reference/diagnostics/e00-1",
+  "E0047": "reference/diagnostics/e00-1",
+  "E0048": "reference/diagnostics/e00-1",
+  "E0050": "reference/diagnostics/e00-2",
+  "E0051": "reference/diagnostics/e00-2",
+  "E0052": "reference/diagnostics/e00-2",
+  "E0058": "reference/diagnostics/e00-2",
+  "E0065": "reference/diagnostics/e00-2",
+  "E0077": "reference/diagnostics/e00-2",
+  "E0080": "reference/diagnostics/e00-2",
+  "E0081": "reference/diagnostics/e00-2",
+  "E0083": "reference/diagnostics/e00-2",
+  "E0086": "reference/diagnostics/e00-2",
+  "E0087": "reference/diagnostics/e00-2",
+  "E0088": "reference/diagnostics/e00-2",
+  "E0089": "reference/diagnostics/e00-2",
+  "E0090": "reference/diagnostics/e00-2",
+  "E0091": "reference/diagnostics/e00-2",
+  "E0092": "reference/diagnostics/e00-2",
+  "E0093": "reference/diagnostics/e00-2",
+  "E0094": "reference/diagnostics/e00-2",
+  "E0095": "reference/diagnostics/e00-2",
+  "E0096": "reference/diagnostics/e00-2",
+  "E0097": "reference/diagnostics/e00-2",
+  "E0098": "reference/diagnostics/e00-2",
+  "E0099": "reference/diagnostics/e00-2",
+  "E0100": "reference/diagnostics/e01-1",
+  "E0101": "reference/diagnostics/e01-1",
+  "E0102": "reference/diagnostics/e01-1",
+  "E0104": "reference/diagnostics/e01-1",
+  "E0105": "reference/diagnostics/e01-1",
+  "E0106": "reference/diagnostics/e01-1",
+  "E0108": "reference/diagnostics/e01-1",
+  "E0109": "reference/diagnostics/e01-1",
+  "E0110": "reference/diagnostics/e01-1",
+  "E0111": "reference/diagnostics/e01-1",
+  "E0112": "reference/diagnostics/e01-1",
+  "E0113": "reference/diagnostics/e01-1",
+  "E0114": "reference/diagnostics/e01-1",
+  "E0115": "reference/diagnostics/e01-1",
+  "E0116": "reference/diagnostics/e01-1",
+  "E0117": "reference/diagnostics/e01-1",
+  "E0120": "reference/diagnostics/e01-2",
+  "E0121": "reference/diagnostics/e01-2",
+  "E0122": "reference/diagnostics/e01-2",
+  "E0130": "reference/diagnostics/e01-2",
+  "E0140": "reference/diagnostics/e01-2",
+  "E0141": "reference/diagnostics/e01-2",
+  "E0142": "reference/diagnostics/e01-2",
+  "E0143": "reference/diagnostics/e01-2",
+  "E0150": "reference/diagnostics/e01-2",
+  "E0151": "reference/diagnostics/e01-2",
+  "E0152": "reference/diagnostics/e01-2",
+  "E0153": "reference/diagnostics/e01-2",
+  "E0154": "reference/diagnostics/e01-2",
+  "E0155": "reference/diagnostics/e01-2",
+  "E0156": "reference/diagnostics/e01-2",
+  "E0157": "reference/diagnostics/e01-2",
+  "E0158": "reference/diagnostics/e01-2",
+  "E0159": "reference/diagnostics/e01-2",
+  "E0160": "reference/diagnostics/e01-2",
+  "E0161": "reference/diagnostics/e01-2",
+  "E0162": "reference/diagnostics/e01-2",
+  "E0163": "reference/diagnostics/e01-2",
+  "E0164": "reference/diagnostics/e01-2",
+  "E0165": "reference/diagnostics/e01-2",
+  "E0166": "reference/diagnostics/e01-2",
+  "E0167": "reference/diagnostics/e01-2",
+  "E1001": "reference/diagnostics/e10-1",
+  "E1002": "reference/diagnostics/e10-1",
+  "E1003": "reference/diagnostics/e10-1",
+  "E1004": "reference/diagnostics/e10-1",
+  "E1005": "reference/diagnostics/e10-1",
+  "E1010": "reference/diagnostics/e10-1",
+  "E1020": "reference/diagnostics/e10-1",
+  "E1021": "reference/diagnostics/e10-1",
+  "E1022": "reference/diagnostics/e10-1",
+  "E1023": "reference/diagnostics/e10-1",
+  "E1030": "reference/diagnostics/e10-1",
+  "E1036": "reference/diagnostics/e10-1",
+  "E1040": "reference/diagnostics/e10-1",
+  "E1041": "reference/diagnostics/e10-1",
+  "E1050": "reference/diagnostics/e10-1",
+  "E1051": "reference/diagnostics/e10-2",
+  "E1052": "reference/diagnostics/e10-2",
+  "E1053": "reference/diagnostics/e10-2",
+  "E1054": "reference/diagnostics/e10-2",
+  "E1056": "reference/diagnostics/e10-2",
+  "E1057": "reference/diagnostics/e10-2",
+  "E1090": "reference/diagnostics/e10-2",
+  "E1091": "reference/diagnostics/e10-2",
+  "E1093": "reference/diagnostics/e10-2",
+  "E1094": "reference/diagnostics/e10-2",
+  "E1096": "reference/diagnostics/e10-2",
+  "E1097": "reference/diagnostics/e10-2",
+  "E1098": "reference/diagnostics/e10-1",
+  "E1110": "reference/diagnostics/e11-1",
+  "E1111": "reference/diagnostics/e11-1",
+  "E1114": "reference/diagnostics/e11-1",
+  "E1115": "reference/diagnostics/e11-1",
+  "E1116": "reference/diagnostics/e11-1",
+  "E1117": "reference/diagnostics/e11-1",
+  "E1119": "reference/diagnostics/e11-1",
+  "E1126": "reference/diagnostics/e11-1",
+  "E1128": "reference/diagnostics/e11-1",
+  "E1134": "reference/diagnostics/e11-1",
+  "E1136": "reference/diagnostics/e11-1",
+  "E1141": "reference/diagnostics/e11-1",
+  "E1142": "reference/diagnostics/e11-1",
+  "E1143": "reference/diagnostics/e11-1",
+  "E1144": "reference/diagnostics/e11-1",
+  "E1145": "reference/diagnostics/e11-1",
+  "E1146": "reference/diagnostics/e11-1",
+  "E1147": "reference/diagnostics/e11-1",
+  "E1150": "reference/diagnostics/e11-2",
+  "E1151": "reference/diagnostics/e11-2",
+  "E1152": "reference/diagnostics/e11-2",
+  "E1153": "reference/diagnostics/e11-2",
+  "E1154": "reference/diagnostics/e11-2",
+  "E1155": "reference/diagnostics/e11-2",
+  "E1157": "reference/diagnostics/e11-2",
+  "E1158": "reference/diagnostics/e11-2",
+  "E1159": "reference/diagnostics/e11-2",
+  "E1161": "reference/diagnostics/e11-2",
+  "E1163": "reference/diagnostics/e11-2",
+  "E1164": "reference/diagnostics/e11-2",
+  "E1165": "reference/diagnostics/e11-2",
+  "E1166": "reference/diagnostics/e11-2",
+  "E1167": "reference/diagnostics/e11-2",
+  "E1168": "reference/diagnostics/e11-2",
+  "E1169": "reference/diagnostics/e11-2",
+  "E1170": "reference/diagnostics/e11-2",
+  "E1173": "reference/diagnostics/e11-3",
+  "E1174": "reference/diagnostics/e11-3",
+  "E1175": "reference/diagnostics/e11-3",
+  "E1176": "reference/diagnostics/e11-3",
+  "E1177": "reference/diagnostics/e11-3",
+  "E1178": "reference/diagnostics/e11-3",
+  "E1179": "reference/diagnostics/e11-3",
+  "E1180": "reference/diagnostics/e11-3",
+  "E1181": "reference/diagnostics/e11-3",
+  "E1182": "reference/diagnostics/e11-3",
+  "E1190": "reference/diagnostics/e11-3",
+  "E1191": "reference/diagnostics/e11-3",
+  "E1194": "reference/diagnostics/e11-3",
+  "E1195": "reference/diagnostics/e11-3",
+  "E1196": "reference/diagnostics/e11-3",
+  "E1197": "reference/diagnostics/e11-3",
+  "E1199": "reference/diagnostics/e10-1",
+  "E1200": "reference/diagnostics/e12-1",
+  "E1201": "reference/diagnostics/e12-1",
+  "E1202": "reference/diagnostics/e12-1",
+  "E1203": "reference/diagnostics/e12-1",
+  "E1204": "reference/diagnostics/e12-1",
+  "E1205": "reference/diagnostics/e12-1",
+  "E1206": "reference/diagnostics/e12-1",
+  "E1207": "reference/diagnostics/e12-1",
+  "E1208": "reference/diagnostics/e12-1",
+  "E1209": "reference/diagnostics/e12-1",
+  "E1210": "reference/diagnostics/e12-2",
+  "E1211": "reference/diagnostics/e12-2",
+  "E1212": "reference/diagnostics/e12-2",
+  "E1214": "reference/diagnostics/e12-2",
+  "E1215": "reference/diagnostics/e12-2",
+  "E1216": "reference/diagnostics/e12-2",
+  "E1217": "reference/diagnostics/e12-2",
+  "E1218": "reference/diagnostics/e12-2",
+  "E1219": "reference/diagnostics/e12-2",
+  "E1220": "reference/diagnostics/e12-2",
+  "E1221": "reference/diagnostics/e12-2",
+  "E1222": "reference/diagnostics/e12-2",
+  "E1223": "reference/diagnostics/e12-2",
+  "E1224": "reference/diagnostics/e12-2",
+  "E1225": "reference/diagnostics/e12-2",
+  "E1226": "reference/diagnostics/e12-2",
+  "E1227": "reference/diagnostics/e12-2",
+  "E1228": "reference/diagnostics/e12-2",
+  "E1229": "reference/diagnostics/e12-3",
+  "E1230": "reference/diagnostics/e12-3",
+  "E1231": "reference/diagnostics/e12-3",
+  "E1233": "reference/diagnostics/e12-3",
+  "E1234": "reference/diagnostics/e12-3",
+  "E1235": "reference/diagnostics/e12-3",
+  "E1239": "reference/diagnostics/e12-3",
+  "E1240": "reference/diagnostics/e12-3",
+  "E1241": "reference/diagnostics/e12-3",
+  "E1242": "reference/diagnostics/e12-3",
+  "E1243": "reference/diagnostics/e12-3",
+  "E1244": "reference/diagnostics/e12-3",
+  "E1245": "reference/diagnostics/e12-3",
+  "E1247": "reference/diagnostics/e12-3",
+  "E1248": "reference/diagnostics/e12-3",
+  "E1263": "reference/diagnostics/e12-4",
+  "E1264": "reference/diagnostics/e12-4",
+  "E1270": "reference/diagnostics/e12-4",
+  "E1271": "reference/diagnostics/e12-4",
+  "E1272": "reference/diagnostics/e12-4",
+  "E1273": "reference/diagnostics/e12-4",
+  "E1274": "reference/diagnostics/e12-4",
+  "E1275": "reference/diagnostics/e12-4",
+  "E1276": "reference/diagnostics/e12-4",
+  "E1277": "reference/diagnostics/e12-4",
+  "E1278": "reference/diagnostics/e12-4",
+  "E1279": "reference/diagnostics/e12-4",
+  "E1280": "reference/diagnostics/e12-4",
+  "E1281": "reference/diagnostics/e12-4",
+  "E1282": "reference/diagnostics/e12-4",
+  "E1283": "reference/diagnostics/e12-4",
+  "E1284": "reference/diagnostics/e12-4",
+  "E1285": "reference/diagnostics/e12-4",
+  "E1286": "reference/diagnostics/e12-4",
+  "E1287": "reference/diagnostics/e12-4",
+  "E1288": "reference/diagnostics/e12-4",
+  "E1289": "reference/diagnostics/e12-4",
+  "E1301": "reference/diagnostics/e13-1",
+  "E1302": "reference/diagnostics/e13-1",
+  "E1303": "reference/diagnostics/e13-1",
+  "E1304": "reference/diagnostics/e13-1",
+  "E1305": "reference/diagnostics/e13-1",
+  "E1306": "reference/diagnostics/e13-1",
+  "E1307": "reference/diagnostics/e13-1",
+  "E1308": "reference/diagnostics/e13-1",
+  "E1309": "reference/diagnostics/e13-1",
+  "E1311": "reference/diagnostics/e13-1",
+  "E1313": "reference/diagnostics/e13-2",
+  "E1314": "reference/diagnostics/e13-2",
+  "E1315": "reference/diagnostics/e13-2",
+  "E1316": "reference/diagnostics/e13-2",
+  "E1317": "reference/diagnostics/e13-2",
+  "E1318": "reference/diagnostics/e13-2",
+  "E1319": "reference/diagnostics/e13-2",
+  "E1320": "reference/diagnostics/e13-2",
+  "E1321": "reference/diagnostics/e13-2",
+  "E1322": "reference/diagnostics/e13-2",
+  "E1323": "reference/diagnostics/e13-2",
+  "E1328": "reference/diagnostics/e13-2",
+  "E1330": "reference/diagnostics/e13-2",
+  "E1401": "reference/diagnostics/e14-1",
+  "E1402": "reference/diagnostics/e14-1",
+  "E1403": "reference/diagnostics/e14-1",
+  "E1404": "reference/diagnostics/e14-1",
+  "E1405": "reference/diagnostics/e14-1",
+  "E1406": "reference/diagnostics/e14-1",
+  "E1407": "reference/diagnostics/e14-1",
+  "E1409": "reference/diagnostics/e14-1",
+  "E1410": "reference/diagnostics/e14-1",
+  "E1411": "reference/diagnostics/e14-1",
+  "E1412": "reference/diagnostics/e14-1",
+  "E1413": "reference/diagnostics/e14-1",
+  "E1415": "reference/diagnostics/e14-1",
+  "E1418": "reference/diagnostics/e14-1",
+  "E1419": "reference/diagnostics/e14-1",
+  "E1420": "reference/diagnostics/e14-1",
+  "E1421": "reference/diagnostics/e14-1",
+  "E1431": "reference/diagnostics/e14-2",
+  "E1445": "reference/diagnostics/e14-2",
+  "E1446": "reference/diagnostics/e14-2",
+  "E1447": "reference/diagnostics/e14-2",
+  "E1448": "reference/diagnostics/e14-2",
+  "E1449": "reference/diagnostics/e14-2",
+  "E1450": "reference/diagnostics/e14-2",
+  "E1451": "reference/diagnostics/e14-2",
+  "E1452": "reference/diagnostics/e14-2",
+  "E1453": "reference/diagnostics/e14-2",
+  "E1454": "reference/diagnostics/e14-2",
+  "E1465": "reference/diagnostics/e14-2",
+  "E1466": "reference/diagnostics/e14-2",
+  "E1467": "reference/diagnostics/e14-2",
+  "E1475": "reference/diagnostics/e14-3",
+  "E1476": "reference/diagnostics/e14-3",
+  "E1477": "reference/diagnostics/e14-3",
+  "E1478": "reference/diagnostics/e14-3",
+  "E1479": "reference/diagnostics/e14-3",
+  "E1480": "reference/diagnostics/e14-3",
+  "E1481": "reference/diagnostics/e14-3",
+  "E1482": "reference/diagnostics/e14-3",
+  "E1483": "reference/diagnostics/e14-3",
+  "E1484": "reference/diagnostics/e14-3",
+  "E1490": "reference/diagnostics/e14-4",
+  "E1491": "reference/diagnostics/e14-4",
+  "E1492": "reference/diagnostics/e14-4",
+  "E1493": "reference/diagnostics/e14-4",
+  "E1494": "reference/diagnostics/e14-4",
+  "E1495": "reference/diagnostics/e14-4",
+  "E1496": "reference/diagnostics/e14-4",
+  "E1500": "reference/diagnostics/e15-1",
+  "E1501": "reference/diagnostics/e15-1",
+  "E1502": "reference/diagnostics/e15-1",
+  "E1503": "reference/diagnostics/e15-1",
+  "E1504": "reference/diagnostics/e15-1",
+  "E1505": "reference/diagnostics/e15-1",
+  "E1506": "reference/diagnostics/e15-1",
+  "E1507": "reference/diagnostics/e15-1",
+  "E1521": "reference/diagnostics/e15-1",
+  "E1540": "reference/diagnostics/e15-2",
+  "E1541": "reference/diagnostics/e15-2",
+  "E1560": "reference/diagnostics/e15-2",
+  "E1561": "reference/diagnostics/e15-2",
+  "E1562": "reference/diagnostics/e15-2",
+  "E1570": "reference/diagnostics/e15-2",
+  "E1572": "reference/diagnostics/e15-2",
+  "E1573": "reference/diagnostics/e15-2",
+  "E1574": "reference/diagnostics/e15-2",
+  "E1575": "reference/diagnostics/e11-1",
+  "E1576": "reference/diagnostics/e15-2",
+  "E2009": "reference/diagnostics/e20-1",
+  "E2016": "reference/diagnostics/e20-1",
+  "E2017": "reference/diagnostics/e20-1",
+  "E2018": "reference/diagnostics/e20-1",
+  "E2036": "reference/diagnostics/e20-1",
+  "E2083": "reference/diagnostics/e20-1",
+  "E2084": "reference/diagnostics/e20-1",
+  "E2085": "reference/diagnostics/e20-1",
+  "E2086": "reference/diagnostics/e20-1",
+  "E2087": "reference/diagnostics/e20-1",
+  "E2088": "reference/diagnostics/e20-1",
+  "E2089": "reference/diagnostics/e20-2",
+  "E2090": "reference/diagnostics/e20-2",
+  "E2091": "reference/diagnostics/e20-2",
+  "E2092": "reference/diagnostics/e20-2",
+  "E2093": "reference/diagnostics/e00-1",
+  "E2094": "reference/diagnostics/e20-2",
+  "E2097": "reference/diagnostics/e20-2",
+  "E2098": "reference/diagnostics/e20-2",
+  "E2099": "reference/diagnostics/e20-2",
+  "E2101": "reference/diagnostics/e21-1",
+  "E2102": "reference/diagnostics/e21-1",
+  "E2103": "reference/diagnostics/e21-1",
+  "E2105": "reference/diagnostics/e21-1",
+  "E2106": "reference/diagnostics/e21-1",
+  "E2111": "reference/diagnostics/e21-1",
+  "E2118": "reference/diagnostics/e21-1",
+  "E2119": "reference/diagnostics/e21-2",
+  "E2125": "reference/diagnostics/e21-2",
+  "E2127": "reference/diagnostics/e21-2",
+  "E2191": "reference/diagnostics/e21-1",
+  "E2192": "reference/diagnostics/e21-2",
+  "E2193": "reference/diagnostics/e21-2",
+  "E2194": "reference/diagnostics/e21-2",
+  "E2195": "reference/diagnostics/e21-2",
+  "E2196": "reference/diagnostics/e21-2",
+  "E2197": "reference/diagnostics/e21-2",
+  "E2198": "reference/diagnostics/e21-2",
+  "E2199": "reference/diagnostics/e21-2",
+  "E2200": "reference/diagnostics/e21-2",
+  "E2201": "reference/diagnostics/e22",
+  "E2202": "reference/diagnostics/e22",
+  "E2203": "reference/diagnostics/e22",
+  "E2204": "reference/diagnostics/e22",
+  "E2205": "reference/diagnostics/e22",
+  "E2206": "reference/diagnostics/e22",
+  "E2207": "reference/diagnostics/e22",
+  "E2208": "reference/diagnostics/e22",
+  "E2209": "reference/diagnostics/e22",
+  "E2210": "reference/diagnostics/e22",
+  "E2211": "reference/diagnostics/e22",
+  "E2212": "reference/diagnostics/e22",
+  "E2213": "reference/diagnostics/e22",
+  "E2214": "reference/diagnostics/e12-2",
+  "E2215": "reference/diagnostics/e12-2",
+  "E2216": "reference/diagnostics/e22-2",
+  "E2217": "reference/diagnostics/e22-2",
+  "E2218": "reference/diagnostics/e22-2",
+  "E2219": "reference/diagnostics/e22-2",
+  "E2220": "reference/diagnostics/e22-2",
+  "E2221": "reference/diagnostics/e22-2",
+  "E2222": "reference/diagnostics/e22-2",
+  "E2223": "reference/diagnostics/e22-2",
+  "E2224": "reference/diagnostics/e22-2",
+  "E2225": "reference/diagnostics/e22-2",
+  "E2226": "reference/diagnostics/e22-2",
+  "E2227": "reference/diagnostics/e22-3",
+  "E2228": "reference/diagnostics/e22-3",
+  "E2229": "reference/diagnostics/e22-3",
+  "E2230": "reference/diagnostics/e22-3",
+  "E2231": "reference/diagnostics/e22-3",
+  "E2232": "reference/diagnostics/e22-3",
+  "E2233": "reference/diagnostics/e22-3",
+  "E2234": "reference/diagnostics/e22-3",
+  "E3012": "reference/diagnostics/e30",
+  "E3057": "reference/diagnostics/e30",
+  "E4001": "reference/diagnostics/e40",
+  "E4002": "reference/diagnostics/e40",
+  "E4003": "reference/diagnostics/e40",
+  "E4004": "reference/diagnostics/e40",
+  "E4005": "reference/diagnostics/e40",
+  "E5030": "reference/diagnostics/e50",
+  "E5090": "reference/diagnostics/e00-2",
+  "E5094": "reference/diagnostics/e50",
+  "E5095": "reference/diagnostics/e50",
+  "E5114": "reference/diagnostics/e51",
+  "E5122": "reference/diagnostics/e51",
+  "E5131": "reference/diagnostics/e51",
+  "E5132": "reference/diagnostics/e51",
+  "E5133": "reference/diagnostics/e51",
+  "E5134": "reference/diagnostics/e51",
+  "E5135": "reference/diagnostics/e51",
+  "E5136": "reference/diagnostics/e51",
+  "E5137": "reference/diagnostics/e51",
+  "E5138": "reference/diagnostics/e51",
+  "E5139": "reference/diagnostics/e51",
+  "E5140": "reference/diagnostics/e51",
+  "E5141": "reference/diagnostics/e51",
+  "E5142": "reference/diagnostics/e11-1",
+  "E5143": "reference/diagnostics/e51",
+  "E5144": "reference/diagnostics/e51",
+  "E5145": "reference/diagnostics/e51",
+  "E5146": "reference/diagnostics/e51",
+  "E5147": "reference/diagnostics/e51",
+  "E5148": "reference/diagnostics/e51",
+  "E5149": "reference/diagnostics/e51",
+  "E5150": "reference/diagnostics/e51",
+  "E5151": "reference/diagnostics/e51",
+  "E5152": "reference/diagnostics/e51",
+  "E5153": "reference/diagnostics/e51",
+  "E5154": "reference/diagnostics/e51",
+  "E5155": "reference/diagnostics/e51",
+  "E5156": "reference/diagnostics/e51",
+  "E5157": "reference/diagnostics/e51",
+  "E5158": "reference/diagnostics/e51",
+  "E5159": "reference/diagnostics/e51",
+  "E5160": "reference/diagnostics/e51",
+  "E5161": "reference/diagnostics/e51",
+  "E5162": "reference/diagnostics/e51",
+  "E5163": "reference/diagnostics/e51",
+  "E5164": "reference/diagnostics/e51",
+  "E5165": "reference/diagnostics/e51",
+  "E5166": "reference/diagnostics/e51",
+  "W0060": "reference/diagnostics/w00-w20",
+  "W1051": "reference/diagnostics/w00-w20",
+  "W1100": "reference/diagnostics/w00-w20",
+  "W2001": "reference/diagnostics/w00-w20",
+  "W3001": "reference/diagnostics/w30-1",
+  "W3002": "reference/diagnostics/w30-1",
+  "W3003": "reference/diagnostics/w30-1",
+  "W3004": "reference/diagnostics/w30-1",
+  "W3005": "reference/diagnostics/w30-1",
+  "W3007": "reference/diagnostics/w30-1",
+  "W3008": "reference/diagnostics/w30-1",
+  "W3009": "reference/diagnostics/w30-1",
+  "W3010": "reference/diagnostics/w30-1",
+  "W3013": "reference/diagnostics/w30-1",
+  "W3021": "reference/diagnostics/w30-2",
+  "W3022": "reference/diagnostics/w30-2",
+  "W3023": "reference/diagnostics/w30-2",
+  "W3024": "reference/diagnostics/w30-2",
+  "W3025": "reference/diagnostics/w30-2",
+  "W3030": "reference/diagnostics/w30-2",
+  "W3035": "reference/diagnostics/w30-2",
+  "W3037": "reference/diagnostics/w30-2",
+  "W3039": "reference/diagnostics/w30-2",
+  "W3040": "reference/diagnostics/w30-2",
+  "W3043": "reference/diagnostics/w30-2",
+  "W3050": "reference/diagnostics/w30-2",
+  "W3051": "reference/diagnostics/w30-2",
+  "W3055": "reference/diagnostics/w30-2",
+  "W3056": "reference/diagnostics/w30-2",
+  "W5021": "reference/diagnostics/w50"
+ },
+ "env": {
+  "JAC_APP": {
+   "desc": "The app's name, which picks its `JAC_<APP>_*` variables. Set it to run the launcher as another app's",
+   "sha": "22eb1cf957"
+  },
+  "LOCALAPPDATA": {
+   "desc": "Where the per-user cache directory is, when `NEOJAC_CACHE_DIR` is unset",
+   "sha": "51bd98284a"
+  },
+  "NEOJAC": {
+   "desc": "The path of the neojac that is running, for a test or a build step that runs the compiler itself",
+   "sha": "f0aa02f147"
+  },
+  "NEOJAC_BIN_DIR": {
+   "desc": "`~/.local/bin`",
+   "sha": "dac2a26c06"
+  },
+  "NEOJAC_BROWSE_SESSION": {
+   "desc": "The session a command is for, when it has no `--session` (else `default`) ([browse](../toolchain/browse.md#a-session))",
+   "sha": "e5bc841a76"
+  },
+  "NEOJAC_CACHE_DIR": {
+   "desc": "The build cache's directory, instead of the per-user cache directory. The cache is its `2/` ([The build cache](../toolch",
+   "sha": "0e40259cf5"
+  },
+  "NEOJAC_CACHE_SIZE": {
+   "desc": "The size the build cache is kept to: a number of bytes, or one followed by `K`, `M` or `G` (`20G`). Unset, 10G. Over it,",
+   "sha": "77bca5f362"
+  },
+  "NEOJAC_DEPENDENCY_DIGEST": {
+   "desc": "A digest of a crate's dependencies, which the crate can read with `env!`",
+   "sha": "898eb53b4a"
+  },
+  "NEOJAC_DIAGNOSTICS_TO": {
+   "desc": "The file the inner one appends its diagnostics to, for the outer one to show. A program removes it from its environment ",
+   "sha": "d252381fe2"
+  },
+  "NEOJAC_EXE": {
+   "desc": "The neojac the toolchain's launchers (`lib/bin/*.exe`, and `rustc`, `rustdoc` and `cargo` in `lib/rust/bin/`) run. A lau",
+   "sha": "1e7381d5cf"
+  },
+  "NEOJAC_HOME": {
+   "desc": "`~/.neojac`",
+   "sha": "804e4820e2"
+  },
+  "NEOJAC_LIB_DIR": {
+   "desc": "The toolchain's `lib/` (Clang's headers, each target's C library and runtime, the C libraries, CPython, Node) instead of",
+   "sha": "e96c7869e8"
+  },
+  "NEOJAC_PORT_TO": {
+   "desc": "The file rustc writes a crate's typed trees to, instead of compiling it: how `neojac port` reads Rust ([port](../toolcha",
+   "sha": "4630266557"
+  },
+  "NEOJAC_PROGRESS_TO": {
+   "desc": "The file the build steps of each program it runs are reported to, which the app's build shows as `<step> \u00b7 <inner step>`",
+   "sha": "bf431ddda4"
+  },
+  "NEOJAC_RUST_SYSROOT": {
+   "desc": "The sysroot `neojac rustc` gives a compile that names none",
+   "sha": "cd95cb39ee"
+  },
+  "NO_COLOR": {
+   "desc": "Set to anything but empty: no color, wherever the output goes. It wins over `FORCE_COLOR`",
+   "sha": "3e2397af96"
+  },
+  "PATH": {
+   "desc": "`neojac node` and the Rust tools put their own directories first on it for the programs they start",
+   "sha": "596e86c847"
+  },
+  "PYTHON_CPU_COUNT": {
+   "desc": "`<jobs>`: the processors each build and runner is told it has (`os.cpu_count()` and `os.process_cpu_count()`), so a test",
+   "sha": "a0e35a1968"
+  },
+  "SDKROOT": {
+   "desc": "A macOS SDK whose headers, frameworks and libraries a compile and link use, instead of the macOS stubs neojac carries. `",
+   "sha": "652b8b62de"
+  },
+  "TERM": {
+   "desc": "`dumb`: no status line, no outcome line, and no color unless forced",
+   "sha": "777a87dce2"
+  },
+  "XDG_CACHE_HOME": {
+   "desc": "Where the per-user cache directory is, when `NEOJAC_CACHE_DIR` is unset (else `~/.cache`)",
+   "sha": "96e849dc85"
+  }
+ },
+ "jac_toml": {
+  "[\\<abstraction\\>]: <abstraction>.<plugin>": {
+   "default": "",
+   "desc": "Lists the plugin `<plugin>`, which is then compiled into the program, and holds its settings: each key a field of the plugin's class. For `ui` and `bundler`, on",
+   "desc_sha": "2f1d19e88f",
+   "type": "table"
+  },
+  "[\\<abstraction\\>]: <abstraction>.plugin": {
+   "default": "the abstraction's standard plugin (`sqlite` for `store`, `accounts` for `auth`, `http` for `transport`, `anthropic` for `llm`, `process_jobs`, `loop_schedule`, `memory_limits`; for `ui` the one of the space's host, and for `bundler` the one its `ui` plugin names)",
+   "desc": "The plugin a program uses, unless `JAC_<ABSTRACTION>` names another where it runs. For `ui` and `bundler`, the plugin a space is built with, which nothing where",
+   "desc_sha": "2531e03ab3",
+   "type": "string"
+  },
+  "[\\<abstraction\\>]: spaces.<space>.<abstraction>": {
+   "default": "the project's",
+   "desc": "The same table for one space, for an abstraction a space has one of: `store`, `ui` and `bundler`",
+   "desc_sha": "17f1f0c9ac",
+   "type": "table"
+  },
+  "[abstraction], an abstraction's own: abstraction.interface": {
+   "default": "The class a plugin of it implements, in the abstraction's own contract: `<abstraction>.contract.<Interface>` (`store.contract.Store`). `ui` and `bundler` have none: their contract is the `[ui]` or `[bundler]` table of a plugin's `jac.toml`",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "string"
+  },
+  "[abstraction], an abstraction's own: abstraction.interface_ver": {
+   "default": "The interface's version: what a plugin's `plugin.interface_ver` has to be (E2230)",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "integer"
+  },
+  "[abstraction], an abstraction's own: abstraction.per": {
+   "default": "What has one plugin of it: `\"project\"` or `\"space\"`",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "string"
+  },
+  "[abstraction], an abstraction's own: abstraction.picked": {
+   "default": "When that plugin is chosen: `\"start\"`, as a program starts, or `\"build\"`, as a space is built",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "string"
+  },
+  "[abstraction], an abstraction's own: abstraction.standard": {
+   "default": "The plugin a project has until it names another, a directory beside this file. For `ui`, a table of one for each host (`browser = \"react\"`)",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "string or table"
+  },
+  "[android]: android.emulator": {
+   "default": "`false`",
+   "desc": "Whether `neojac install` also fetches the Android emulator and a system image, for `neojac run <app>` where no phone is connected",
+   "desc_sha": "a770c52e91",
+   "type": "boolean"
+  },
+  "[android]: android.licenses": {
+   "default": "none",
+   "desc": "`\"accepted\"` says the project's author accepts the Android SDK's licenses (https://developer.android.com/studio/terms): `neojac install` then fetches the SDK in",
+   "desc_sha": "b5877eac7a",
+   "type": "string"
+  },
+  "[check.lint]: check.lint.exclude": {
+   "default": "`[]`",
+   "desc": "fnmatch patterns of file paths, relative to the root with `/` between parts, that no selected rule judges",
+   "desc_sha": "2baef5dfd9",
+   "type": "list of strings"
+  },
+  "[check.lint]: check.lint.ignore": {
+   "default": "`[]`",
+   "desc": "Rules taken out of what `select` chose, by name or group",
+   "desc_sha": "90b8db887d",
+   "type": "list of strings"
+  },
+  "[check.lint]: check.lint.select": {
+   "default": "`[\"clean\"]`",
+   "desc": "The rules to report, by name, `\"style\"` for the style rules, and `\"clean\"` for every rule but `no-print` and `too-many-params`",
+   "desc_sha": "868ae5de20",
+   "type": "list of strings"
+  },
+  "[check]: check.exclude": {
+   "default": "`[]`",
+   "desc": "fnmatch patterns of file paths, relative to the root with `/` between parts, that [`neojac precommit`](../toolchain/lint.md#neojac-precommit) fixes and does not",
+   "desc_sha": "f993952464",
+   "type": "list of strings"
+  },
+  "[check]: check.imports": {
+   "default": "`\"open\"`",
+   "desc": "`\"ruled\"` asks an [edge rule](../language/modules-wiring.md#a-rule-for-every-import-from-outside) in `archwire.jac` for every import from outside the project (E",
+   "desc_sha": "03755467ef",
+   "type": "string"
+  },
+  "[dependencies.pypi]: dependencies.pypi.<package>": {
+   "default": "A version specifier for the package (`\">=2.31\"`, `\"==1.4.2\"`), or `\"*\"` for any version",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "string"
+  },
+  "[fmt]: fmt.exclude": {
+   "default": "`[]`",
+   "desc": "fnmatch patterns of paths, relative to the root, that `neojac fmt` leaves alone when it formats a directory. A directory that matches is not entered",
+   "desc_sha": "c1c070ab6d",
+   "type": "list of strings"
+  },
+  "[memory]: memory.enforce": {
+   "default": "`[]`",
+   "desc": "Patterns of module names whose modules `neojac check` holds to the ownership contract under `managed` and `rc`",
+   "desc_sha": "e77ede7032",
+   "type": "list of strings"
+  },
+  "[memory]: memory.exempt": {
+   "default": "`[]`",
+   "desc": "Patterns of module names taken out of what `enforce` matches",
+   "desc_sha": "6d4b67c12f",
+   "type": "list of strings"
+  },
+  "[memory]: memory.profile": {
+   "default": "`\"managed\"`",
+   "desc": "`\"managed\"` (reference counting and a cycle collector), `\"rc\"` (reference counting; cycles leak) or `\"nogc\"` (every module held to the ownership contract, nothi",
+   "desc_sha": "77010c9558",
+   "type": "string"
+  },
+  "[npm.\\<tree\\>]: npm.<tree>": {
+   "default": "The tree's `package.json`. `<tree>` is its directory under `eco/`: letters, digits, `-` and `_`",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "table"
+  },
+  "[npm.\\<tree\\>]: npm.<tree>.dependencies.<package>": {
+   "default": "A package and the versions of it the tree takes, as npm writes them (`\"^5.1.0\"`)",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "string"
+  },
+  "[packages]: packages.<name>": {
+   "default": "A string is the package's version requirement, `\"1.2\"`: the least version asked for, satisfied below the next change of its left-most number that is not zero. The package is the one installed in the project's `eco/jac/<name>`. A table is where the package is: `{ path = \"<directory>\" }`, from the directory of this `jac.toml`, or `{ git = \"<repository>\", rev = \"<revision>\" }`, which `neojac install` fetches into `eco/jac/<name>` and `jac.lock` pins. Its own `jac.toml` says `kind = \"library\"`, or `kind = \"plugin\"` and which abstraction it fills",
+   "desc": "",
+   "desc_sha": "e3b0c44298",
+   "type": "string or table"
+  },
+  "[project]: project.archwire": {
+   "default": "`true`",
+   "desc": "`false` says the project has no `archwire.jac`: its modules write their own imports, and nothing judges which imports which. Without it, a module of the project",
+   "desc_sha": "4a12d3bb8e",
+   "type": "boolean"
+  },
+  "[project]: project.exclude": {
+   "default": "`[]`",
+   "desc": "fnmatch patterns of paths, relative to the root with `/` between parts, that are not the project's source: no layer need name a file that matches, and a directo",
+   "desc_sha": "59560f5145",
+   "type": "list of strings"
+  },
+  "[project]: project.kind": {
+   "default": "none",
+   "desc": "`\"library\"` or `\"plugin\"`, for a package other projects declare. A project that is neither has no `kind`",
+   "desc_sha": "db62508245",
+   "type": "string"
+  },
+  "[project]: project.name": {
+   "default": "none",
+   "desc": "The package's name: the name another project declares it by ([Packages](../toolchain/packages.md#jac-packages))",
+   "desc_sha": "a961533b89",
+   "type": "string"
+  },
+  "[project]: project.neojac": {
+   "default": "none",
+   "desc": "The oldest neojac the package builds with, `neojac = \"0.4\"`: a neojac older than that refuses it (E2229), the project's own included",
+   "desc_sha": "83ff462e9d",
+   "type": "string"
+  },
+  "[project]: project.version": {
+   "default": "none",
+   "desc": "The package's version, `MAJOR.MINOR.PATCH` as Semantic Versioning has it: E2228 for one that is not",
+   "desc_sha": "7f9f3fbf8e",
+   "type": "string"
+  },
+  "[spaces.\\<space\\>]: spaces.<space>.base": {
+   "default": "`\"/\"`",
+   "desc": "The URL path a browser space is served at",
+   "desc_sha": "01ea8513f8",
+   "type": "string"
+  },
+  "[spaces.\\<space\\>]: spaces.<space>.bundler": {
+   "default": "`plugin` is the one the space's `ui` plugin names",
+   "desc": "The `bundler` plugin that packs the space, as `plugin = \"<name>\"`: one neojac ships (`vite`, `expo`), or one `[plugins]` declares, whose script neojac runs on i",
+   "desc_sha": "4ccc054694",
+   "type": "table"
+  },
+  "[spaces.\\<space\\>]: spaces.<space>.bundler.<plugin>": {
+   "default": "",
+   "desc": "The settings of the space's bundler. `vite` has `config`: a configuration file, relative to the root (in the space's npm tree: `eco/web/vite.config.ts`)",
+   "desc_sha": "10bdeed7e4",
+   "type": "table"
+  },
+  "[spaces.\\<space\\>]: spaces.<space>.npm": {
+   "default": "the project's only tree",
+   "desc": "The npm tree (`[npm.<tree>]`) the space's imports resolve in and its bundler runs in. Read for a native space too, whose code may import npm packages",
+   "desc_sha": "2b34246e24",
+   "type": "string"
+  },
+  "[spaces.\\<space\\>]: spaces.<space>.ui": {
+   "default": "`plugin = \"react\"` on a browser, `\"react_native\"` on hermes, `\"none\"` on node",
+   "desc": "The `ui` plugin the space's JSX is compiled for, as `plugin = \"<name>\"`: one neojac ships (`react`, `preact`, `solid`, `react_native`, `none`), or one `[plugins",
+   "desc_sha": "43dc9a414f",
+   "type": "table"
+  },
+  "[test]: test.directories": {
+   "default": "the root",
+   "desc": "The directories to search, relative to the root",
+   "desc_sha": "a669cf3caa",
+   "type": "list of strings"
+  },
+  "[test]: test.directory": {
+   "default": "",
+   "desc": "One directory, read when `directories` is absent or empty",
+   "desc_sha": "b8642941c0",
+   "type": "string"
+  },
+  "[test]: test.exclude": {
+   "default": "`[]`",
+   "desc": "fnmatch patterns of paths, relative to the root, that a directory search leaves out. A file named on the command line is tested whatever it says",
+   "desc_sha": "c3d889c7ae",
+   "type": "list of strings"
+  }
+ },
+ "lint": {
+  "combine-glob": {
+   "code": "W3003",
+   "fix": "yes",
+   "group": "style`, `clean"
+  },
+  "combine-has": {
+   "code": "W3002",
+   "fix": "yes",
+   "group": "style`, `clean"
+  },
+  "impls-in-annex": {
+   "code": "W3056",
+   "fix": "yes: moves it",
+   "group": "clean"
+  },
+  "nested-if-to-elif": {
+   "code": "W3022",
+   "fix": "yes",
+   "group": "style`, `clean"
+  },
+  "no-print": {
+   "code": "E3012",
+   "fix": "no",
+   "group": "none"
+  },
+  "separate-impls": {
+   "code": "W3055",
+   "fix": "yes: moves it",
+   "group": "clean"
+  },
+  "simplify-return-bool": {
+   "code": "W3023",
+   "fix": "yes",
+   "group": "style`, `clean"
+  },
+  "simplify-ternary": {
+   "code": "W3008",
+   "fix": "yes",
+   "group": "style`, `clean"
+  },
+  "strip-comments": {
+   "code": "W3050",
+   "fix": "yes: deletes it",
+   "group": "clean"
+  },
+  "strip-docstrings": {
+   "code": "W3051",
+   "fix": "yes: deletes it",
+   "group": "clean"
+  },
+  "too-many-params": {
+   "code": "W3030",
+   "fix": "no",
+   "group": "none"
+  },
+  "unnecessary-else-after-return": {
+   "code": "W3021",
+   "fix": "yes",
+   "group": "style`, `clean"
+  },
+  "unnecessary-none-return": {
+   "code": "W3037",
+   "fix": "yes",
+   "group": "style`, `clean"
+  }
+ },
+ "pages": {
+  "accel/arrays": {
+   "desc": "The fixed-size array type array[T, N], a value held in place, and the other values a kernel holds in place - plain structs and 128-bit ints - including a tensor over an array of the kernel's own.",
+   "headings": [
+    "# Arrays and values held in place",
+    "## The array type",
+    "## A value, copied where it goes",
+    "## In containers, frames and closures",
+    "## In a kernel",
+    "## A tensor over an array",
+    "## In a cpython or JavaScript space",
+    "## What is rejected"
+   ],
+   "sha": "835c131a8c",
+   "title": "Arrays and values held in place"
+  },
+  "accel/crossing": {
+   "desc": "The crossing ladder, which says by a value's type whether it may go to a device, be reached by several threads, or be sent to another thread or space - plain, shared and sendable - and the Shared inte",
+   "headings": [
+    "# What crosses into a place",
+    "## Plain",
+    "## Shared",
+    "## The Shared interface",
+    "## Sendable",
+    "## Diagnostics"
+   ],
+   "sha": "bb5bbb06f1",
+   "title": "What crosses into a place"
+  },
+  "accel/devices": {
+   "desc": "Devices of the accel module - the processor and NVIDIA accelerators - how a program finds them, where a tensor lives, and where a kernel runs.",
+   "headings": [
+    "# Devices",
+    "## Finding devices",
+    "## The processor",
+    "## NVIDIA accelerators",
+    "## Where a tensor lives",
+    "## Where a kernel runs",
+    "## One kernel, compiled for every device",
+    "## What goes wrong"
+   ],
+   "sha": "1ad28ac670",
+   "title": "Devices"
+  },
+  "accel/grid-kernels": {
+   "desc": "Grid kernels - functions launched with k.launch(grid, block, ...) over blocks of threads on an NVIDIA accelerator - the thread's place, barriers, shared memory, warp operations, and the atomics and fe",
+   "headings": [
+    "# Grid kernels",
+    "## Launching",
+    "## Where a grid kernel runs",
+    "## The intrinsics",
+    "### A thread's place",
+    "### Barriers",
+    "### Shared memory",
+    "### Warps",
+    "## Atomics and fence",
+    "## What is rejected",
+    "## Diagnostics",
+    "## Differences from CUDA"
+   ],
+   "sha": "64b6d926e2",
+   "title": "Grid kernels"
+  },
+  "accel/index": {
+   "desc": "Where code runs, and the accel module - devices, tensors, kernels, vectors and values held in place - in one page, with where to read further.",
+   "headings": [
+    "# Devices, tensors and kernels",
+    "## The model",
+    "## Choosing a form",
+    "## Pages"
+   ],
+   "sha": "14947926ab",
+   "title": "Devices, tensors and kernels"
+  },
+  "accel/kernel-math": {
+   "desc": "The math module's functions inside a kernel - which ones a kernel computes, their f32 forms, how they follow IEEE instead of raising, and how their results compare with ordinary code's.",
+   "headings": [
+    "# A kernel's math",
+    "## The functions",
+    "## f32 forms",
+    "## IEEE results, not exceptions",
+    "## Compared with ordinary code",
+    "## Accuracy",
+    "## In vectors"
+   ],
+   "sha": "110a26e4a3",
+   "title": "A kernel's math"
+  },
+  "accel/kernel-printing": {
+   "desc": "Printing from a kernel for debugging - what a kernel prints, the launch's print buffer the records go to, when and in what order the host prints them, and the records dropped past its end.",
+   "headings": [
+    "# Printing from a kernel",
+    "## What a kernel prints",
+    "## The print buffer",
+    "## When and in what order"
+   ],
+   "sha": "33128b245b",
+   "title": "Printing from a kernel"
+  },
+  "accel/kernels": {
+   "desc": "Kernels - functions launched over tensors with kernel(f).run(count, ...) - what a kernel's code may do, how its failures are reported, and the random numbers it can make.",
+   "headings": [
+    "# Kernels",
+    "## Launching",
+    "## Arguments",
+    "## What a kernel's code may do",
+    "## Failures",
+    "## bf16 and the small float formats",
+    "## Random numbers",
+    "## Diagnostics"
+   ],
+   "sha": "80682645a6",
+   "title": "Kernels"
+  },
+  "accel/parallel-loops": {
+   "desc": "A flow for over a range whose body writes a tensor is a kernel without the name - how it is launched, the rule that each index writes its own items, loops that step by a vector's width, and loops over",
+   "headings": [
+    "# Parallel loops over tensors",
+    "## The rule: each index writes its own items",
+    "## The range",
+    "## What the body takes",
+    "## Stepping by a vector's width",
+    "## Loops over tiles",
+    "## What is rejected",
+    "## Diagnostics"
+   ],
+   "sha": "be7d67baa2",
+   "title": "Parallel loops over tensors"
+  },
+  "accel/requirements": {
+   "desc": "What a function needs from the place it runs (a space's host, a kernel, a parallel loop's threads), what each place provides, and the E1540 refusal where a place lacks a need.",
+   "headings": [
+    "# What code needs from the place it runs",
+    "## What a function needs",
+    "## What each place provides",
+    "## Callees run where their caller runs",
+    "## A native space",
+    "## A cpython or JavaScript space",
+    "## Parallel loops are not refused",
+    "## Provided, but not built yet",
+    "## Diagnostics"
+   ],
+   "sha": "5eee33e240",
+   "title": "What code needs from the place it runs"
+  },
+  "accel/streams": {
+   "desc": "Launches not waited for (begin, Launch), streams that queue a device's work in order, events that mark and time points of it, copies between tensors and devices, page-locked memory, and host mappings ",
+   "headings": [
+    "# Streams, events and copies",
+    "## Launches not waited for",
+    "## Streams",
+    "## Events",
+    "## Copies",
+    "### Copies on a stream",
+    "### Page-locked memory",
+    "## Host mappings",
+    "## What goes wrong"
+   ],
+   "sha": "6bc2c54f34",
+   "title": "Streams, events and copies"
+  },
+  "accel/tensors": {
+   "desc": "The tensor type of the accel module - a block of numbers or plain structs on a device whose shape is part of its type - how one is made, indexed, copied and printed.",
+   "headings": [
+    "# Tensors",
+    "## The type",
+    "## Making a tensor",
+    "## Items",
+    "## What a tensor has",
+    "## Element types",
+    "## Tensors of structs",
+    "## What is rejected",
+    "## Differences from NumPy and Python"
+   ],
+   "sha": "8a1426b210",
+   "title": "Tensors"
+  },
+  "accel/vector-memory": {
+   "desc": "Reading and writing a tensor's elements as simd vectors - vector and store, gather and scatter, masked, strided and compressed access, and prefetch - and how each access is checked.",
+   "headings": [
+    "# Tensor elements as vectors",
+    "## The methods",
+    "## Checks",
+    "## Rows, strides, gather and compress",
+    "## Views",
+    "## In ordinary code",
+    "## In parallel loops",
+    "## What is rejected"
+   ],
+   "sha": "b7d429d9d0",
+   "title": "Tensor elements as vectors"
+  },
+  "accel/vector-methods": {
+   "desc": "The methods of a simd vector - fma, sqrt and abs, math functions lane by lane, rounding and clamping, bit casts, and the methods and functions that move lanes (reversed, rotated, shuffled, slice, inse",
+   "headings": [
+    "# Vector methods",
+    "## Lane by lane: fma, sqrt, abs, min, max",
+    "## Math",
+    "## Rounding and clamping",
+    "## Bit casts",
+    "## Moving lanes",
+    "## What is rejected"
+   ],
+   "sha": "fbb8aea01a",
+   "title": "Vector methods"
+  },
+  "accel/vectors": {
+   "desc": "The SIMD vector type simd[T, N] - N numbers side by side - how a vector is made, its lanes, lane-wise arithmetic and its checks, masks and select, reductions, and a vector as a value.",
+   "headings": [
+    "# Vectors",
+    "## The type",
+    "## Making a vector",
+    "## Lanes",
+    "## Arithmetic",
+    "### Checks",
+    "## Masks",
+    "## Reductions",
+    "## A vector is a value",
+    "## What is rejected"
+   ],
+   "sha": "53ee5f07c9",
+   "title": "Vectors"
+  },
+  "accel/views": {
+   "desc": "Views of a tensor - slices, transpose, reshape, ravel, split, blocks and zipped - which share the tensor's memory, and the layouts (strides, row-major, column-major, contiguous) behind them.",
+   "headings": [
+    "# Views and layouts",
+    "## How a view works: strides",
+    "## The operations",
+    "## Subscripts",
+    "## What the type of a view says",
+    "## Layouts",
+    "## What is checked, and when",
+    "## Views in a kernel",
+    "## Differences from NumPy"
+   ],
+   "sha": "85c49e6e1a",
+   "title": "Views and layouts"
+  },
+  "apps/archwire": {
+   "desc": "The graph spaces block of archwire.jac, which declares a project's spaces, their hosts and modules, its apps and its profiles.",
+   "headings": [
+    "# The archwire's spaces",
+    "## Syntax",
+    "## Spaces",
+    "### Hosts",
+    "### Patterns: which modules a space holds",
+    "### Modules no space holds",
+    "### What a space's program starts from",
+    "### A space whose entry is in a subdirectory",
+    "### Variants of a module by host",
+    "## Apps",
+    "## Profiles",
+    "## What is not in the archwire",
+    "## A line reserved for what is not built yet",
+    "## What goes wrong"
+   ],
+   "sha": "6e80b2d0ee",
+   "title": "The archwire's spaces"
+  },
+  "apps/building": {
+   "desc": "Building and running a project's apps - neojac build and neojac run for apps, neojac dev for working on one, what each app's artifact in dist/ holds, one artifact that holds several arrangements of an",
+   "headings": [
+    "# Building apps",
+    "## Commands",
+    "## What a build does",
+    "## Artifacts",
+    "## Several arrangements in one artifact",
+    "## Stopping an app",
+    "## Rebuilds",
+    "## Working on an app",
+    "### A page from its bundler's dev server",
+    "## Deployment values",
+    "### jac.toml for apps",
+    "## What goes wrong"
+   ],
+   "sha": "13a9e91e67",
+   "title": "Building apps"
+  },
+  "apps/components": {
+   "desc": "Components in a browser or hermes space - JSX in Jac, props as keyword arguments, state with has, derived values, effects, refs, hooks, and the rules that keep a component's meaning the same under eve",
+   "headings": [
+    "# Components and JSX",
+    "## A component",
+    "## JSX",
+    "### Props",
+    "### Lists and keys",
+    "## State",
+    "## Derived values",
+    "## Effects",
+    "## Refs",
+    "## Hooks",
+    "## Forms and events",
+    "## Calling JavaScript",
+    "## Rules a ui plugin adds",
+    "## What is rejected",
+    "## Where it differs from React"
+   ],
+   "sha": "2569b2f698",
+   "title": "Components and JSX"
+  },
+  "apps/components-forms": {
+   "desc": "Forms in a browser space's components - fields bound to state, event handlers and the event they take, submitting without reloading the page, handlers that await the server, and what each UI binding d",
+   "headings": [
+    "# Forms and events",
+    "## A form",
+    "## Events",
+    "## Handlers that await",
+    "## What goes wrong"
+   ],
+   "sha": "236d32a8d0",
+   "title": "Forms and events"
+  },
+  "apps/crossings": {
+   "desc": "Calling a function or walker of another space - what a crossing is, reading a stream, who may call, what crosses and how, how it fails, and where a remote space is.",
+   "headings": [
+    "# Crossings",
+    "## What can cross",
+    "## Calling a function",
+    "### Calling a stream",
+    "## Spawning a walker",
+    "## Who may call: access tags",
+    "### The deployment's key",
+    "### Calling as a signed-in user",
+    "## Where the other space is",
+    "### A page's calls go through its app",
+    "## What crosses, and in what form",
+    "## How a crossing fails",
+    "## What is rejected"
+   ],
+   "sha": "721e7ec862",
+   "title": "Crossings"
+  },
+  "apps/data": {
+   "desc": "What a serving app keeps - each caller's root and the shared root, the graph written after every call and at commit(), the data directory, data that no longer fits, and a fresh start.",
+   "headings": [
+    "# An app's data",
+    "## Whose root",
+    "## What of the graph is in memory",
+    "## When the graph is written",
+    "## Several instances on one store",
+    "## Where it is kept",
+    "## Data that no longer fits",
+    "## A fresh start",
+    "## What goes wrong"
+   ],
+   "sha": "dc2dcb0134",
+   "title": "An app's data"
+  },
+  "apps/hosts": {
+   "desc": "What each host runs, reaches and refuses - native, browser, wasm, node, cpython and hermes spaces, desktop apps in a window with their arrangements and local users, and phone apps - and the artifact e",
+   "headings": [
+    "# Hosts",
+    "## native",
+    "## browser",
+    "## wasm",
+    "## node",
+    "## cpython",
+    "## Other hosts in a native app's process",
+    "## hermes",
+    "## Desktop apps",
+    "### One program, with a server or without",
+    "### Local users",
+    "## Where the language differs by host",
+    "## What is rejected"
+   ],
+   "sha": "1e1a7cbdd2",
+   "title": "Hosts"
+  },
+  "apps/index": {
+   "desc": "What an app is in neojac, the smallest project with a server and a page, and the map of the apps pages.",
+   "headings": [
+    "# Apps",
+    "## The smallest project",
+    "## Build and run it",
+    "## What the build did",
+    "## Where to go next"
+   ],
+   "sha": "133d35ce84",
+   "title": "Apps"
+  },
+  "apps/pages": {
+   "desc": "A browser space's pages - routes from the files under pages/, a page's parameters, the layout and the entry's app, the HTML shell, @jac/runtime, calling the server and reading its streams, signing in,",
+   "headings": [
+    "# Pages",
+    "## The shortest site",
+    "## Routes",
+    "### What a page module declares",
+    "## The layout",
+    "## The entry",
+    "## The HTML shell",
+    "## @jac/runtime",
+    "## Calling the server",
+    "## Signing in",
+    "## The app's arrangement",
+    "## npm packages and style sheets",
+    "## What is rejected"
+   ],
+   "sha": "bb1d7e7734",
+   "title": "Pages"
+  },
+  "apps/plugins": {
+   "desc": "Plugins, the mechanisms behind the language's abstractions - the abstractions that take one and where each declares itself, binding a plugin in jac.toml, the plugins neojac ships, listing several and ",
+   "headings": [
+    "# Plugins",
+    "## The abstractions",
+    "## Binding a plugin",
+    "## Picking a plugin where the program runs",
+    "## Settings",
+    "### Secrets",
+    "## The standard plugins",
+    "## Writing a plugin",
+    "### What a plugin imports",
+    "### What a store is asked",
+    "### A plugin picked as a space is built",
+    "### A second plugin of each abstraction",
+    "## What is refused",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "96897a4988",
+   "title": "Plugins"
+  },
+  "apps/server": {
+   "desc": "A native or cpython space as a server - its endpoints over HTTP, stream endpoints, the calls it answers at once, functions at paths of their own (@restspec), signing in and the accounts plugin, limits",
+   "headings": [
+    "# Serving a space",
+    "## The shortest server",
+    "## Endpoints",
+    "### Arguments",
+    "### Replies",
+    "### Streams",
+    "### Who is calling",
+    "## Calls at once",
+    "## Signing in",
+    "### The accounts plugin",
+    "#### Signing in through GitHub",
+    "## Limits: @limit",
+    "## A path of its own: @restspec",
+    "## Scheduled functions: @schedule",
+    "## Jobs: @job",
+    "## What the server will and will not read",
+    "## Environment variables"
+   ],
+   "sha": "ea0258dd2f",
+   "title": "Serving a space"
+  },
+  "apps/stdjac": {
+   "desc": "stdjac, the library of the language's abstractions that neojac compiles into every app - the words of it that are built in and the names a program imports from it, the contracts it shares with the plu",
+   "headings": [
+    "# stdjac",
+    "## The words that are built in",
+    "## What a program imports",
+    "## The modules the build adds",
+    "## Crossings",
+    "### Transport",
+    "## The kept graph",
+    "## The codec",
+    "## The plan"
+   ],
+   "sha": "6c494587f0",
+   "title": "stdjac"
+  },
+  "apps/stdjac-server": {
+   "desc": "The server's words - the built-in decorators that give a function a path of its own, a schedule, a limit or make it a job, what a job's handle offers, and JobFailed, consume_limit and static_file, whi",
+   "headings": [
+    "# The server's words",
+    "## What a program imports",
+    "## What a plugin conforms to",
+    "## static_file",
+    "## What else is in the module"
+   ],
+   "sha": "7c55d95fe2",
+   "title": "The server's words"
+  },
+  "apps/ui-bindings": {
+   "desc": "Which UI library a browser or hermes space's components become, and what bundles the space - the ui and bundler abstractions, the react, preact, solid, react_native and none plugins, the vite and expo",
+   "headings": [
+    "# UI plugins and bundlers",
+    "## The `ui` plugins neojac ships",
+    "### What each model does with a component",
+    "### Only React has file routes",
+    "### none",
+    "## Choosing a space's plugins",
+    "### What is checked",
+    "## A project's own `ui` plugin",
+    "## Bundlers",
+    "### Vite",
+    "### Expo",
+    "### A project's own bundler",
+    "## What is rejected"
+   ],
+   "sha": "ae0c37dc5d",
+   "title": "UI plugins and bundlers"
+  },
+  "interop/c-and-cpp": {
+   "desc": "neojac cc and c++, the C and C++ compilers neojac carries, and the other tools (clang, ar, the LLD linkers, objcopy) - compiling for any target from any machine, the targets and their C libraries, and",
+   "headings": [
+    "# C and C++",
+    "## Targets",
+    "## What links",
+    "## The other tools",
+    "## Differences from a system toolchain"
+   ],
+   "sha": "6e7f93d6e8",
+   "title": "C and C++"
+  },
+  "interop/c-libraries": {
+   "desc": "Binding a C library from Jac with an import block of declarations - functions, records, globals, callbacks and variadics - how the library is named and found on each platform, and how a program links.",
+   "headings": [
+    "# C libraries",
+    "## Types in a declaration",
+    "### Strings",
+    "### Variadic functions",
+    "## Records",
+    "## Passing addresses",
+    "## Callbacks",
+    "## Globals",
+    "## Naming the library, and how a program links",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "8c0544f030",
+   "title": "C libraries"
+  },
+  "interop/c-libraries-linking": {
+   "desc": "How an import block names the C library it binds - by name, by file, or as a library the project provides - how each is found on Linux, macOS, Windows and WASI, and how a program links its libraries a",
+   "headings": [
+    "# Naming and linking a C library",
+    "## Naming the library",
+    "### By name",
+    "### By file",
+    "### A library the project provides",
+    "## How a program links",
+    "## What is rejected"
+   ],
+   "sha": "7814bc8111",
+   "title": "Naming and linking a C library"
+  },
+  "interop/c-modules": {
+   "desc": "C and C++ source compiled into a Jac program as a module - the cmodule.toml manifest and its keys, what Jac binds from the headers, wiring C modules together, inline modules, C++ sources, and what goe",
+   "headings": [
+    "# C modules",
+    "## The shortest example",
+    "## What Jac binds from the headers",
+    "## The manifest",
+    "### Shared, exported and whole",
+    "## Inline modules",
+    "## C++ sources",
+    "## Wiring C modules",
+    "## A C module's files",
+    "## Declaring a C module's functions yourself",
+    "## Building",
+    "## What goes wrong",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "ad3192f893",
+   "title": "C modules"
+  },
+  "interop/dl": {
+   "desc": "The dl module, which opens a C library as the program runs, finds its symbols, and calls a C function at an address through a Callable type that states its signature.",
+   "headings": [
+    "# Opening a C library as the program runs",
+    "## The module",
+    "## Calling an address",
+    "## What goes wrong"
+   ],
+   "sha": "534febd0b3",
+   "title": "Opening a C library as the program runs"
+  },
+  "interop/index": {
+   "desc": "What a native Jac program can call besides Jac - C libraries, C and C++ source, Rust crates, Python and npm packages - how each is reached, and the toolchains neojac carries for them.",
+   "headings": [
+    "# Using other languages",
+    "## How the languages meet",
+    "## The toolchains",
+    "## Platforms"
+   ],
+   "sha": "b049747002",
+   "title": "Using other languages"
+  },
+  "interop/npm": {
+   "desc": "Using npm packages and Node's built-in modules from a native Jac program - imports by quoted name, how their names are checked from TypeScript declarations, how values cross, Node's loop, and neojac n",
+   "headings": [
+    "# npm and Node",
+    "## Installing packages",
+    "## How an import is resolved",
+    "## A project's own JavaScript",
+    "## How names are checked",
+    "## JavaScript's values in Jac",
+    "## Jac's values in JavaScript",
+    "## Exceptions",
+    "## Node's loop",
+    "## neojac node, npm and npx",
+    "## Platforms and size",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "d6b5d0fdf5",
+   "title": "npm and Node"
+  },
+  "interop/pointers-and-native-memory": {
+   "desc": "ptr[T], a pointer into C memory - indexing, arithmetic, bounds-checked views, pin and Pinned for addresses C keeps, addressof, and load, store and vector for packed, aligned, volatile and streaming ac",
+   "headings": [
+    "# Pointers and native memory",
+    "## What a pointer does",
+    "### Records in place",
+    "## Views",
+    "## Addresses C keeps: `pin`",
+    "## `addressof`",
+    "## Accesses that say more: `load`, `store`, `vector`",
+    "## Below pointers: the raw memory intrinsics",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "e8184b483e",
+   "title": "Pointers and native memory"
+  },
+  "interop/pointers-and-native-memory-intrinsics": {
+   "desc": "The intrinsics native code calls by name for memory a pointer does not describe - loads and stores at an int address, stack memory, the address of a value or of its data, thread-local storage, and a f",
+   "headings": [
+    "# Raw memory intrinsics",
+    "## Memory at an address",
+    "## Thread-local storage",
+    "## A float's bits",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "8c724f6249",
+   "title": "Raw memory intrinsics"
+  },
+  "interop/port-c": {
+   "desc": "What neojac port makes of each C construct - the Jac it becomes, and what it refuses.",
+   "headings": [
+    "# Porting C",
+    "## What is refused"
+   ],
+   "sha": "7cf0f302c2",
+   "title": "Porting C"
+  },
+  "interop/port-cxx": {
+   "desc": "What neojac port makes of each C++ construct - the Jac it becomes, and what it refuses.",
+   "headings": [
+    "# Porting C++",
+    "## What is refused"
+   ],
+   "sha": "48805a013e",
+   "title": "Porting C++"
+  },
+  "interop/port-javascript": {
+   "desc": "What neojac port makes of each JavaScript and TypeScript construct - the Jac it becomes, and what it refuses.",
+   "headings": [
+    "# Porting JavaScript and TypeScript",
+    "## What is refused",
+    "## What differs in what is written"
+   ],
+   "sha": "0a26675a26",
+   "title": "Porting JavaScript and TypeScript"
+  },
+  "interop/port-python": {
+   "desc": "What neojac port makes of each Python construct - the Jac it becomes, and what it refuses.",
+   "headings": [
+    "# Porting Python",
+    "## What is refused",
+    "## What differs in what is written"
+   ],
+   "sha": "78647832aa",
+   "title": "Porting Python"
+  },
+  "interop/port-rust": {
+   "desc": "What neojac port makes of each Rust construct - the Jac it becomes, and what it refuses.",
+   "headings": [
+    "# Porting Rust",
+    "## What is refused"
+   ],
+   "sha": "0796bb75c0",
+   "title": "Porting Rust"
+  },
+  "interop/python": {
+   "desc": "Using CPython's standard library and PyPI packages from a native Jac program - how an import reaches Python, how it is checked, neojac install and remove, neojac python, C extensions, and sys.monitori",
+   "headings": [
+    "# Python",
+    "## Which imports are Python",
+    "## How values cross",
+    "## Checking",
+    "## PyPI packages",
+    "## The interpreter",
+    "### What a program using Python carries",
+    "## Profilers and coverage: `sys.monitoring`",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "7f37cdad84",
+   "title": "Python"
+  },
+  "interop/python-modules": {
+   "desc": "A project's own .py files used from its Jac code - wired into a cpython space by name, shipped as they are, and refused in a native program.",
+   "headings": [
+    "# A project's own Python modules",
+    "## The shortest example",
+    "## How it works",
+    "## What goes wrong",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "0909356bec",
+   "title": "A project's own Python modules"
+  },
+  "interop/python-values": {
+   "desc": "How values cross between Jac and Python in a native program - PyObject, what Jac's values become in Python, exceptions both ways, Jac classes deriving from Python classes, threads and async.",
+   "headings": [
+    "# Python values",
+    "## Python's values in Jac",
+    "## Jac's values in Python",
+    "## Exceptions",
+    "## Classes, threads and async",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "69531c7af7",
+   "title": "Python values"
+  },
+  "interop/rust": {
+   "desc": "The Rust toolchain neojac carries - neojac cargo, rustc and rustdoc, the Rust targets and how each links, another target's standard library on first use, C in a crate's build, and neojac build of a Ca",
+   "headings": [
+    "# Rust",
+    "## Targets",
+    "## Another target's standard library",
+    "## C and C++ in a crate's build",
+    "## Building a Rust program with `neojac build`",
+    "## How the tools are installed",
+    "## Differences from rustup's Rust"
+   ],
+   "sha": "b405b5c58a",
+   "title": "Rust"
+  },
+  "interop/rust-modules": {
+   "desc": "Rust crates as modules of a Jac program - what a crate's interface gives Jac, calling back into Jac and C, how crates are compiled, cached and linked into the one binary, and what goes wrong.",
+   "headings": [
+    "# Rust modules",
+    "## The shortest example",
+    "## What a crate gives Jac",
+    "## Calling Jac and C from Rust",
+    "## A crate's files",
+    "## How it is built and linked",
+    "## What goes wrong",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "318453c054",
+   "title": "Rust modules"
+  },
+  "language/abilities": {
+   "desc": "Abilities (`can ... with T entry|exit`): what triggers them on a walker, a node and an edge, the exact order they run in at each step of a walk, and the special references `here`, `self`, `visitor` an",
+   "headings": [
+    "# Abilities",
+    "## Syntax",
+    "## What the trigger means",
+    "## here, self, visitor and root",
+    "## The order abilities run in",
+    "## Abilities are not methods",
+    "## A body written separately",
+    "## Narrowing here and visitor",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "310455646b",
+   "title": "Abilities"
+  },
+  "language/access": {
+   "desc": "The access tags :pub, :protect and :priv on archetypes, fields, methods, functions, globals, enums and type aliases, and what each one means today.",
+   "headings": [
+    "# Access tags",
+    "## Syntax",
+    "## What each tag means",
+    "### A function or walker of a space",
+    "### A library's functions and globals",
+    "### Inside one program",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "48dad92955",
+   "title": "Access tags"
+  },
+  "language/archetypes": {
+   "desc": "The archetype kinds (obj, node, edge, walker, struct, class), how one is declared and constructed, and how its instances print and compare.",
+   "headings": [
+    "# Archetypes",
+    "## Syntax",
+    "## Declaring and constructing",
+    "## How an object prints",
+    "## Equality and hashing",
+    "## Classes",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "406f467e65",
+   "title": "Archetypes"
+  },
+  "language/async": {
+   "desc": "Asynchronous code: async def and coroutines, await, async for and async generators, async comprehensions, running a coroutine, and the task expressions flow and wait.",
+   "headings": [
+    "# Async",
+    "## Syntax",
+    "## `async def` and `await`",
+    "### Awaitable objects",
+    "## Async iteration",
+    "## Tasks: `flow` and `wait`",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "a1a04169a9",
+   "title": "Async"
+  },
+  "language/by-and-sem": {
+   "desc": "Functions a language model (an LLM) or another value answers (def f(...) -> T by llm();), the tools that make one an agent, a by function that streams its answer, the By, ByStreams and ByChooser inter",
+   "headings": [
+    "# By and sem",
+    "## Syntax",
+    "## What a `by` function does",
+    "### A parameter the answerer takes whole",
+    "### The result type",
+    "## A `by` function that streams",
+    "## Writing an answerer: `By`",
+    "## Asking a model: `llm`",
+    "### The anthropic plugin",
+    "### Writing a model plugin",
+    "### Streaming",
+    "### Conversations",
+    "### What a call used",
+    "## What `sem` strings are read by",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "1e641db112",
+   "title": "By and sem"
+  },
+  "language/collections": {
+   "desc": "Lists, tuples, dicts and sets: their literals (displays), indexing and slices, comprehensions and generator expressions, and unpacking with * and **.",
+   "headings": [
+    "# Collections",
+    "## Lists",
+    "## Tuples",
+    "## Dicts and sets",
+    "## Indexing and slices",
+    "## Comprehensions",
+    "### Generator expressions",
+    "## Unpacking with `*` and `**`",
+    "## Differences from Python"
+   ],
+   "sha": "a5846c4237",
+   "title": "Collections"
+  },
+  "language/compile-time": {
+   "desc": "The comptime keyword in every position it may appear (globals, locals, functions, if, for, assert, parameters, members, imports) and what each form does as the program compiles.",
+   "headings": [
+    "# Compile-time evaluation",
+    "## Where comptime appears",
+    "## Globals and locals",
+    "## comptime def",
+    "## comptime if",
+    "## comptime for",
+    "## comptime assert",
+    "## comptime parameters",
+    "## Compile-time members",
+    "## comptime import",
+    "## What is rejected",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "af24c9fcfd",
+   "title": "Compile-time evaluation"
+  },
+  "language/compile-time-values": {
+   "desc": "What a compile-time value may be and compute (ints of any size, floats, strs, collections, structs of plain data), what the evaluator runs, how a value is read where code runs, and target(), bits() an",
+   "headings": [
+    "# Compile-time values",
+    "## The values",
+    "## Ints",
+    "## Floats",
+    "## What the evaluator computes",
+    "## Structs of plain data",
+    "## Reading a compile-time value where code runs",
+    "## target()",
+    "## bits() and signed()",
+    "## What is rejected",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "3183ec76dc",
+   "title": "Compile-time values"
+  },
+  "language/comptime-parameters": {
+   "desc": "Compile-time value parameters ([comptime N: int]) on functions, methods and archetypes: writing and finding their arguments, defaults, the normal form of a type's value argument, and archetypes parame",
+   "headings": [
+    "# Compile-time parameters",
+    "## Syntax",
+    "## Writing and finding the arguments",
+    "## Archetypes with value parameters",
+    "## What is rejected",
+    "## Differences from Python",
+    "## See also"
+   ],
+   "sha": "8d577f8af6",
+   "title": "Compile-time parameters"
+  },
+  "language/connecting": {
+   "desc": "The connect operators (`++>`, `<++`, `<++>`, `+>:E:+>` and the rest), what a connect expression returns, disconnecting with `del`, and what deleting a node does to its edges.",
+   "headings": [
+    "# Connecting nodes",
+    "## Syntax",
+    "## The connect operators",
+    "## What a connect expression does",
+    "## Connecting many nodes",
+    "## Disconnecting",
+    "## Deleting a node or an edge",
+    "## What is rejected",
+    "## graph expressions",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "d255c6cf3b",
+   "title": "Connecting nodes"
+  },
+  "language/context-managers": {
+   "desc": "The with statement and context managers: __enter__ and __exit__, binding with as, several managers in one with, suppressing an exception, and async with.",
+   "headings": [
+    "# Context managers",
+    "## Syntax",
+    "## What `with` does",
+    "### Several managers, and leaving early",
+    "### Files",
+    "## `async with`",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "ed6fba2b45",
+   "title": "Context managers"
+  },
+  "language/control-flow": {
+   "desc": "The statements that choose and repeat: if/elif/else, while, for over an iterable, the for-while-with loop, forever, switch with fallthrough, break and continue, and the else clause of a loop.",
+   "headings": [
+    "# Control flow",
+    "## `if`, `elif`, `else`",
+    "## `while`",
+    "## `for`",
+    "### `for x in iterable`",
+    "### `for x = start while cond with step`",
+    "## `forever`",
+    "## `break` and `continue`",
+    "## The `else` of a loop",
+    "## `switch`",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "b0203f04cb",
+   "title": "Control flow"
+  },
+  "language/decorators": {
+   "desc": "Decorators, compile-time calls that record facts on the declaration they precede; the facts jaclang.comptime provides (inline, noinline, cold, align, fast_math), writing your own, and what replaces a ",
+   "headings": [
+    "# Decorators",
+    "## Syntax",
+    "## What a decorator call does",
+    "## The facts",
+    "### align of a struct",
+    "### fast_math",
+    "## Writing your own",
+    "## Run-time wrappers are calls",
+    "## @staticmethod and @property",
+    "## What is rejected",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "d7c8f09d4a",
+   "title": "Decorators"
+  },
+  "language/edge-references": {
+   "desc": "Edge references (`[a -->]`, `[<--]`, `[a ->:E:->]`, chains and `[edge ...]`): what they evaluate to and in what order, their types, and filters `[?:T, field == v]` on references and on lists.",
+   "headings": [
+    "# Edge references",
+    "## Syntax",
+    "## One hop",
+    "## Edges instead of nodes",
+    "## The type of a reference",
+    "## Chains",
+    "## From an edge",
+    "## Filters",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "4d2d1b0998",
+   "title": "Edge references"
+  },
+  "language/edges": {
+   "desc": "Edge archetypes: declaring an edge type with its endpoints and fields, the default edge, reaching an edge's ends, and edge abilities.",
+   "headings": [
+    "# Edges",
+    "## Syntax",
+    "## What the endpoints do",
+    "## Fields on edges",
+    "## The default edge",
+    "## An edge's ends",
+    "## Edge abilities",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "0438facaac",
+   "title": "Edges"
+  },
+  "language/enums": {
+   "desc": "Enums, their members' names and values, int-typed and str-typed enums, looking a member up by value or name, iterating an enum, and methods written in an enum's body.",
+   "headings": [
+    "# Enums",
+    "## Syntax",
+    "## Members, names and values",
+    "## Looking a member up, and iterating",
+    "## Int-typed enums",
+    "## Str-typed enums",
+    "## Methods",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "1df7b267b9",
+   "title": "Enums"
+  },
+  "language/exceptions": {
+   "desc": "Raising and handling errors: try with except, else and finally, raise, bare raise and raise from, defining exception classes, assert, and what an exception nothing catches prints.",
+   "headings": [
+    "# Exceptions",
+    "## `try`",
+    "## `raise`",
+    "## Defining exception classes",
+    "## `assert`",
+    "## An exception nothing catches",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "439b2b2964",
+   "title": "Exceptions"
+  },
+  "language/fields": {
+   "desc": "Declaring an archetype's fields with has (types, defaults, static fields, postinit fields), the init and postinit constructors, and properties with getters and setters.",
+   "headings": [
+    "# Fields",
+    "## Syntax",
+    "## Fields and their defaults",
+    "## Static fields",
+    "## `init`",
+    "## `postinit`",
+    "## Properties",
+    "## Fields and inheritance",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "29579e0813",
+   "title": "Fields"
+  },
+  "language/flow-for": {
+   "desc": "The parallel loop flow for over lent lists, chunks and ranges - how its iterations are split across threads, how reductions fold, which exception it raises, when it runs in order, and what its body ma",
+   "headings": [
+    "# Parallel loops: `flow for`",
+    "## Syntax",
+    "## An example",
+    "## How the iterations are split",
+    "## Reductions",
+    "## Exceptions",
+    "## What the body may touch",
+    "## When it runs in order",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "649fccb2be",
+   "title": "Parallel loops: `flow for`"
+  },
+  "language/functions": {
+   "desc": "Functions: def and its signature, parameters (defaults, *args, **kwargs, positional-only and keyword-only), return types and return, calls and how arguments bind, lambdas, closures, recursion and retu",
+   "headings": [
+    "# Functions",
+    "## Declaring a function",
+    "## Parameters",
+    "### Defaults are evaluated at each call",
+    "## Calls",
+    "## Lambdas",
+    "## Nested functions and closures",
+    "## Recursion and `return tail`",
+    "## Functions as values",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "52d3121a62",
+   "title": "Functions"
+  },
+  "language/functions-values": {
+   "desc": "Functions as values - the Callable types and what fits them, calls through a function value and how they bind at run time, objects with __call__, and classes called as functions.",
+   "headings": [
+    "# Function values",
+    "## `Callable` types",
+    "## Calls bound when the program runs",
+    "## Classes as functions",
+    "## Differences from Python"
+   ],
+   "sha": "61418b3dcd",
+   "title": "Function values"
+  },
+  "language/generators": {
+   "desc": "Generator functions and yield, yield from, the Iterator and Iterable types, iterating with next and for, writing an iterable class, and generator expressions.",
+   "headings": [
+    "# Generators",
+    "## Syntax",
+    "## Generator functions",
+    "## `yield from`",
+    "## What a generator offers",
+    "## Closing a generator",
+    "## Iterator and Iterable",
+    "### Making a class iterable",
+    "## Generator expressions",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "28b356639b",
+   "title": "Generators"
+  },
+  "language/generics": {
+   "desc": "Type parameters on functions and methods: what a call infers, what a type parameter provides under its bound, generic methods, and what is rejected.",
+   "headings": [
+    "# Generics",
+    "## Syntax",
+    "## Generic functions",
+    "## What a type parameter provides",
+    "## Generic methods",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "b8af616549",
+   "title": "Generics"
+  },
+  "language/generics-classes": {
+   "desc": "Generic archetypes (obj Box[T], struct Duo[T]): how they are checked, what a construction infers, how the type keeps its arguments, value-type arguments held in place, generic bases, and classes bound",
+   "headings": [
+    "# Generic classes",
+    "## Syntax",
+    "## What a generic class means",
+    "### How its instances hold their values",
+    "### Reflection and sending",
+    "## Generic bases",
+    "## Classes bounded by interfaces",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "5d6a5020a1",
+   "title": "Generic classes"
+  },
+  "language/generics-compiling": {
+   "desc": "How generic functions and classes are checked and compiled - one shared function or a copy for each type - and a body that reflects on its type parameter, using it as a value.",
+   "headings": [
+    "# How generic code is compiled",
+    "## One function, or a copy for each type",
+    "## Reflecting on a type parameter",
+    "## See also"
+   ],
+   "sha": "4b0342cda7",
+   "title": "How generic code is compiled"
+  },
+  "language/graph-queries": {
+   "desc": "Idioms for finding, filtering and collecting over a graph: queries with edge references and filters, and walkers that collect, stop early, prune, and compute bottom-up.",
+   "headings": [
+    "# Graph queries",
+    "## Queries with references and filters",
+    "## Queries with walkers",
+    "### Collect",
+    "### Stop early",
+    "### Prune",
+    "### Compute bottom-up",
+    "### Graphs that are not trees",
+    "## Per-node state"
+   ],
+   "sha": "243159e982",
+   "title": "Graph queries"
+  },
+  "language/impl": {
+   "desc": "Declaring a function, method, ability or accessor without a body and giving the body in an impl block, in the same module or in an impl annex file.",
+   "headings": [
+    "# Impl blocks",
+    "## Syntax",
+    "## Declaring and implementing",
+    "## What an impl restates",
+    "## Impl annexes",
+    "## Lint rules for impls",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "a94edea7c1",
+   "title": "Impl blocks"
+  },
+  "language/inheritance": {
+   "desc": "Single and multiple inheritance between archetypes, what a subclass inherits, method resolution order, virtual dispatch, isinstance and narrowing.",
+   "headings": [
+    "# Inheritance",
+    "## Syntax",
+    "## What may be a base",
+    "## What a subclass inherits",
+    "## Overriding and dispatch",
+    "## Several bases and the method resolution order",
+    "## `isinstance`, `issubclass` and narrowing",
+    "## Abstract archetypes",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "1b35746ee1",
+   "title": "Inheritance"
+  },
+  "language/interfaces": {
+   "desc": "Interfaces (an obj of abstract methods and compile-time members), how a class conforms to one, and an interface used as a type parameter's bound and as a dyn reference.",
+   "headings": [
+    "# Interfaces",
+    "## Syntax",
+    "## What makes an interface",
+    "## Conforming",
+    "## Interfaces as bounds",
+    "### Compile-time members",
+    "## `dyn` references",
+    "## On other hosts",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "a60bcde073",
+   "title": "Interfaces"
+  },
+  "language/interfaces-builtin": {
+   "desc": "The interfaces of builtin values, Ordered, Number, Int and Float, what each requires and which types conform, number literals and T(x) in a body bounded by them, and T(...) of a type parameter.",
+   "headings": [
+    "# Builtin interfaces",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "ec309e43d1",
+   "title": "Builtin interfaces"
+  },
+  "language/interfaces-where": {
+   "desc": "Where clauses, the compile-time conditions a generic function or archetype states on its compile-time parameters, evaluated at each call or instance.",
+   "headings": [
+    "# Where clauses",
+    "## Syntax",
+    "## What it means",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "381e3fe962",
+   "title": "Where clauses"
+  },
+  "language/lexical-structure": {
+   "desc": "What a Jac source file is made of: encoding, comments, names, reserved words and the backtick escape, literals, and how statements and blocks are delimited.",
+   "headings": [
+    "# Lexical structure",
+    "## Source files and encoding",
+    "## Comments",
+    "## Names",
+    "## Keywords",
+    "### Where any word is taken",
+    "### The backtick escape",
+    "## Literals",
+    "## Operators and delimiters",
+    "## Statements and blocks",
+    "### The statements",
+    "## Differences from Python",
+    "## Differences from the reference design"
+   ],
+   "sha": "84a4043ded",
+   "title": "Lexical structure"
+  },
+  "language/memory": {
+   "desc": "The memory model of native programs - the managed, rc and nogc profiles and how a program picks one, reference counting and when a value is freed, __del__, cycle collection, JAC_GC, and what del does.",
+   "headings": [
+    "# Memory",
+    "## Choosing a profile",
+    "## What is counted",
+    "## When a value is freed",
+    "## Cycles",
+    "### Graphs",
+    "## What del does",
+    "## nogc",
+    "## On other hosts",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "45f04747c4",
+   "title": "Memory"
+  },
+  "language/memory-regions": {
+   "desc": "Memory regions and the in statement that opens one - what a region allocates, when it is freed, partitions, region_of, leaving a region with own() and managed(), and what may not escape.",
+   "headings": [
+    "# Memory regions",
+    "## Syntax",
+    "## When a region is freed",
+    "## What may leave a region",
+    "### Regions the compiler opens",
+    "## region_of and partitions",
+    "## Region handles",
+    "## What is rejected",
+    "## On other hosts",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "b3d8a7a103",
+   "title": "Memory regions"
+  },
+  "language/methods": {
+   "desc": "Methods of an archetype (def, self, bound methods, static def, class def, override, abst, super), and how def differs from can.",
+   "headings": [
+    "# Methods",
+    "## Syntax",
+    "## `self`",
+    "## `static def` and `class def`",
+    "## `override`",
+    "## `abst`",
+    "## `super`",
+    "## Special methods",
+    "## `def` or `can`",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "95e0393c1f",
+   "title": "Methods"
+  },
+  "language/methods-special": {
+   "desc": "The special methods (dunders) behind operators, subscripts, iteration, calls, conversions and dynamic attributes, what each is asked for, and how they behave on an object typed as its class and on one",
+   "headings": [
+    "# Special methods",
+    "## The methods",
+    "## The rules",
+    "## Subscripts",
+    "## Through an `any`",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "148fd206a5",
+   "title": "Special methods"
+  },
+  "language/modules": {
+   "desc": "What a module is, what its top level may hold, import and include, with entry blocks and when they run, docstrings, how a module's file is found, and impl and test annexes.",
+   "headings": [
+    "# Modules",
+    "## A module's top level",
+    "## Importing",
+    "### Relative imports",
+    "### Other import forms",
+    "### What is rejected",
+    "## How a module is found",
+    "## Module code: `with entry`",
+    "### Module variables",
+    "## Docstrings",
+    "## Annexes",
+    "## Access tags",
+    "## Differences from Python",
+    "## Differences from the reference design"
+   ],
+   "sha": "d231c50da8",
+   "title": "Modules"
+  },
+  "language/modules-docstrings": {
+   "desc": "Docstrings - where a docstring is written (before the declaration it documents), the module's docstring and __doc__, and what a stray string is.",
+   "headings": [
+    "# Docstrings",
+    "## Differences from Python"
+   ],
+   "sha": "ea5050a137",
+   "title": "Docstrings"
+  },
+  "language/modules-layers": {
+   "desc": "How an archwire.jac groups a project's modules into layers, nested and named, so that every module is in exactly one, an edge rule at each level of the layers admits every wire that crosses there, and",
+   "headings": [
+    "# Layers",
+    "## What a layer holds",
+    "## Every module is in exactly one layer",
+    "## A layer's name",
+    "## Rules between layers",
+    "### A rule at every level",
+    "## Layers do not take from each other",
+    "## Layers and spaces",
+    "## What is rejected"
+   ],
+   "sha": "243d812c18",
+   "title": "Layers"
+  },
+  "language/modules-wiring": {
+   "desc": "How an archwire.jac declares the imports between a project's modules as wires in graph import blocks, restricts them with edge rules that say only what the wires do, and limits the packages a module m",
+   "headings": [
+    "# Import wiring",
+    "## Syntax",
+    "## What an archwire.jac governs",
+    "### What a command judges",
+    "## Wires",
+    "### A scoped block",
+    "### Wires for one target",
+    "### Declared wires: `-->`",
+    "## Edge rules",
+    "### A rule says only what the wires do",
+    "### Rules over imports written in modules",
+    "### A rule for every import from outside",
+    "## Docstrings",
+    "## Example",
+    "## What is rejected"
+   ],
+   "sha": "b03e883df4",
+   "title": "Import wiring"
+  },
+  "language/nodes": {
+   "desc": "Node archetypes: declaring them, their fields and methods, creating nodes, node abilities, inheritance among nodes, and a node's id.",
+   "headings": [
+    "# Nodes",
+    "## Syntax",
+    "## Creating a node",
+    "## Node abilities",
+    "## Inheritance among nodes",
+    "## A node's id",
+    "## How long a node lives",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "21fabe649d",
+   "title": "Nodes"
+  },
+  "language/numbers": {
+   "desc": "The number types (int, float and the fixed-width ints and floats), their literals, how they convert and mix, and when arithmetic raises OverflowError.",
+   "headings": [
+    "# Numbers",
+    "## The types",
+    "## Literals",
+    "## Checked arithmetic",
+    "## Mixing types",
+    "## Conversions",
+    "## MIN and MAX",
+    "## A number in an any",
+    "## How numbers are held",
+    "## What is rejected",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "f0a3efd92c",
+   "title": "Numbers"
+  },
+  "language/numbers-128": {
+   "desc": "The 128-bit integer types i128 and u128, their literals, conversions, text forms and what an any holds of one.",
+   "headings": [
+    "# 128-bit ints",
+    "## Literals, MIN and MAX",
+    "## Arithmetic",
+    "## Conversions",
+    "## Text and hashing",
+    "## In an any",
+    "## Other hosts",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "8c78b6fbe5",
+   "title": "128-bit ints"
+  },
+  "language/numbers-atomics": {
+   "desc": "atomics.Atomic[T], an integer that several threads read and change in one indivisible step each, its use from a parallel flow for, and the atomic intrinsics that work on an address.",
+   "headings": [
+    "# Atomic integers",
+    "## The type",
+    "## The operations",
+    "## In a parallel loop",
+    "## Atomics on an address",
+    "## What is rejected"
+   ],
+   "sha": "536f7d1982",
+   "title": "Atomic integers"
+  },
+  "language/numbers-float-formats": {
+   "desc": "The small float storage formats f8e4m3fn, f8e5m2 and f4e2m1fn, which are elements of tensors and C memory only, read as f32 and stored by a conversion named for the format.",
+   "headings": [
+    "# Small float formats",
+    "## Reading and storing",
+    "## How the conversion rounds",
+    "## Where they are available",
+    "## What is rejected"
+   ],
+   "sha": "b4eed4014b",
+   "title": "Small float formats"
+  },
+  "language/numbers-floats": {
+   "desc": "The narrow float types f32, f16 and bf16: their formats and arithmetic, why float types do not mix, how to convert between them, and where they are available.",
+   "headings": [
+    "# Narrow floats",
+    "## Float types do not mix",
+    "## In an any",
+    "## How they are held",
+    "## Where they are available",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "227b24543a",
+   "title": "Narrow floats"
+  },
+  "language/numbers-wrapping": {
+   "desc": "The operators for integer arithmetic that wraps or saturates instead of raising OverflowError, the wrapping shift, and the bit operations (popcount, clz, ctz, bswap, bitrev, rotl, rotr).",
+   "headings": [
+    "# Wrapping and saturating arithmetic",
+    "## The operators",
+    "## The wrapping shift",
+    "## The bit operations",
+    "## Where they run",
+    "## What is rejected",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "8230e58ade",
+   "title": "Wrapping and saturating arithmetic"
+  },
+  "language/object-spatial": {
+   "desc": "The object-spatial model in one page: data as a graph of nodes joined by edges, and computation as walkers that move over it.",
+   "headings": [
+    "# Object-spatial programming",
+    "## A worked example",
+    "## The rules that matter most",
+    "## Where to go next",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "3aabd2f420",
+   "title": "Object-spatial programming"
+  },
+  "language/operators": {
+   "desc": "Every operator in an expression, from the loosest-binding to the tightest, with arithmetic, comparison chains, and/or/not and truth values, bitwise operators, is and in, the conditional expression, nu",
+   "headings": [
+    "# Operators",
+    "## Precedence",
+    "## Arithmetic",
+    "## Bitwise operators",
+    "## Comparisons",
+    "## `and`, `or`, `not`",
+    "## The conditional expression",
+    "## Null-safe access: `?.` and `?[`",
+    "## Pipes",
+    "## Attributes, indexes and calls",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "96f694ba72",
+   "title": "Operators"
+  },
+  "language/ownership": {
+   "desc": "Ownership states on parameters, fields and bindings (own, lin, imm, & and &mut), moves, borrows and what the borrow checker refuses, take and swap, and owned fields and containers.",
+   "headings": [
+    "# Ownership",
+    "## Syntax",
+    "## The states",
+    "## Moves",
+    "## Borrows and owned places",
+    "## lin and imm",
+    "## Drops",
+    "## What is rejected",
+    "## On other hosts",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "eac41c504b",
+   "title": "Ownership"
+  },
+  "language/ownership-borrows": {
+   "desc": "Borrowing with & and &mut (shared and mutable borrows, how long a borrow lives, field splitting, reference loops, views) and places that own what they hold (owned fields and containers, take and swap)",
+   "headings": [
+    "# Borrows and owned places",
+    "## Borrows",
+    "### Reference loops",
+    "### Views",
+    "## Owned fields and containers",
+    "## What is rejected",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "03cefa9415",
+   "title": "Borrows and owned places"
+  },
+  "language/ownership-contract": {
+   "desc": "The nogc ownership contract: what a module held to it must state and must not do, how unmarked locals infer their state, which modules jac.toml's enforce and exempt patterns hold to it, and what a nog",
+   "headings": [
+    "# The nogc contract",
+    "## A module that keeps the contract",
+    "## What the contract asks",
+    "## How an unmarked local gets its state",
+    "## What is rejected",
+    "## Patterns",
+    "## What a nogc build leaves out",
+    "## Differences from the reference design"
+   ],
+   "sha": "8867632fa6",
+   "title": "The nogc contract"
+  },
+  "language/packed-lists": {
+   "desc": "How a list of structs, narrow numbers, 128-bit ints, arrays or vectors holds its elements packed in place, what indexing, loops and lending do with such elements, and what stays the same as any list.",
+   "headings": [
+    "# Packed lists",
+    "## The storage is a C array",
+    "## Elements are places",
+    "## Every list operation works",
+    "## As an any",
+    "## Elements holding references",
+    "## The list owns its elements",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "975ef43d0e",
+   "title": "Packed lists"
+  },
+  "language/pattern-matching": {
+   "desc": "The match statement and every kind of pattern: literals, captures and _, dotted values, or-patterns and as, sequence, mapping and class patterns, and guards.",
+   "headings": [
+    "# Pattern matching",
+    "## Syntax",
+    "## What `match` does",
+    "## The patterns",
+    "### Literal and value patterns",
+    "### Sequence patterns",
+    "### Mapping patterns",
+    "### Class patterns",
+    "## What is rejected",
+    "## Differences from Python"
+   ],
+   "sha": "c0d25513c6",
+   "title": "Pattern matching"
+  },
+  "language/principles": {
+   "desc": "The principle Jac is built on, that a program's source says what it means and never how that is carried out, the distinction between a library and a plugin that follows from it, which file says what, ",
+   "headings": [
+    "# Principles",
+    "## Source says what, never how",
+    "## A library and a plugin",
+    "## Which file says what",
+    "## Where neojac is today"
+   ],
+   "sha": "b79db58de6",
+   "title": "Principles"
+  },
+  "language/reflection": {
+   "desc": "What a program can ask about types and values, as it runs (type, isinstance, getattr, hasattr, setattr, vars, dir) and as it compiles (jaclang.comptime's fields, params, kind, type_args, members, get_",
+   "headings": [
+    "# Reflection",
+    "## As the program runs",
+    "## As the program compiles",
+    "### Reading and filling objects",
+    "## What is rejected",
+    "## Differences from Python and from the reference design",
+    "## See also"
+   ],
+   "sha": "9bdf9540e8",
+   "title": "Reflection"
+  },
+  "language/root": {
+   "desc": "The root node: what `root` is, where it can be used, whether a graph persists between runs, and how roots work in a served app.",
+   "headings": [
+    "# root",
+    "## What root is",
+    "## A native program: nothing persists",
+    "## root.shared",
+    "## A served app: a root for each user, kept between runs",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "cda6871959",
+   "title": "root"
+  },
+  "language/strings": {
+   "desc": "Text and bytes: the str, bytes and bytearray types, string literal forms and escapes, raw strings, adjacent literals, f-strings and format specs, and the common operations and methods.",
+   "headings": [
+    "# Strings",
+    "## Literal forms",
+    "### Escapes",
+    "### Adjacent literals",
+    "## f-strings",
+    "### Format specs",
+    "## `str`",
+    "## `bytes` and `bytearray`",
+    "## Differences from Python"
+   ],
+   "sha": "eb19a7d6c6",
+   "title": "Strings"
+  },
+  "language/structs": {
+   "desc": "The struct archetype, a value held in place and copied where it goes: how it is declared and made, what copying means, how fields and methods reach it in place, equality, and how it conforms to interf",
+   "headings": [
+    "# Structs",
+    "## Syntax",
+    "## Making one",
+    "## Layout",
+    "## Copies",
+    "## Places",
+    "## Equality, hashing and None",
+    "## Interfaces",
+    "## Ownership marks",
+    "## What is rejected",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "d1b5b53b00",
+   "title": "Structs"
+  },
+  "language/structs-storage": {
+   "desc": "What each kind of place does with a struct it holds: an any, an optional, a tuple, a dict or set, a closure, a generator, a function value, a type parameter, C memory, and a cpython or JavaScript host",
+   "headings": [
+    "# Where structs are held",
+    "## In an any",
+    "## Optional structs",
+    "## Tuples",
+    "## Dicts and sets",
+    "## References inside a struct",
+    "## Closures, generators and async functions",
+    "## Function values and defaults",
+    "## Type parameters and generic classes",
+    "## C memory",
+    "## Other hosts",
+    "## Not built yet",
+    "## What is rejected"
+   ],
+   "sha": "38fae3b437",
+   "title": "Where structs are held"
+  },
+  "language/tests": {
+   "desc": "The test declaration: a named block of checks at a module's top level, what it can see, how assert fails it, and where tests may be written.",
+   "headings": [
+    "# Tests",
+    "## Syntax",
+    "## What a test is",
+    "## A program's main code and its tests",
+    "## `assert` in tests",
+    "## What is rejected",
+    "## Differences from Python and the reference design"
+   ],
+   "sha": "6302baa183",
+   "title": "Tests"
+  },
+  "language/types": {
+   "desc": "The builtin types, how annotations are written, unions and T | None, any, type aliases, the as cast, how the types of locals are inferred, and what neojac check enforces.",
+   "headings": [
+    "# Types",
+    "## The builtin types",
+    "## Annotations",
+    "## Inference",
+    "## Unions",
+    "### `None` and classes",
+    "## `any`",
+    "## Casts: `as`",
+    "## Type aliases",
+    "## Types as values",
+    "## What `neojac check` enforces",
+    "## Differences from Python"
+   ],
+   "sha": "7b6221dfed",
+   "title": "Types"
+  },
+  "language/types-any": {
+   "desc": "The any type - what a value of unknown type allows, how it is checked when it reaches a typed place, how containers convert to and from list[any], and what operators and item assignment do through it.",
+   "headings": [
+    "# The `any` type",
+    "## An `any` reaching a typed place",
+    "## Operators and item assignment through an `any`",
+    "## Differences from Python"
+   ],
+   "sha": "73e036e127",
+   "title": "The `any` type"
+  },
+  "language/variables": {
+   "desc": "Binding names: assignment and its targets, annotations, augmented assignment, unpacking, module globals (glob), scope rules, the assignment expression :=, and del.",
+   "headings": [
+    "# Variables",
+    "## Assignment",
+    "### A local has one type",
+    "### Unpacking",
+    "### Augmented assignment",
+    "## Globals: `glob`",
+    "### Initialization order",
+    "## Scope",
+    "## Assignment expressions: `:=`",
+    "## `del`",
+    "## Differences from Python"
+   ],
+   "sha": "e4cea741e4",
+   "title": "Variables"
+  },
+  "language/variables-augmented": {
+   "desc": "Augmented assignment (x += e and the other op= forms) - the result's type, what changes in place on a list, a tuple, an object and an item, and the order its target is evaluated in.",
+   "headings": [
+    "# Augmented assignment",
+    "## Differences from Python"
+   ],
+   "sha": "8ffd1e03d3",
+   "title": "Augmented assignment"
+  },
+  "language/visit": {
+   "desc": "The visit statement: the walker's queue, the order nodes are visited in, inserting at a position, `visit ... else`, `visit ... by` (a chooser picks the way), visiting edges, visiting a node twice, cyc",
+   "headings": [
+    "# visit",
+    "## Syntax",
+    "## What visit does",
+    "## The order of a walk",
+    "## Inserting at a position",
+    "## visit ... else",
+    "## Choosing what to visit",
+    "## visit ... by",
+    "### Choosing with a model",
+    "## Visiting a node twice, and cycles",
+    "## Visiting edges",
+    "## What ends a walk",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "3ffe0a962f",
+   "title": "visit"
+  },
+  "language/walker-control": {
+   "desc": "The statements that control a walk from inside an ability: report (and a walker's reports), skip, and disengage, with what runs afterwards and what spawn returns.",
+   "headings": [
+    "# Walker control",
+    "## Syntax",
+    "## report",
+    "### Typed reports",
+    "## skip",
+    "## disengage",
+    "## The three ways to leave an ability",
+    "## What spawn returns",
+    "## Stopping a search early",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "c754b2a921",
+   "title": "Walker control"
+  },
+  "language/walkers": {
+   "desc": "Walker archetypes: their fields as the walk's state, the spawn expression in both operand orders, what spawn returns, where a walker can start, spawning one again, and walker inheritance.",
+   "headings": [
+    "# Walkers",
+    "## Syntax",
+    "## Declaring and creating a walker",
+    "## spawn",
+    "## Where a walker can start",
+    "## Spawning a walker again",
+    "## Walker inheritance",
+    "## Walkers in an app",
+    "## What is rejected",
+    "## Differences from Python and from the reference design"
+   ],
+   "sha": "cada9b802b",
+   "title": "Walkers"
+  },
+  "library/argparse": {
+   "desc": "The native argparse, getopt, configparser and getpass modules, as CPython's - parsing a command line, reading INI configuration, and asking for a password.",
+   "headings": [
+    "# argparse, getopt, configparser and getpass",
+    "## argparse",
+    "## getopt",
+    "## configparser",
+    "## getpass"
+   ],
+   "sha": "328f589626",
+   "title": "argparse, getopt, configparser and getpass"
+  },
+  "library/asyncio": {
+   "desc": "The native asyncio package - the event loop, run and Runner, tasks and futures, gather, wait, timeouts and task groups, to_thread, the locks and queues tasks share, streams, transports and protocols, ",
+   "headings": [
+    "# asyncio",
+    "## How the loop runs",
+    "## Running a coroutine",
+    "## Tasks and futures",
+    "## Waiting for several",
+    "## Locks and queues",
+    "## Streams",
+    "## Transports and protocols",
+    "## Subprocesses and signals",
+    "## The package's modules",
+    "## Differences from CPython",
+    "## What is not written yet",
+    "## Platforms",
+    "## CPython's asyncio",
+    "## Where to go next"
+   ],
+   "sha": "5f32c79de1",
+   "title": "asyncio"
+  },
+  "library/base64": {
+   "desc": "The native base64 and binascii modules, as CPython 3.15's, encoding bytes as text in Base16, 32, 64 and 85, and CRC checksums.",
+   "headings": [
+    "# base64 and binascii",
+    "## What is there",
+    "## Decoding rules",
+    "## Differences from CPython",
+    "## Where to go next"
+   ],
+   "sha": "a2711bc84e",
+   "title": "base64 and binascii"
+  },
+  "library/builtins": {
+   "desc": "Every function and constant a Jac module has without an import, with its signature and where it differs from Python's.",
+   "headings": [
+    "# Builtin functions",
+    "## What differs from Python everywhere",
+    "## Output, input and files",
+    "### `print(*values, sep=\" \", end=\"\\n\", file=sys.stdout, flush=False)`",
+    "### `input(prompt=\"\") -> str`",
+    "### `open(file, mode=\"r\", buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None)`",
+    "## Numbers",
+    "## Iteration",
+    "## Objects and types",
+    "## Python builtins that are not here",
+    "## Builtins that are Jac's own",
+    "## Where to go next"
+   ],
+   "sha": "4653ebd168",
+   "title": "Builtin functions"
+  },
+  "library/builtins-conversions": {
+   "desc": "The builtin functions that make one value from another (int, float, complex, str, bytes and the containers) and the text forms repr, ascii, format, chr, ord, bin, oct and hex, with how text is read as",
+   "headings": [
+    "# Builtin conversions",
+    "## Making values",
+    "## Numbers from text",
+    "## Text forms",
+    "## Where to go next"
+   ],
+   "sha": "0842be5d1c",
+   "title": "Builtin conversions"
+  },
+  "library/bytes-methods": {
+   "desc": "The methods and operators of bytes, bytearray and memoryview, and which of Python's they do not have yet.",
+   "headings": [
+    "# bytes, bytearray and memoryview methods",
+    "## Operators",
+    "## bytes",
+    "## bytearray",
+    "## memoryview",
+    "## What is missing",
+    "## Where to go next"
+   ],
+   "sha": "98641e65c3",
+   "title": "bytes, bytearray and memoryview methods"
+  },
+  "library/codecs": {
+   "desc": "The native codecs and unicodedata modules, as CPython's - every text encoding but the CJK multibyte ones, the error handlers, incremental and stream codecs, and the Unicode 17 character database.",
+   "headings": [
+    "# codecs and unicodedata",
+    "## The encodings",
+    "## What is there",
+    "## unicodedata",
+    "## Speed"
+   ],
+   "sha": "e7da2d870d",
+   "title": "codecs and unicodedata"
+  },
+  "library/collections": {
+   "desc": "The native collections module, as CPython's collections, its container classes and how they differ from Python's dict subclasses.",
+   "headings": [
+    "# collections",
+    "## What is there",
+    "## Inheriting from a collection",
+    "## Differences from CPython",
+    "## What is not there"
+   ],
+   "sha": "bf3ae5f078",
+   "title": "collections"
+  },
+  "library/compression": {
+   "desc": "The native compression and archive modules, zlib, gzip, bz2, lzma, compression.zstd, zipfile and tarfile - what each has, where each is available, and how they differ from CPython's.",
+   "headings": [
+    "# Compression and archives",
+    "## What is there",
+    "## Archives",
+    "## Differences from CPython",
+    "## Where they are",
+    "## Where to go next"
+   ],
+   "sha": "b91cb9e13d",
+   "title": "Compression and archives"
+  },
+  "library/copy": {
+   "desc": "The copy module, copy.copy and copy.deepcopy, as CPython's, on lists, dicts, sets, objects, nodes and edges, and the __copy__ and __deepcopy__ hooks.",
+   "headings": [
+    "# copy",
+    "## What it copies",
+    "## Differences from CPython",
+    "## Where to go next"
+   ],
+   "sha": "d4aa9eb296",
+   "title": "copy"
+  },
+  "library/csv": {
+   "desc": "The native csv module, as CPython's csv, its readers, writers and dialects, and the reading modes it does not have.",
+   "headings": [
+    "# csv",
+    "## What is there",
+    "## Differences from CPython"
+   ],
+   "sha": "0df3083698",
+   "title": "csv"
+  },
+  "library/datetime": {
+   "desc": "The native datetime and zoneinfo modules, as CPython's, with where time zones come from on each platform.",
+   "headings": [
+    "# datetime and zoneinfo",
+    "## What is there",
+    "## Time zones",
+    "## Differences from CPython"
+   ],
+   "sha": "bb5f248b1e",
+   "title": "datetime and zoneinfo"
+  },
+  "library/decimal": {
+   "desc": "The native decimal, fractions, statistics and numbers modules, as CPython's - exact decimal arithmetic with contexts and signals, rational numbers, statistics and the numeric tower - and where 64-bit ",
+   "headings": [
+    "# decimal, fractions, statistics and numbers",
+    "## decimal",
+    "## fractions and statistics",
+    "## numbers"
+   ],
+   "sha": "ba582cc8aa",
+   "title": "decimal, fractions, statistics and numbers"
+  },
+  "library/dict-methods": {
+   "desc": "The methods and operators of dict and its views, with their signatures and where they differ from Python's.",
+   "headings": [
+    "# dict methods",
+    "## Operators",
+    "## Methods",
+    "## Where it differs from Python",
+    "## Where to go next"
+   ],
+   "sha": "7b5ce8cad4",
+   "title": "dict methods"
+  },
+  "library/email": {
+   "desc": "The native email package and quopri - messages, their headers and MIME parts, the parsers and generators, the policies, addresses and dates - with what each module has and how a statically typed progr",
+   "headings": [
+    "# email and quopri",
+    "## What is there",
+    "## Differences from CPython",
+    "## Where to go next"
+   ],
+   "sha": "eabe5e4ae3",
+   "title": "email and quopri"
+  },
+  "library/exceptions": {
+   "desc": "The builtin exception classes, their hierarchy and fields, and where they differ from Python's.",
+   "headings": [
+    "# Builtin exceptions",
+    "## The hierarchy",
+    "## What an exception holds",
+    "## Defining and catching",
+    "## Where they differ from Python",
+    "## Where to go next"
+   ],
+   "sha": "5aa9ee74a5",
+   "title": "Builtin exceptions"
+  },
+  "library/files": {
+   "desc": "The native modules for files and directories, as CPython's - shutil with its archive functions, tempfile, glob, filecmp, fileinput, stat and mmap - and the few names they leave out.",
+   "headings": [
+    "# Files and directories: shutil, tempfile, glob, filecmp, fileinput, stat, mmap",
+    "## The modules",
+    "## Archives",
+    "## What is left out"
+   ],
+   "sha": "975d15008d",
+   "title": "Files and directories: shutil, tempfile, glob, filecmp, fileinput, stat, mmap"
+  },
+  "library/functools": {
+   "desc": "The native functools module, as CPython's functools, how its caches are applied without decorators, and the names left out.",
+   "headings": [
+    "# functools",
+    "## What is there",
+    "## Caching a function",
+    "## What is left out"
+   ],
+   "sha": "392dc3970d",
+   "title": "functools"
+  },
+  "library/hashlib": {
+   "desc": "The native hashlib and hmac modules, as CPython's, with every guaranteed algorithm written in Jac.",
+   "headings": [
+    "# hashlib and hmac",
+    "## What is there",
+    "## Differences from CPython"
+   ],
+   "sha": "356a9d9eab",
+   "title": "hashlib and hmac"
+  },
+  "library/heapq": {
+   "desc": "The native heapq and bisect modules, as CPython 3.15's, heaps kept in lists and binary search in sorted lists, and how a class's objects are ordered for them.",
+   "headings": [
+    "# heapq and bisect",
+    "## What is there",
+    "## A heap of objects",
+    "## Differences from CPython",
+    "## Where to go next"
+   ],
+   "sha": "df37306ef5",
+   "title": "heapq and bisect"
+  },
+  "library/http": {
+   "desc": "The native http package - http.client's connections and responses over HTTP and HTTPS, http.server's servers and request handlers, http.cookies and http.cookiejar, and HTTPStatus - with what each has ",
+   "headings": [
+    "# http",
+    "## http.client",
+    "## http.server",
+    "## http.cookies and http.cookiejar",
+    "## Differences from CPython",
+    "## Where to go next"
+   ],
+   "sha": "69ba87bd92",
+   "title": "http"
+  },
+  "library/index": {
+   "desc": "How the library is organized, how an import of a standard-library name resolves, and where each part is documented.",
+   "headings": [
+    "# The library",
+    "## A native program does not run on CPython",
+    "## How `import X` resolves",
+    "### A project file shadows a library module",
+    "### A package is native or missing, never mixed",
+    "### A name left out on purpose",
+    "### Reaching CPython's module explicitly",
+    "## Which modules stay CPython's",
+    "## How the library reaches the operating system",
+    "## Where to go next"
+   ],
+   "sha": "63a6fd1ef0",
+   "title": "The library"
+  },
+  "library/io": {
+   "desc": "The native io module, as CPython's io - open, the file classes (FileIO, BufferedReader, BufferedWriter, BufferedRandom, TextIOWrapper), the in-memory streams and the stream base classes.",
+   "headings": [
+    "# io",
+    "## What is there",
+    "## Writing a stream of your own",
+    "## Differences from CPython"
+   ],
+   "sha": "96df1620e5",
+   "title": "io"
+  },
+  "library/itertools": {
+   "desc": "The native itertools module, as CPython's itertools, its lazy iterator functions and what is left out.",
+   "headings": [
+    "# itertools",
+    "## What is there",
+    "## Differences from CPython",
+    "## What is not there"
+   ],
+   "sha": "aef5548644",
+   "title": "itertools"
+  },
+  "library/jaclang": {
+   "desc": "The importable modules that are neojac's own rather than Python's - jaclang.comptime, atomics, dl, accel and stdjac - and where each is documented.",
+   "headings": [
+    "# Jac's own modules",
+    "## Where it differs from Python"
+   ],
+   "sha": "e0c4b53dea",
+   "title": "Jac's own modules"
+  },
+  "library/json": {
+   "desc": "The native json module, as CPython's json, with how decoded values are typed and where it differs.",
+   "headings": [
+    "# json",
+    "## What is there",
+    "## Decoded values are `any`",
+    "## Encoding objects",
+    "## Behavior worth knowing",
+    "## Differences from CPython",
+    "## What is not there"
+   ],
+   "sha": "ab4c68e42b",
+   "title": "json"
+  },
+  "library/list-methods": {
+   "desc": "The methods and operators of list, with their signatures and where they differ from Python's.",
+   "headings": [
+    "# list methods",
+    "## Operators",
+    "## Methods",
+    "## Where it differs from Python",
+    "## Where to go next"
+   ],
+   "sha": "4367d464e3",
+   "title": "list methods"
+  },
+  "library/logging": {
+   "desc": "The native logging module and logging.handlers, as CPython's - loggers, handlers, filters, formatters, adapters, the file and rotating handlers - and what they leave out.",
+   "headings": [
+    "# logging",
+    "## Handlers and filters",
+    "## Differences from CPython",
+    "## What is left out"
+   ],
+   "sha": "071b445b5d",
+   "title": "logging"
+  },
+  "library/mailclients": {
+   "desc": "The native mail and file transfer clients - smtplib, poplib, imaplib and ftplib - what each has, how a command's reply comes back, the TLS forms, and how they differ from CPython's.",
+   "headings": [
+    "# smtplib, poplib, imaplib and ftplib",
+    "## smtplib",
+    "## poplib",
+    "## imaplib",
+    "## ftplib",
+    "## Differences from CPython",
+    "## Where to go next"
+   ],
+   "sha": "cd894d3108",
+   "title": "smtplib, poplib, imaplib and ftplib"
+  },
+  "library/math": {
+   "desc": "The native math and cmath modules, as CPython's, and where 64-bit ints and static types make them differ.",
+   "headings": [
+    "# math and cmath",
+    "## What is there",
+    "## Errors",
+    "## Differences from CPython"
+   ],
+   "sha": "e0aec5bdc7",
+   "title": "math and cmath"
+  },
+  "library/number-methods": {
+   "desc": "The methods and operators of int, float, complex and bool, and where numbers differ from Python's.",
+   "headings": [
+    "# int, float, complex and bool methods",
+    "## int",
+    "## float",
+    "## complex",
+    "## bool",
+    "## Where they differ from Python",
+    "## Where to go next"
+   ],
+   "sha": "6cc3ff69e1",
+   "title": "int, float, complex and bool methods"
+  },
+  "library/os": {
+   "desc": "The native os module and os.path (posixpath, ntpath, genericpath): files, directories, the environment and path names, and where they differ from CPython's.",
+   "headings": [
+    "# os and os.path",
+    "## What is there",
+    "## Errors",
+    "## Differences from CPython",
+    "## fdopen",
+    "## Not there yet",
+    "## Platforms",
+    "## Related"
+   ],
+   "sha": "4cf6ab3b39",
+   "title": "os and os.path"
+  },
+  "library/pathlib": {
+   "desc": "The native pathlib module, as CPython's - pure and concrete paths of both flavours, their parts, queries, reading and writing, globbing and walking - and where it differs.",
+   "headings": [
+    "# pathlib",
+    "## What is there",
+    "## Differences from CPython",
+    "## Not there yet",
+    "## Related"
+   ],
+   "sha": "2834fcc5d5",
+   "title": "pathlib"
+  },
+  "library/posix": {
+   "desc": "The native modules of the POSIX system, as CPython's - signal, errno, pwd, grp, resource, fcntl, termios, tty, pty and syslog - with each system's own constants, and what they leave out.",
+   "headings": [
+    "# The POSIX modules: signal, errno, pwd, grp, resource, fcntl, termios, tty, pty, syslog",
+    "## The modules",
+    "## Signal handlers",
+    "## Differences from CPython"
+   ],
+   "sha": "8f816ba6c1",
+   "title": "The POSIX modules: signal, errno, pwd, grp, resource, fcntl, termios, tty, pty, syslog"
+  },
+  "library/random": {
+   "desc": "The native random module, CPython's Mersenne Twister giving CPython's numbers for a seed, with every function and distribution of CPython's, and where 64-bit ints make it differ.",
+   "headings": [
+    "# random",
+    "## What is there",
+    "## Differences from CPython"
+   ],
+   "sha": "9322017949",
+   "title": "random"
+  },
+  "library/re": {
+   "desc": "The native re module, as CPython's re, with how str and bytes patterns are typed and what is left out.",
+   "headings": [
+    "# re",
+    "## What is there",
+    "## str and bytes patterns",
+    "## Errors",
+    "## Differences from CPython"
+   ],
+   "sha": "bdcd3ce541",
+   "title": "re"
+  },
+  "library/set-methods": {
+   "desc": "The methods and operators of set and frozenset, with their signatures and where they differ from Python's.",
+   "headings": [
+    "# set and frozenset methods",
+    "## Operators",
+    "## Methods",
+    "## Where it differs from Python",
+    "## Where to go next"
+   ],
+   "sha": "8c3a1697b7",
+   "title": "set and frozenset methods"
+  },
+  "library/socket": {
+   "desc": "The native socket, select, selectors, socketserver and ssl modules - sockets and their addresses, waiting on many at once, servers that hand each request to a handler, and TLS over OpenSSL - with what",
+   "headings": [
+    "# socket, select, selectors, socketserver and ssl",
+    "## socket",
+    "## select and selectors",
+    "## socketserver",
+    "## ssl",
+    "## Differences from CPython",
+    "## Platforms",
+    "## Where to go next"
+   ],
+   "sha": "c6599bd759",
+   "title": "socket, select, selectors, socketserver and ssl"
+  },
+  "library/sqlite3": {
+   "desc": "The native sqlite3 module, CPython's DB-API interface to SQLite over the SQLite library - connections, cursors, rows, functions and callbacks written in Jac, adapters and converters, transactions, blo",
+   "headings": [
+    "# sqlite3",
+    "## What is there",
+    "## Differences from CPython",
+    "## What is not there yet",
+    "## Platforms"
+   ],
+   "sha": "68e57e5b6f",
+   "title": "sqlite3"
+  },
+  "library/stdlib": {
+   "desc": "Every standard-library module a native program imports, with what each is and how complete it is next to CPython's, and the modules that stay CPython's.",
+   "headings": [
+    "# Standard-library modules",
+    "## Text",
+    "## Data formats and encodings",
+    "## Numbers",
+    "## Containers and functions",
+    "## Time",
+    "## Files and the operating system",
+    "## Threads",
+    "## Event loop",
+    "## Network",
+    "## Compression and archives",
+    "## Platform limits",
+    "## Modules that are CPython's"
+   ],
+   "sha": "b2b8c41cec",
+   "title": "Standard-library modules"
+  },
+  "library/str-methods": {
+   "desc": "The methods and operators of str, with their signatures and where they differ from Python's.",
+   "headings": [
+    "# str methods",
+    "## Operators",
+    "## Methods",
+    "## Formatting",
+    "## Encoding",
+    "## Translating",
+    "## Where it differs from Python",
+    "## Where to go next"
+   ],
+   "sha": "0c17fa4494",
+   "title": "str methods"
+  },
+  "library/struct": {
+   "desc": "The native struct module, as CPython's struct, packing values into bytes by format strings, and where 64-bit ints limit it.",
+   "headings": [
+    "# struct",
+    "## What is there",
+    "## Differences from CPython"
+   ],
+   "sha": "fe979fc419",
+   "title": "struct"
+  },
+  "library/subprocess": {
+   "desc": "The native subprocess module: running child processes with run, Popen and the check functions, and where it differs from CPython's.",
+   "headings": [
+    "# subprocess",
+    "## What is there",
+    "## Popen",
+    "## Errors",
+    "## Differences from CPython",
+    "## Platforms",
+    "## Related"
+   ],
+   "sha": "5695df663d",
+   "title": "subprocess"
+  },
+  "library/sys": {
+   "desc": "The native sys and atexit modules: the command line, the standard streams, exit and what runs as the program ends, the facts of the platform, and what of CPython's sys is not there.",
+   "headings": [
+    "# sys",
+    "## What is there",
+    "## The standard streams",
+    "## Exiting",
+    "### atexit",
+    "## The exception being handled",
+    "## Differences from CPython",
+    "## Not there yet",
+    "## Related"
+   ],
+   "sha": "8cbd18889e",
+   "title": "sys"
+  },
+  "library/text": {
+   "desc": "The native text modules, as CPython's - string, textwrap, difflib, shlex, fnmatch, pprint, reprlib, html, html.parser and html.entities.",
+   "headings": [
+    "# Text: string, textwrap, difflib, shlex, fnmatch, pprint, reprlib, html",
+    "## The modules",
+    "## Differences from CPython",
+    "## Speed"
+   ],
+   "sha": "ec6d957ffc",
+   "title": "Text: string, textwrap, difflib, shlex, fnmatch, pprint, reprlib, html"
+  },
+  "library/threading": {
+   "desc": "The native threading, queue, concurrent.futures, contextvars, sched and _thread modules - threads of the program's own, the locks and queues they share, thread pools and futures, context variables and",
+   "headings": [
+    "# threading, queue and concurrent.futures",
+    "## How threads take turns",
+    "## threading",
+    "## queue",
+    "## concurrent.futures",
+    "## contextvars and sched",
+    "## Differences from CPython",
+    "## Running in parallel",
+    "## Python's threads",
+    "## Where to go next"
+   ],
+   "sha": "13afa61da9",
+   "title": "threading, queue and concurrent.futures"
+  },
+  "library/time": {
+   "desc": "The native time module, as CPython's time - its clocks, sleep, struct_time, the conversions between seconds and calendar time, strftime and strptime, and the local time zone.",
+   "headings": [
+    "# time",
+    "## What is there",
+    "## Platforms"
+   ],
+   "sha": "19bdf6544a",
+   "title": "time"
+  },
+  "library/tuple-methods": {
+   "desc": "The methods and operators of tuple, range and slice objects.",
+   "headings": [
+    "# tuple, range and slice",
+    "## tuple",
+    "## range",
+    "## slice",
+    "## Where to go next"
+   ],
+   "sha": "96a2902796",
+   "title": "tuple, range and slice"
+  },
+  "library/urllib": {
+   "desc": "The native urllib package - urllib.parse's URLs, urllib.request's urlopen, openers and handlers, urllib.error, urllib.response and urllib.robotparser - with what each has and what is missing next to C",
+   "headings": [
+    "# urllib",
+    "## urllib.parse",
+    "## urllib.request and urllib.error",
+    "## What is not there yet",
+    "## Where to go next"
+   ],
+   "sha": "0a5f3765eb",
+   "title": "urllib"
+  },
+  "library/windows": {
+   "desc": "The native Windows modules, as CPython's - msvcrt, the C runtime's console and descriptors, and winreg, the registry - and the predefined keys winreg leaves out.",
+   "headings": [
+    "# The Windows modules: msvcrt and winreg",
+    "## msvcrt",
+    "## winreg"
+   ],
+   "sha": "6547ae318f",
+   "title": "The Windows modules: msvcrt and winreg"
+  },
+  "library/xml": {
+   "desc": "The native XML modules - xml.etree.ElementTree's trees, xml.sax's events, xml.dom's documents (minidom, pulldom and the builders), xml.parsers.expat (pyexpat), the parser under them all, and plistlib'",
+   "headings": [
+    "# xml and plistlib",
+    "## xml.etree.ElementTree",
+    "## xml.sax",
+    "## xml.dom",
+    "## xml.parsers.expat",
+    "## plistlib",
+    "## Differences from CPython",
+    "## Where to go next"
+   ],
+   "sha": "95842ba19c",
+   "title": "xml and plistlib"
+  },
+  "reference/commands": {
+   "desc": "Every neojac command: what it does, its forms, its options and examples.",
+   "headings": [
+    "# Commands",
+    "## How a command line is read",
+    "## Learn",
+    "### `neojac docs`",
+    "### `neojac skills`",
+    "## Build and run",
+    "### `neojac build`",
+    "### `neojac run`",
+    "### `neojac dev`",
+    "### `neojac check`",
+    "### `neojac test`",
+    "### `neojac fmt`",
+    "### `neojac port`",
+    "### `neojac precommit`",
+    "## Packages",
+    "### `neojac install`",
+    "### `neojac remove`",
+    "### `neojac absorb`",
+    "### `neojac packages`",
+    "### `neojac npm`, `neojac npx`",
+    "## Runtimes and toolchains",
+    "### `neojac python`",
+    "### `neojac node`",
+    "### `neojac cc`, `neojac c++`, `neojac clang`, `neojac clang++`, `neojac ar`, `neojac ranlib`, `neojac dlltool`, `neojac lib`, `neojac ld.lld`, `neojac ld64.lld`, `neojac lld-link`, `neojac wasm-ld`, `neojac objcopy`",
+    "### `neojac cargo`, `neojac rustc`, `neojac rustdoc`",
+    "## Inspect",
+    "### `neojac lsp`",
+    "### `neojac query`",
+    "### `neojac browse`",
+    "### `neojac arch`",
+    "### `neojac parse`",
+    "### `neojac grammar`",
+    "### `neojac emit-js`, `neojac emit-py`",
+    "## About neojac",
+    "### `neojac help`",
+    "### `neojac version`"
+   ],
+   "sha": "049512f92c",
+   "title": "Commands"
+  },
+  "reference/diagnostics/e00-1": {
+   "desc": "Diagnostics E0001 to E0048, the parser's errors about tokens, names, statements, lambdas, patterns, archetype bodies and filters.",
+   "headings": [
+    "# E0001 to E0048: syntax",
+    "## E0001",
+    "## E0002",
+    "## E0003",
+    "## E0005",
+    "## E0013",
+    "## E0014",
+    "## E0020",
+    "## E0022",
+    "## E0026",
+    "## E0030",
+    "## E0032",
+    "## E0033",
+    "## E0034",
+    "## E0044",
+    "## E0045",
+    "## E0046",
+    "## E0047",
+    "## E0048"
+   ],
+   "sha": "e4bf809f9d",
+   "title": "E0001 to E0048: syntax"
+  },
+  "reference/diagnostics/e00-2": {
+   "desc": "Diagnostics E0050 to E0099, about parameter order, break and continue, repeated arguments and members, properties, del, tail calls and the wires and edge rules of archwire.jac.",
+   "headings": [
+    "# E0050 to E0099: declarations and wiring",
+    "## E0050",
+    "## E0051",
+    "## E0052",
+    "## E0058",
+    "## E0065",
+    "## E0077",
+    "## E0080",
+    "## E0081",
+    "## E0083",
+    "## E0086",
+    "## E0087",
+    "## E0088",
+    "## E0089",
+    "## E0090",
+    "## E0091",
+    "## E0092",
+    "## E0093",
+    "## E0094",
+    "## E0095",
+    "## E0096",
+    "## E0097",
+    "## E0098",
+    "## E0099"
+   ],
+   "sha": "5757da7ca5",
+   "title": "E0050 to E0099: declarations and wiring"
+  },
+  "reference/diagnostics/e01-1": {
+   "desc": "Diagnostics E0100 to E0117, about strings, comments and characters that do not lex, values that cannot be computed at compile time, and the blocks of archwire.jac.",
+   "headings": [
+    "# E0100 to E0117: tokens, compile-time values and archwire blocks",
+    "## E0100",
+    "## E0101",
+    "## E0102",
+    "## E0104",
+    "## E0105",
+    "## E0106",
+    "## E0108",
+    "## E0109",
+    "## E0110",
+    "## E0111",
+    "## E0112",
+    "## E0113",
+    "## E0114",
+    "## E0115",
+    "## E0116",
+    "## E0117"
+   ],
+   "sha": "584944b501",
+   "title": "E0100 to E0117: tokens, compile-time values and archwire blocks"
+  },
+  "reference/diagnostics/e01-2": {
+   "desc": "Diagnostics E0120 to E0167, about parameter lists, starred values, assignment targets, f-string conversions, raise, adjacent literals, switch and match patterns, sem, backticks, modifier order, return",
+   "headings": [
+    "# E0120 to E0167: parameters, assignments, patterns, spellings, layers and connects",
+    "## E0120",
+    "## E0121",
+    "## E0122",
+    "## E0130",
+    "## E0140",
+    "## E0141",
+    "## E0142",
+    "## E0143",
+    "## E0150",
+    "## E0151",
+    "## E0152",
+    "## E0153",
+    "## E0154",
+    "## E0155",
+    "## E0156",
+    "## E0157",
+    "## E0158",
+    "## E0159",
+    "## E0160",
+    "## E0161",
+    "## E0162",
+    "## E0163",
+    "## E0164",
+    "## E0165",
+    "## E0166",
+    "## E0167"
+   ],
+   "sha": "97ce2b444a",
+   "title": "E0120 to E0167: parameters, assignments, patterns, spellings, layers and connects"
+  },
+  "reference/diagnostics/e10-1": {
+   "desc": "Diagnostics E1001 to E1041, reported when a value's type does not fit where it is used: assignment, return, operators, unpacking, iteration, calls, fields and indexing.",
+   "headings": [
+    "# E1001 to E1041: values and their types",
+    "## E1001",
+    "## E1002",
+    "## E1003",
+    "## E1004",
+    "## E1005",
+    "## E1010",
+    "## E1020",
+    "## E1021",
+    "## E1022",
+    "## E1023",
+    "## E1030",
+    "## E1036",
+    "## E1040",
+    "## E1041"
+   ],
+   "sha": "865f3c2f7a",
+   "title": "E1001 to E1041: values and their types"
+  },
+  "reference/diagnostics/e10-2": {
+   "desc": "Diagnostics E1050 to E1098, reported for calls whose arguments do not bind to the parameters, and for raise, with, yield, visit and connect statements given the wrong kind of value.",
+   "headings": [
+    "# E1050 to E1098: calls and statements",
+    "## E1050",
+    "## E1051",
+    "## E1052",
+    "## E1053",
+    "## E1054",
+    "## E1056",
+    "## E1057",
+    "## E1090",
+    "## E1091",
+    "## E1093",
+    "## E1094",
+    "## E1096",
+    "## E1097",
+    "## E1098"
+   ],
+   "sha": "82c0ea30b3",
+   "title": "E1050 to E1098: calls and statements"
+  },
+  "reference/diagnostics/e11-1": {
+   "desc": "Diagnostics E1110 to E1147, reported for binary operators, spawn, ability triggers, lambda parameters, number ranges and mixes, for imports and a connect against an edge's endpoints, and for the wires",
+   "headings": [
+    "# E1110 to E1147: operators, walkers, numbers and imports",
+    "## E1110",
+    "## E1111",
+    "## E1114",
+    "## E1115",
+    "## E1116",
+    "## E1117",
+    "## E1119",
+    "## E1126",
+    "## E1128",
+    "## E1134",
+    "## E1136",
+    "## E1141",
+    "## E1142",
+    "## E1143",
+    "## E1144",
+    "## E1145",
+    "## E1146",
+    "## E1147"
+   ],
+   "sha": "a234dd1d86",
+   "title": "E1110 to E1147: operators, walkers, numbers and imports"
+  },
+  "reference/diagnostics/e11-2": {
+   "desc": "Diagnostics E1150 to E1170, reported for C records, pointers and functions bound with import from c, borrowed scalar parameters, exception causes and malformed type expressions.",
+   "headings": [
+    "# E1150 to E1170: C data and type expressions",
+    "## E1150",
+    "## E1151",
+    "## E1152",
+    "## E1153",
+    "## E1154",
+    "## E1155",
+    "## E1157",
+    "## E1158",
+    "## E1159",
+    "## E1161",
+    "## E1163",
+    "## E1164",
+    "## E1165",
+    "## E1166",
+    "## E1167",
+    "## E1168",
+    "## E1169",
+    "## E1170"
+   ],
+   "sha": "6de43557db",
+   "title": "E1150 to E1170: C data and type expressions"
+  },
+  "reference/diagnostics/e11-3": {
+   "desc": "Diagnostics E1173 to E1199, reported for expressions with no value, tuple indexes, dict unpacking, edge references, isinstance, hashing, a crossing naming a type its caller is not wired, assignment ta",
+   "headings": [
+    "# E1173 to E1199: expressions, edge references and assignment",
+    "## E1173",
+    "## E1174",
+    "## E1175",
+    "## E1176",
+    "## E1177",
+    "## E1178",
+    "## E1179",
+    "## E1180",
+    "## E1181",
+    "## E1182",
+    "## E1190",
+    "## E1191",
+    "## E1194",
+    "## E1195",
+    "## E1196",
+    "## E1197",
+    "## E1199"
+   ],
+   "sha": "b91a93b62f",
+   "title": "E1173 to E1199: expressions, edge references and assignment"
+  },
+  "reference/diagnostics/e12-1": {
+   "desc": "Diagnostics E1200 to E1209, for special methods of the wrong shape, yield, casts, class patterns, except clauses, keyword arguments, wait and properties.",
+   "headings": [
+    "# E1200-E1209: special methods, casts and patterns",
+    "## E1200",
+    "## E1201",
+    "## E1202",
+    "## E1203",
+    "## E1204",
+    "## E1205",
+    "## E1206",
+    "## E1207",
+    "## E1208",
+    "## E1209"
+   ],
+   "sha": "f76115878d",
+   "title": "E1200-E1209: special methods, casts and patterns"
+  },
+  "reference/diagnostics/e12-2": {
+   "desc": "Diagnostics E1210 to E1228, for calls across spaces, a JS space's ui plugin, what a component's body may hold under it, and pages.",
+   "headings": [
+    "# E1210-E1228: spaces, UI plugins and pages",
+    "## E1210",
+    "## E1211",
+    "## E1212",
+    "## E1214",
+    "## E1215",
+    "## E1216",
+    "## E1217",
+    "## E1218",
+    "## E1219",
+    "## E1220",
+    "## E1221",
+    "## E1222",
+    "## E1223",
+    "## E1224",
+    "## E1225",
+    "## E1226",
+    "## E1227",
+    "## E1228"
+   ],
+   "sha": "68f1d26b5f",
+   "title": "E1210-E1228: spaces, UI plugins and pages"
+  },
+  "reference/diagnostics/e12-3": {
+   "desc": "Diagnostics E1229 to E1248, for specializations that cannot be made, fields a subclass redeclares or leaves unset, tensor types and compile-time reflection.",
+   "headings": [
+    "# E1229-E1248: specialization, fields, tensors and reflection",
+    "## E1229",
+    "## E1230",
+    "## E1231",
+    "## E1233",
+    "## E1234",
+    "## E1235",
+    "## E1239",
+    "## E1240",
+    "## E1241",
+    "## E1242",
+    "## E1243",
+    "## E1244",
+    "## E1245",
+    "## E1247",
+    "## E1248"
+   ],
+   "sha": "2f3ad5a0fe",
+   "title": "E1229-E1248: specialization, fields, tensors and reflection"
+  },
+  "reference/diagnostics/e12-4": {
+   "desc": "Diagnostics E1263 to E1289, for an archwire line that is not built yet, the rules of graph spaces, typed reports, coroutines let go, pages under a ui plugin with no file routes, interfaces and where c",
+   "headings": [
+    "# E1263-E1289: archwire rules, reports, coroutines, interfaces, npm trees and phone apps",
+    "## E1263",
+    "## E1264",
+    "## E1270",
+    "## E1271",
+    "## E1272",
+    "## E1273",
+    "## E1274",
+    "## E1275",
+    "## E1276",
+    "## E1277",
+    "## E1278",
+    "## E1279",
+    "## E1280",
+    "## E1281",
+    "## E1282",
+    "## E1283",
+    "## E1284",
+    "## E1285",
+    "## E1286",
+    "## E1287",
+    "## E1288",
+    "## E1289"
+   ],
+   "sha": "f369c3487b",
+   "title": "E1263-E1289: archwire rules, reports, coroutines, interfaces, npm trees and phone apps"
+  },
+  "reference/diagnostics/e13-1": {
+   "desc": "Diagnostics E1301 to E1311, for values used after a move, borrows that conflict or outlive their owner, linear values never consumed, region escapes, values that cannot cross to another thread, and im",
+   "headings": [
+    "# E1301-E1311: moves, borrows, regions and imm",
+    "## E1301",
+    "## E1302",
+    "## E1303",
+    "## E1304",
+    "## E1305",
+    "## E1306",
+    "## E1307",
+    "## E1308",
+    "## E1309",
+    "## E1311"
+   ],
+   "sha": "a319651bf4",
+   "title": "E1301-E1311: moves, borrows, regions and imm"
+  },
+  "reference/diagnostics/e13-2": {
+   "desc": "Diagnostics E1313 to E1330, for what a parallel flow for allows, region partitions, views, moving out of owned fields and elements, writes through shared borrows, take() and swap() places, and mutable",
+   "headings": [
+    "# E1313-E1330: parallel loops, views and borrowed places",
+    "## E1313",
+    "## E1314",
+    "## E1315",
+    "## E1316",
+    "## E1317",
+    "## E1318",
+    "## E1319",
+    "## E1320",
+    "## E1321",
+    "## E1322",
+    "## E1323",
+    "## E1328",
+    "## E1330"
+   ],
+   "sha": "ddfacd3c05",
+   "title": "E1313-E1330: parallel loops, views and borrowed places"
+  },
+  "reference/diagnostics/e14-1": {
+   "desc": "Diagnostics E1401 to E1421, the nogc ownership contract and what kernels, vectors and arrays are made of.",
+   "headings": [
+    "# E1401 to E1421: the ownership contract, kernels, vectors and arrays",
+    "## E1401",
+    "## E1402",
+    "## E1403",
+    "## E1404",
+    "## E1405",
+    "## E1406",
+    "## E1407",
+    "## E1409",
+    "## E1410",
+    "## E1411",
+    "## E1412",
+    "## E1413",
+    "## E1415",
+    "## E1418",
+    "## E1419",
+    "## E1420",
+    "## E1421"
+   ],
+   "sha": "62ab8f5621",
+   "title": "E1401 to E1421: the ownership contract, kernels, vectors and arrays"
+  },
+  "reference/diagnostics/e14-2": {
+   "desc": "Diagnostics E1431 to E1467, math on narrow floats, vector bit casts, tensor views, a local's one type and access to C memory.",
+   "headings": [
+    "# E1431 to E1467: math forms, tensor views, a local's type and pointer access",
+    "## E1431",
+    "## E1445",
+    "## E1446",
+    "## E1447",
+    "## E1448",
+    "## E1449",
+    "## E1450",
+    "## E1451",
+    "## E1452",
+    "## E1453",
+    "## E1454",
+    "## E1465",
+    "## E1466",
+    "## E1467"
+   ],
+   "sha": "08adccc3f0",
+   "title": "E1431 to E1467: math forms, tensor views, a local's type and pointer access"
+  },
+  "reference/diagnostics/e14-3": {
+   "desc": "Diagnostics E1475 to E1484, the small float formats, compile-time parameters, and interfaces as types.",
+   "headings": [
+    "# E1475 to E1484: float formats, compile-time parameters and interfaces",
+    "## E1475",
+    "## E1476",
+    "## E1477",
+    "## E1478",
+    "## E1479",
+    "## E1480",
+    "## E1481",
+    "## E1482",
+    "## E1483",
+    "## E1484"
+   ],
+   "sha": "bda91b34ae",
+   "title": "E1475 to E1484: float formats, compile-time parameters and interfaces"
+  },
+  "reference/diagnostics/e14-4": {
+   "desc": "Diagnostics E1490 to E1496, decorators that are not compile-time functions and facts recorded where they do not hold.",
+   "headings": [
+    "# E1490 to E1496: decorators",
+    "## E1490",
+    "## E1491",
+    "## E1492",
+    "## E1493",
+    "## E1494",
+    "## E1495",
+    "## E1496"
+   ],
+   "sha": "be5603415b",
+   "title": "E1490 to E1496: decorators"
+  },
+  "reference/diagnostics/e15-1": {
+   "desc": "Diagnostics E1500 to E1521, a struct used as if it were an object.",
+   "headings": [
+    "# E1500 to E1521: structs",
+    "## E1500",
+    "## E1501",
+    "## E1502",
+    "## E1503",
+    "## E1504",
+    "## E1505",
+    "## E1506",
+    "## E1507",
+    "## E1521"
+   ],
+   "sha": "13b32d203c",
+   "title": "E1500 to E1521: structs"
+  },
+  "reference/diagnostics/e15-2": {
+   "desc": "Diagnostics E1540 to E1576, code that needs what its place does not provide, Shared classes, compile-time questions asked of the wrong thing, an ability where no walker ever is, a `visit ... by` with ",
+   "headings": [
+    "# E1540 to E1576: places, Shared, compile-time type functions, abilities that never run, a choice with no nodes, an undeclared import, and a C module wired whole",
+    "## E1540",
+    "## E1541",
+    "## E1560",
+    "## E1561",
+    "## E1562",
+    "## E1570",
+    "## E1572",
+    "## E1573",
+    "## E1574",
+    "## E1575",
+    "## E1576"
+   ],
+   "sha": "e11b5f260a",
+   "title": "E1540 to E1576: places, Shared, compile-time type functions, abilities that never run, a choice with no nodes, an undeclared import, and a C module wired whole"
+  },
+  "reference/diagnostics/e20-1": {
+   "desc": "Diagnostics E2009 to E2088, declarations and their impls, unknown names of types, names declared twice, and statements outside the place they belong.",
+   "headings": [
+    "# E2009 to E2088: declarations, impls and misplaced statements",
+    "## E2009",
+    "## E2016",
+    "## E2017",
+    "## E2018",
+    "## E2036",
+    "## E2083",
+    "## E2084",
+    "## E2085",
+    "## E2086",
+    "## E2087",
+    "## E2088"
+   ],
+   "sha": "0297ae7d85",
+   "title": "E2009 to E2088: declarations, impls and misplaced statements"
+  },
+  "reference/diagnostics/e20-2": {
+   "desc": "Diagnostics E2089 to E2099, an archwire.jac that holds more than wiring, wires and imports its edge rules do not admit, and wires and layers that name nothing.",
+   "headings": [
+    "# E2089 to E2099: archwire.jac and its edge rules",
+    "## E2089",
+    "## E2090",
+    "## E2091",
+    "## E2092",
+    "## E2093",
+    "## E2094",
+    "## E2097",
+    "## E2098",
+    "## E2099"
+   ],
+   "sha": "e17c5a8818",
+   "title": "E2089 to E2099: archwire.jac and its edge rules"
+  },
+  "reference/diagnostics/e21-1": {
+   "desc": "Diagnostics E2101 to E2118, what an archetype derives from, what an edge connects, names that exist only in some places, and a global with nothing to type it.",
+   "headings": [
+    "# E2101 to E2118: bases, edge endpoints and special names",
+    "## E2101",
+    "## E2102",
+    "## E2103",
+    "## E2105",
+    "## E2106",
+    "## E2111",
+    "## E2118"
+   ],
+   "sha": "3d9ba6885e",
+   "title": "E2101 to E2118: bases, edge endpoints and special names"
+  },
+  "reference/diagnostics/e21-2": {
+   "desc": "Diagnostics E2119 to E2200, a zero range step, a bare raise or super where they mean nothing, the rules of async functions, what an override keeps of its base method, a visit after a walk is over, an ",
+   "headings": [
+    "# E2119 to E2200: statements, async functions, overrides, walks, compile-time names, sems and initialization order",
+    "## E2119",
+    "## E2125",
+    "## E2127",
+    "## E2191",
+    "## E2192",
+    "## E2193",
+    "## E2194",
+    "## E2195",
+    "## E2196",
+    "## E2197",
+    "## E2198",
+    "## E2199",
+    "## E2200"
+   ],
+   "sha": "25670ce6fb",
+   "title": "E2119 to E2200: statements, async functions, overrides, walks, compile-time names, sems and initialization order"
+  },
+  "reference/diagnostics/e22": {
+   "desc": "Diagnostics E2201 to E2213, an archwire.jac with no layers, a module in no layer or in two, a layer that holds nothing or holds layers and modules both, layers that take from each other, an edge rule ",
+   "headings": [
+    "# E2201 to E2213: layers, and what an edge rule says",
+    "## E2201",
+    "## E2202",
+    "## E2203",
+    "## E2204",
+    "## E2205",
+    "## E2206",
+    "## E2207",
+    "## E2208",
+    "## E2209",
+    "## E2210",
+    "## E2211",
+    "## E2212",
+    "## E2213"
+   ],
+   "sha": "5573596334",
+   "title": "E2201 to E2213: layers, and what an edge rule says"
+  },
+  "reference/diagnostics/e22-2": {
+   "desc": "Diagnostics E2214 to E2225, for a project's plugins and libraries, and two files of a project under one module name - a plugin jac.toml names that there is none of, one bound to an abstraction it does",
+   "headings": [
+    "# E2214 to E2225: plugins, libraries, jobs, module names and `pass`",
+    "## E2214",
+    "## E2215",
+    "## E2216",
+    "## E2217",
+    "## E2218",
+    "## E2219",
+    "## E2220",
+    "## E2221",
+    "## E2222",
+    "## E2223",
+    "## E2224",
+    "## E2225"
+   ],
+   "sha": "0390f0be1a",
+   "title": "E2214 to E2225: plugins, libraries, jobs, module names and `pass`"
+  },
+  "reference/diagnostics/e22-3": {
+   "desc": "Diagnostics E2226 to E2234, for what jac.toml says of a package and its packages, and a project with no archwire.jac - the two tables a package's packages were once declared in, a plugin a project dec",
+   "headings": [
+    "# E2226 on: a package's `[packages]`, its version, what it was written for, and a project's archwire",
+    "## E2226",
+    "## E2227",
+    "## E2228",
+    "## E2229",
+    "## E2230",
+    "## E2231",
+    "## E2232",
+    "## E2233",
+    "## E2234"
+   ],
+   "sha": "330e066276",
+   "title": "E2226 on: a package's `[packages]`, its version, what it was written for, and a project's archwire"
+  },
+  "reference/diagnostics/e30": {
+   "desc": "Diagnostics E3012 and E3057, the lint errors about a call of print in a project that forbids it and a rule name in jac.toml that is no rule.",
+   "headings": [
+    "# E30xx: lint",
+    "## E3012",
+    "## E3057"
+   ],
+   "sha": "47999ec923",
+   "title": "E30xx: lint"
+  },
+  "reference/diagnostics/e40": {
+   "desc": "Diagnostics E4001 to E4005, the refusals of neojac port - a construct outside a language's mapping, a C file its module still calls, an output that is already there, a file that is no source, and a co",
+   "headings": [
+    "# E40xx: port",
+    "## E4001",
+    "## E4002",
+    "## E4003",
+    "## E4004",
+    "## E4005"
+   ],
+   "sha": "bc231d0cdc",
+   "title": "E40xx: port"
+  },
+  "reference/diagnostics/e50": {
+   "desc": "Diagnostics E5030 to E5095, refusals of base lists with no method resolution order, constructs neojac does not build yet, malformed filters and invalid intrinsic calls.",
+   "headings": [
+    "# E50xx: refusals",
+    "## E5030",
+    "## E5090",
+    "## E5094",
+    "## E5095"
+   ],
+   "sha": "14173e3cba",
+   "title": "E50xx: refusals"
+  },
+  "reference/diagnostics/e51": {
+   "desc": "Diagnostics E5114 to E5166, refusals of tail calls and run-time names, of C and Rust modules that do not build or bind, of Python modules the native library leaves out, of what build and run are given",
+   "headings": [
+    "# E5114 to E5166: tail calls, C and Rust modules, the native library, programs, manifests and installed packages",
+    "## E5114",
+    "## E5122",
+    "## E5131",
+    "## E5132",
+    "## E5133",
+    "## E5134",
+    "## E5135",
+    "## E5136",
+    "## E5137",
+    "## E5138",
+    "## E5139",
+    "## E5140",
+    "## E5141",
+    "## E5142",
+    "## E5143",
+    "## E5144",
+    "## E5145",
+    "## E5146",
+    "## E5147",
+    "## E5148",
+    "## E5149",
+    "## E5150",
+    "## E5151",
+    "## E5152",
+    "## E5153",
+    "## E5154",
+    "## E5155",
+    "## E5156",
+    "## E5157",
+    "## E5158",
+    "## E5159",
+    "## E5160",
+    "## E5161",
+    "## E5162",
+    "## E5163",
+    "## E5164",
+    "## E5165",
+    "## E5166"
+   ],
+   "sha": "c3ae9709e8",
+   "title": "E5114 to E5166: tail calls, C and Rust modules, the native library, programs, manifests and installed packages"
+  },
+  "reference/diagnostics/w00-w20": {
+   "desc": "Diagnostics W0060, W1051, W1100 and W2001, a stray string, which is a warning, and a value whose type cannot be inferred, a module that cannot be found and an unknown name, which the reference design ",
+   "headings": [
+    "# W0060 to W2001: stray strings, inference, modules and names",
+    "## W0060",
+    "## W1051",
+    "## W1100",
+    "## W2001"
+   ],
+   "sha": "9bfb297cf7",
+   "title": "W0060 to W2001: stray strings, inference, modules and names"
+  },
+  "reference/diagnostics/w30-1": {
+   "desc": "Diagnostics W3001 to W3013, Python's and the reference design's second spellings that neojac refuses, and the combine-has, combine-glob and simplify-ternary lint rules.",
+   "headings": [
+    "# W3001 to W3013: one spelling for each form",
+    "## W3001",
+    "## W3002",
+    "## W3003",
+    "## W3004",
+    "## W3005",
+    "## W3007",
+    "## W3008",
+    "## W3009",
+    "## W3010",
+    "## W3013"
+   ],
+   "sha": "0ec1622efb",
+   "title": "W3001 to W3013: one spelling for each form"
+  },
+  "reference/diagnostics/w30-2": {
+   "desc": "Diagnostics W3021 to W3056, the lint rules a project selects in jac.toml, probable mistakes neojac refuses, and Python's property and getattr spellings.",
+   "headings": [
+    "# W3021 to W3056: lint rules and probable mistakes",
+    "## W3021",
+    "## W3022",
+    "## W3023",
+    "## W3024",
+    "## W3025",
+    "## W3030",
+    "## W3035",
+    "## W3037",
+    "## W3039",
+    "## W3040",
+    "## W3043",
+    "## W3050",
+    "## W3051",
+    "## W3055",
+    "## W3056"
+   ],
+   "sha": "305ca921a6",
+   "title": "W3021 to W3056: lint rules and probable mistakes"
+  },
+  "reference/diagnostics/w50": {
+   "desc": "Diagnostic W5021, a C library imported for a target platform that does not have it.",
+   "headings": [
+    "# W5021: a C library the target does not have",
+    "## W5021"
+   ],
+   "sha": "11679dac57",
+   "title": "W5021: a C library the target does not have"
+  },
+  "reference/environment": {
+   "desc": "Every environment variable neojac reads, sets for the programs it runs, or that a program it built reads - NEOJAC_*, the names an app may not take, color and terminal variables, SDKROOT and the instal",
+   "headings": [
+    "# Environment variables",
+    "## Read by neojac",
+    "## Set by neojac for what it runs",
+    "## Names an app may not take",
+    "## Read by a program neojac built",
+    "## Read by the installer"
+   ],
+   "sha": "8a7a7b3e9f",
+   "title": "Environment variables"
+  },
+  "reference/grammar": {
+   "desc": "The grammar of Jac, every rule, as neojac's parser accepts it.",
+   "headings": [
+    "# Grammar"
+   ],
+   "sha": "29d8c45e5a",
+   "title": "Grammar"
+  },
+  "reference/jac-toml": {
+   "desc": "Every jac.toml key neojac reads, table by table - project, memory, check.lint, check, fmt, test, dependencies.pypi, npm, cargo, c, packages, an abstraction's own declaration, an abstraction's binding,",
+   "headings": [
+    "# jac.toml",
+    "## [project]",
+    "## [memory]",
+    "## [check.lint]",
+    "## [check]",
+    "## [fmt]",
+    "## [test]",
+    "## [dependencies.pypi]",
+    "## [npm.\\<tree\\>]",
+    "## [cargo.\"\\<directory\\>\"] and [c.\"\\<directory\\>\"]",
+    "## [packages]",
+    "## [tool.\\<name\\>]",
+    "## [abstraction], an abstraction's own",
+    "## [\\<abstraction\\>]",
+    "## [spaces.\\<space\\>]",
+    "## [apps.\\<app\\>]",
+    "## [android]",
+    "## Other files",
+    "## What goes wrong"
+   ],
+   "sha": "756ee7a311",
+   "title": "jac.toml"
+  },
+  "skills/building-an-app/SKILL": {
+   "desc": "Use when creating or changing a neojac app made of spaces - an archwire.jac with graph spaces, a server whose functions and walkers are HTTP endpoints, a command-line app that calls it, neojac run, th",
+   "headings": [
+    "# Building an app from spaces",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "7adfd396f2",
+   "title": "Building an app from spaces"
+  },
+  "skills/kernels-and-tensors/SKILL": {
+   "desc": "Use when writing numeric, data-parallel or GPU code in Jac - tensors and views from the accel module, a kernel launched with kernel(f).run, a flow for over tensors, SIMD vectors, sized number types (f",
+   "headings": [
+    "# Kernels and tensors",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "44f2f1a346",
+   "title": "Kernels and tensors"
+  },
+  "skills/language-models-and-agents/SKILL": {
+   "desc": "Use when a program calls a language model (an LLM) - a function a model answers with a typed value, an AI agent whose tools are the program's own functions, a chat that streams its answer to a page or",
+   "headings": [
+    "# Language models and agents",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "cd29968e12",
+   "title": "Language models and agents"
+  },
+  "skills/memory-and-ownership/SKILL": {
+   "desc": "Use when choosing how a native Jac program manages memory (the managed, rc or nogc profile), when writing code with own, &, &mut, imm or lin, regions, or jac.toml's [memory] enforce, and when fixing o",
+   "headings": [
+    "# Memory profiles and ownership",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "6172315e67",
+   "title": "Memory profiles and ownership"
+  },
+  "skills/modelling-with-graphs/SKILL": {
+   "desc": "Use when designing or changing a Jac program whose data is things joined by relationships (people and teams, tasks and dependencies, pages and links, syntax trees): choosing between a graph and plain ",
+   "headings": [
+    "# Modelling with graphs",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## The rules that matter in practice",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "8a443fcc15",
+   "title": "Modelling with graphs"
+  },
+  "skills/pages-and-components/SKILL": {
+   "desc": "Use when adding web pages, a UI or a front end to a neojac app - a browser space with pages/ routes, components in JSX, state and effects, calling the server from a page, npm packages for the page, ch",
+   "headings": [
+    "# Pages and components",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "3f0a9ff196",
+   "title": "Pages and components"
+  },
+  "skills/porting-from-python/SKILL": {
+   "desc": "Use when translating a Python module or script to Jac for neojac, or rewriting Python code as Jac: the mechanical rewrites, typing what Python left untyped, native standard library versus a dependency",
+   "headings": [
+    "# Porting Python to Jac",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "### 1. Decide where each import comes from",
+    "### 2. Rewrite the forms",
+    "### 3. Type what Python left untyped",
+    "### 4. Replace what Jac refuses",
+    "### 5. Check, build and compare",
+    "## A port, start to finish",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "158ffbcef7",
+   "title": "Porting Python to Jac"
+  },
+  "skills/porting-from-the-reference-design/SKILL": {
+   "desc": "Use when moving a program written for the reference design (jaclang, its `jac run`) to neojac, or when Jac code from the reference design's documentation or examples does not compile with neojac: the ",
+   "headings": [
+    "# Porting a reference-design program to neojac",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## Breaks that need a hand edit",
+    "## Changed silently",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "086958a949",
+   "title": "Porting a reference-design program to neojac"
+  },
+  "skills/resolving-diagnostics/SKILL": {
+   "desc": "Use when neojac check, build or test reports an error such as error[E1452] or error[W2001], or a built program stops with a traceback: how to read the diagnostic, look its code up, fix errors in the r",
+   "headings": [
+    "# Resolving neojac diagnostics",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "### 1. Read each diagnostic",
+    "### 2. Look the code up",
+    "### 3. Fix the first error first",
+    "### 4. Expect some codes in pairs",
+    "### 5. A spelling neojac rejects is fixed by the formatter",
+    "### 6. A lint finding",
+    "### 7. An error whose location is not your code",
+    "### 8. A traceback when the program runs",
+    "### 9. When it is neojac's defect",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "3fbd980b6e",
+   "title": "Resolving neojac diagnostics"
+  },
+  "skills/starting-a-project/SKILL": {
+   "desc": "Use when creating a new Jac project or adding structure to a loose .jac file: from an empty directory to a project with jac.toml and archwire.jac, modules with impl and test annexes, lint and format s",
+   "headings": [
+    "# Starting a neojac project",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "### 1. Make the directory and its jac.toml",
+    "### 2. Write a module as declarations, with an impl annex",
+    "### 3. Write the tests in a test annex",
+    "### 4. Write the main module, and wire it to what it uses",
+    "### 5. Ignore what neojac writes",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "5f592860fa",
+   "title": "Starting a neojac project"
+  },
+  "skills/testing-and-formatting/SKILL": {
+   "desc": "Use when writing or running tests for Jac code, reading a failing neojac test run, formatting Jac source with neojac fmt, or selecting and fixing lint rules in jac.toml: test blocks, neojac test with ",
+   "headings": [
+    "# Testing and formatting",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "### 1. Write test blocks",
+    "### 2. Run the tests of what you changed",
+    "### 3. Format only the files you changed",
+    "### 4. Select lint rules, and satisfy them",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "ad062df109",
+   "title": "Testing and formatting"
+  },
+  "skills/using-c-and-rust/SKILL": {
+   "desc": "Use when Jac code must call C or Rust - binding a system C library (libc, libm, zlib, sqlite3) with import from <lib> { ... } declarations, compiling C source into the program as a C module (cmodule.t",
+   "headings": [
+    "# Calling C and Rust",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "35b8cf24b8",
+   "title": "Calling C and Rust"
+  },
+  "skills/using-npm-packages/SKILL": {
+   "desc": "Use when Jac code needs an npm package or a Node built-in module (lodash, nanoid, date-fns, node:path...), in a native program or in a browser or node space - neojac install --npm, npm trees in jac.to",
+   "headings": [
+    "# Using npm packages",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "3e5e2a7b86",
+   "title": "Using npm packages"
+  },
+  "skills/using-python-packages/SKILL": {
+   "desc": "Use when a native Jac program needs a PyPI package (numpy, tabulate, requests...) or a CPython standard-library module neojac has no native version of (pickle, ast, tokenize...) - neojac install --pyp",
+   "headings": [
+    "# Using Python packages",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "65c4bb17ed",
+   "title": "Using Python packages"
+  },
+  "skills/writing-a-plugin/SKILL": {
+   "desc": "Use when writing or changing a neojac plugin - a package that carries out one of the language's abstractions (store, auth, transport, llm, jobs, schedule, limits, ui, bundler) - deciding between a plu",
+   "headings": [
+    "# Writing a plugin",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "915d92c8ed",
+   "title": "Writing a plugin"
+  },
+  "skills/writing-jac/SKILL": {
+   "desc": "Use when writing or changing Jac code that neojac compiles, in any project or file: the loop of looking up, writing, checking, formatting, building and testing, and the rules that prevent most first-t",
+   "headings": [
+    "# Writing Jac with neojac",
+    "## When to use this",
+    "## Before you start",
+    "## Steps",
+    "## The rules",
+    "## What a correct result looks like",
+    "## Mistakes to expect",
+    "## Where to look things up"
+   ],
+   "sha": "537ecbeb36",
+   "title": "Writing Jac with neojac"
+  },
+  "start/coming-from-python": {
+   "desc": "What a Python programmer gets wrong in Jac - Python's forms beside Jac's with the code each old form gets, then the syntax, typing and semantics that differ, what Python has that Jac spells otherwise,",
+   "headings": [
+    "# Coming from Python",
+    "## Python's forms and Jac's",
+    "## Syntax",
+    "## Types",
+    "## Semantics that differ",
+    "### Integers are 64 bits",
+    "### Defaults, closures, equality, scope",
+    "### Other differences",
+    "## What Python has that Jac spells otherwise",
+    "## The standard library",
+    "## Where to go next"
+   ],
+   "sha": "7daa348ca5",
+   "title": "Coming from Python"
+  },
+  "start/coming-from-the-reference-design": {
+   "desc": "Where neojac breaks from the reference design - every old form with its neojac form and the code it gets, what carries over unchanged, what the reference design has that neojac does not, and how to po",
+   "headings": [
+    "# Coming from the reference design",
+    "## What carries over",
+    "## Spellings: one for each form",
+    "## Forms neojac refuses",
+    "## Checks the reference design does not make, and warnings that are errors here",
+    "## Same code, another meaning",
+    "## What the reference design has that neojac does not",
+    "## Porting a program"
+   ],
+   "sha": "198c2d6976",
+   "title": "Coming from the reference design"
+  },
+  "start/first-program": {
+   "desc": "Write, check, build and run a first Jac program, then one with a node, an edge and a walker, and read a diagnostic and look its code up.",
+   "headings": [
+    "# A first program",
+    "## Write it",
+    "## Check it",
+    "## Build it and run it",
+    "## A program with a graph",
+    "## Reading a diagnostic",
+    "## Looking a code up",
+    "## Where to go next"
+   ],
+   "sha": "fd77b32c85",
+   "title": "A first program"
+  },
+  "start/index": {
+   "desc": "What neojac is, what one download contains, the platforms it runs on and builds for, and where to go next.",
+   "headings": [
+    "# What neojac is",
+    "## One command",
+    "## The documentation is in neojac",
+    "## What one download contains",
+    "## Platforms",
+    "## Where to go next"
+   ],
+   "sha": "875952d9b3",
+   "title": "What neojac is"
+  },
+  "start/install": {
+   "desc": "Installing a neojac release with the installer, its options, where it puts things, checking that it works, and uninstalling.",
+   "headings": [
+    "# Install",
+    "## What the installer does",
+    "## Options",
+    "## Where things are",
+    "## Uninstalling",
+    "## Platforms the installer does not cover",
+    "## What goes wrong"
+   ],
+   "sha": "c1f4bf5337",
+   "title": "Install"
+  },
+  "start/primer": {
+   "desc": "The whole Jac language in one page, in the order a program is built, each construct in a small program that runs, with the command that prints the detail of each; read it first.",
+   "headings": [
+    "# The language in one page",
+    "## A module",
+    "## Variables and types",
+    "## Numbers, strings and collections",
+    "## Control flow",
+    "## Functions",
+    "## Objects: `obj`, `has` and methods",
+    "## Declarations and `impl`",
+    "## Enums",
+    "## Exceptions",
+    "## Object-spatial programming",
+    "### Nodes, edges and connecting",
+    "### Walkers, `spawn` and `visit`",
+    "## Imports and the standard library",
+    "## Functions a language model answers: `by` and `sem`",
+    "## Tests",
+    "## What to read next",
+    "## The working loop"
+   ],
+   "sha": "bf6617ff7f",
+   "title": "The language in one page"
+  },
+  "toolchain/arch": {
+   "desc": "neojac arch, a project's architecture drawn from its archwire.jac - the layers, one layer or module opened, the spaces under each profile; a page that follows the project as it is edited, and the pict",
+   "headings": [
+    "# arch",
+    "## What is drawn",
+    "## What it takes",
+    "## The whole project is checked",
+    "## The viewer",
+    "## For editors",
+    "## What the picture does not show"
+   ],
+   "sha": "473b59dc7e",
+   "title": "arch"
+  },
+  "toolchain/browse": {
+   "desc": "neojac browse, a browser driven from the command line - sessions, the browser neojac fetches and the ones it can be given, snapshots and refs, acting on elements, waiting, tabs, frames and dialogs, ca",
+   "headings": [
+    "# browse",
+    "## A session",
+    "## The browser",
+    "## Snapshots and refs",
+    "## Elements",
+    "## Acting",
+    "### Canvas and WebAssembly apps",
+    "## Reading",
+    "## Waiting",
+    "## Tabs, frames and dialogs",
+    "## What the page logged",
+    "## Cookies, storage and saved state",
+    "## Errors",
+    "## How a session is held",
+    "## What it leaves out"
+   ],
+   "sha": "6e2194d603",
+   "title": "browse"
+  },
+  "toolchain/build": {
+   "desc": "neojac build for a program, what a program is (a Jac, C, C++, Rust or Python file, or a directory's manifest), every option it takes, what it writes, release builds, cross-compiling to other platforms",
+   "headings": [
+    "# build",
+    "## What a program is",
+    "## What a build does",
+    "## Options",
+    "## What it writes",
+    "## --release",
+    "## --target: building for another platform",
+    "### What a program does on each platform",
+    "### wasm32-wasi",
+    "## --cpu: a newer processor",
+    "### Which loops vectorize",
+    "## Several programs in one executable",
+    "## --lib: a shared library",
+    "## --c-archive: the program's C modules",
+    "## --gui, --monitor, --memory, --emit-ir, --verify-reuse",
+    "## How the runtime is found",
+    "## What goes wrong"
+   ],
+   "sha": "e822dfb977",
+   "title": "build"
+  },
+  "toolchain/cache": {
+   "desc": "The build cache - where it is, what it keeps, its size and what is deleted over it, NEOJAC_CACHE_DIR and NEOJAC_CACHE_SIZE, builds running at once, and exactly when a build or a module is compiled aga",
+   "headings": [
+    "# The build cache",
+    "## Where it is",
+    "## What it keeps",
+    "### Its size, and what is deleted",
+    "## Builds running at once",
+    "## When a build has nothing to do",
+    "### The archwire's record",
+    "## Modules taken from an earlier build",
+    "## The same bytes",
+    "## What goes wrong"
+   ],
+   "sha": "a17a571108",
+   "title": "The build cache"
+  },
+  "toolchain/check": {
+   "desc": "neojac check, what it takes (a program, a project, an app, a space), what it checks, the format of a diagnostic, the order errors are reported in, and checking a project's apps and spaces.",
+   "headings": [
+    "# check",
+    "## Forms and options",
+    "## What it checks",
+    "## The format of a diagnostic",
+    "### Codes",
+    "### Diagnostics as JSON",
+    "## The order errors are reported in",
+    "## Checking a project",
+    "## What goes wrong"
+   ],
+   "sha": "3a42915796",
+   "title": "check"
+  },
+  "toolchain/docs": {
+   "desc": "neojac docs and neojac skills - the map of the pages, a section, a page, what a word names, search, the pages served to a browser with --serve, --json, --path and --check, where the pages are, and lis",
+   "headings": [
+    "# docs and skills",
+    "## The map",
+    "## A section",
+    "## A page or a word",
+    "## Search",
+    "## In a browser",
+    "## --json",
+    "## Where the pages are",
+    "## --check",
+    "### Writing pages",
+    "## Skills",
+    "### skills install",
+    "## What goes wrong"
+   ],
+   "sha": "40ded587b3",
+   "title": "docs and skills"
+  },
+  "toolchain/fmt": {
+   "desc": "neojac fmt, the one layout Jac source is written in, what it keeps and what it changes, --check, --fix, and the [fmt] exclude patterns of jac.toml.",
+   "headings": [
+    "# fmt",
+    "## An example",
+    "## The layout",
+    "### Comments",
+    "### Spacing is the formatter's",
+    "## Which files",
+    "## A file that does not parse",
+    "## --check",
+    "## --fix",
+    "## Exit statuses",
+    "## What goes wrong"
+   ],
+   "sha": "3a145c7c2d",
+   "title": "fmt"
+  },
+  "toolchain/inspect": {
+   "desc": "The inspect commands - neojac parse for syntax errors and syntax trees, neojac grammar for the grammar the parser accepts (and --page for its documentation page), and neojac emit-js and emit-py for th",
+   "headings": [
+    "# Inspect: parse, grammar, emit-js, emit-py",
+    "## parse",
+    "### --tree",
+    "### @list",
+    "## grammar",
+    "## emit-js and emit-py",
+    "### What emit-py writes",
+    "### What emit-js writes",
+    "### --app and --profile",
+    "### What goes wrong"
+   ],
+   "sha": "50bbbeec79",
+   "title": "Inspect: parse, grammar, emit-js, emit-py"
+  },
+  "toolchain/lint": {
+   "desc": "The lint rules a project selects in jac.toml's [check.lint], every rule by name with what it reports and whether neojac fmt --fix applies it, and the spellings and probable mistakes neojac always reje",
+   "headings": [
+    "# Lint rules",
+    "## Selecting rules",
+    "## The rules",
+    "### The style group, in one program",
+    "### What each rule judges",
+    "### Layout policies",
+    "## Spellings neojac always rejects",
+    "## Probable mistakes",
+    "## fmt --fix",
+    "## `neojac precommit`",
+    "## Which files the rules judge"
+   ],
+   "sha": "803b027a4a",
+   "title": "Lint rules"
+  },
+  "toolchain/lsp": {
+   "desc": "neojac lsp, the language server an editor runs - setting an editor up, which program a file is checked in, what the server answers (diagnostics, navigation, hover, completion, rename, formatting, code",
+   "headings": [
+    "# lsp and query",
+    "## Setting an editor up",
+    "## Which program a file is checked in",
+    "## What it answers",
+    "### Architecture",
+    "### Code actions",
+    "## Settings",
+    "## Commands",
+    "## query"
+   ],
+   "sha": "731879b18f",
+   "title": "lsp and query"
+  },
+  "toolchain/package-managers": {
+   "desc": "What neojac reads and checks of a project's Jac packages, for whoever writes a package manager - where an installed package goes, the record beside it, what a package's jac.toml says, versions and req",
+   "headings": [
+    "# Writing a package manager",
+    "## A package",
+    "## Versions and requirements",
+    "## Where a package goes",
+    "### The record",
+    "## What a project asks for",
+    "## jac.lock",
+    "### The order",
+    "## neojac packages --json",
+    "## Format numbers",
+    "## What a user sees"
+   ],
+   "sha": "c345bbce13",
+   "title": "Writing a package manager"
+  },
+  "toolchain/packages": {
+   "desc": "A project's packages and manifests from every ecosystem in jac.toml and jac.lock - Jac packages ([packages]), libraries and plugins alike, by a version, a directory or a repository, the installed pack",
+   "headings": [
+    "# Packages",
+    "## Jac packages",
+    "### Versions",
+    "### Installed packages",
+    "### Fetching and pinning",
+    "### The lock",
+    "### What a project's packages are: neojac packages",
+    "### What a package needs of npm and PyPI",
+    "## npm trees",
+    "### Which tree a space's imports use",
+    "## The `eco/` directory",
+    "## Rust crates and C modules",
+    "## Running npm",
+    "## Taking in a manifest you already have",
+    "## What keeps the two in step",
+    "## What goes wrong"
+   ],
+   "sha": "c4d750af30",
+   "title": "Packages"
+  },
+  "toolchain/port": {
+   "desc": "neojac port, which translates C, C++, Rust, Python, JavaScript and TypeScript source into Jac that behaves as the source does or refuses it - what a path names, where the Jac is written, --check, what",
+   "headings": [
+    "# port",
+    "## A port",
+    "## Same behavior",
+    "## What a path names",
+    "## Where the Jac is written",
+    "## What is refused",
+    "## Reading a mapping"
+   ],
+   "sha": "90efd9b005",
+   "title": "port"
+  },
+  "toolchain/projects": {
+   "desc": "What makes a directory a project (jac.toml and archwire.jac), how its files are laid out (impl and test annexes, variants), the .jac/ and dist/ directories neojac writes, and what neojac shows while i",
+   "headings": [
+    "# Projects",
+    "## The project's root",
+    "## archwire.jac",
+    "### A project whose modules write their own imports",
+    "### What is not the project's source",
+    "## How the files are laid out",
+    "### Impl annexes",
+    "### Test annexes",
+    "### Variants",
+    "## What neojac writes",
+    "## What neojac shows while it works",
+    "### Tools a build runs",
+    "### Color",
+    "### NEOJAC_PROGRESS_TO",
+    "## What goes wrong"
+   ],
+   "sha": "57b8af6fcf",
+   "title": "Projects"
+  },
+  "toolchain/test": {
+   "desc": "neojac test, how it finds test modules, the [test] table of jac.toml, -k, -j and -o, the runners it builds in .jac/test, its output and exit statuses, and running tests as WebAssembly.",
+   "headings": [
+    "# test",
+    "## The shortest example",
+    "## Forms and options",
+    "## Which modules are tested",
+    "## What a run does",
+    "## Reading the output",
+    "### A runner that dies",
+    "## -k: some of the tests",
+    "## -o: one runner, not run",
+    "## Exit statuses",
+    "## --target wasm32-wasi",
+    "## What goes wrong"
+   ],
+   "sha": "64b909de91",
+   "title": "test"
+  }
+ },
+ "plugins": {
+  "The abstractions: auth": {
+   "row": "`auth` | `:protect`, the caller's `root`, a page's `sign_in()` | `auth.contract.Auth` | Project | As the program starts | `accounts`",
+   "sha": "267d3714a2"
+  },
+  "The abstractions: bundler": {
+   "row": "`bundler` | Nothing: a JavaScript space is bundled as it is built | A `[bundler]` table of the plugin's `jac.toml` | Space | As the space is built | The one the space's `ui` plugin names: `vite`, `exp",
+   "sha": "88355bf482"
+  },
+  "The abstractions: jobs": {
+   "row": "`jobs` | `@job`, `flow f(x)`, `wait j` | `jobs.contract.Jobs` | Project | As the program starts | `process_jobs`",
+   "sha": "f9890b649b"
+  },
+  "The abstractions: limits": {
+   "row": "`limits` | `@limit`, `consume_limit` | `limits.contract.Limits` | Project | As the program starts | `memory_limits`",
+   "sha": "8887b5c389"
+  },
+  "The abstractions: llm": {
+   "row": "`llm` | `by llm()` | `llm.contract.Model` | Project | As the program starts | `anthropic`",
+   "sha": "4bb3b2a7cb"
+  },
+  "The abstractions: schedule": {
+   "row": "`schedule` | `@schedule` | `schedule.contract.Scheduler` | Project | As the program starts | `loop_schedule`",
+   "sha": "d03704655c"
+  },
+  "The abstractions: store": {
+   "row": "`store` | `root`, `root.shared`, `++>` | `store.contract.Store` | Space | As the program starts | `sqlite`",
+   "sha": "b87b05095c"
+  },
+  "The abstractions: transport": {
+   "row": "`transport` | A call from outside, and a call to another app | `transport.contract.Transport` | Project | As the program starts | `http`",
+   "sha": "75b21b45a1"
+  },
+  "The abstractions: ui": {
+   "row": "`ui` | A component: `has` in a function, `can with entry`, JSX | A `[ui]` table of the plugin's `jac.toml` | Space | As the space is built | Its host's: `react` in a browser, `react_native` on hermes,",
+   "sha": "2d607f91ce"
+  },
+  "The standard plugins: accounts": {
+   "row": "`accounts` | `auth`: accounts of a username and a password, and their sessions, in a SQLite file; and signing in through GitHub, where the program runs with an OAuth app's ID and secret | `path`, `rou",
+   "sha": "e565d17321"
+  },
+  "The standard plugins: anthropic": {
+   "row": "`anthropic` | `llm`: a model behind Anthropic's Messages API | `model`, `address`, `timeout`, `retries`, and the secret `key` ([By and sem](../language/by-and-sem.md#the-anthropic-plugin))",
+   "sha": "126518eba3"
+  },
+  "The standard plugins: expo": {
+   "row": "`expo` | `bundler`: the project's Expo, which makes a phone app of a hermes space. What `react_native` names | None",
+   "sha": "c57df93409"
+  },
+  "The standard plugins: http": {
+   "row": "`http` | `transport`: requests over HTTP, a call's reply as JSON and a stream's events as they are made, and the server that answers them | None ([Serving a space](server.md#what-the-server-will-and-w",
+   "sha": "3ff0144da7"
+  },
+  "The standard plugins: loop_schedule": {
+   "row": "`loop_schedule` | `schedule`: each scheduled function run by the thread that listens, when it is due | `tick`, how often its clock looks for one that is due, in seconds: `0.25`",
+   "sha": "d5ab17020d"
+  },
+  "The standard plugins: memory_limits": {
+   "row": "`memory_limits` | `limits`: uses counted in the program's memory | `sweep_at`, how many actors' uses are kept before those whose window has passed are let go: `1024`",
+   "sha": "754d7aa632"
+  },
+  "The standard plugins: none": {
+   "row": "`none` | `ui`: no UI library. A node space's standard | None",
+   "sha": "343f93e197"
+  },
+  "The standard plugins: preact": {
+   "row": "`preact` | `ui`: Preact | None",
+   "sha": "3cce000591"
+  },
+  "The standard plugins: process_jobs": {
+   "row": "`process_jobs` | `jobs`: each job in a copy of the program | `dir`, where a job's input and what it says are kept while it runs: `jobs` in the app's data directory",
+   "sha": "5b28403dcb"
+  },
+  "The standard plugins: react": {
+   "row": "`react` | `ui`: React, with React Router's file routes. A browser space's standard | None",
+   "sha": "ba6af6b49f"
+  },
+  "The standard plugins: react_native": {
+   "row": "`react_native` | `ui`: React Native. A hermes space's standard | None",
+   "sha": "4a3c65702c"
+  },
+  "The standard plugins: solid": {
+   "row": "`solid` | `ui`: Solid, whose state is fine-grained | None",
+   "sha": "a9bd9757c5"
+  },
+  "The standard plugins: sqlite": {
+   "row": "`sqlite` | `store`: a space's graph, as rows in a SQLite file, which the programs of one machine may keep together | `path`, the file: `graph.db` in the app's data directory",
+   "sha": "39c7781bd2"
+  },
+  "The standard plugins: vite": {
+   "row": "`vite` | `bundler`: the project's own Vite, run in the space's npm tree. What `react`, `preact` and `solid` name | `config`, the project's Vite configuration, from its root",
+   "sha": "7ed8efbce6"
+  }
+ },
+ "skills": {
+  "building-an-app": "7adfd396f2",
+  "kernels-and-tensors": "44f2f1a346",
+  "language-models-and-agents": "cd29968e12",
+  "memory-and-ownership": "6172315e67",
+  "modelling-with-graphs": "8a443fcc15",
+  "pages-and-components": "3f0a9ff196",
+  "porting-from-python": "158ffbcef7",
+  "porting-from-the-reference-design": "086958a949",
+  "resolving-diagnostics": "3fbd980b6e",
+  "starting-a-project": "5f592860fa",
+  "testing-and-formatting": "ad062df109",
+  "using-c-and-rust": "35b8cf24b8",
+  "using-npm-packages": "3e5e2a7b86",
+  "using-python-packages": "65c4bb17ed",
+  "writing-a-plugin": "915d92c8ed",
+  "writing-jac": "537ecbeb36"
+ },
+ "source": "seed: docs/ of tag v0.4.0 in jaseci-labs/neojac-releases (taken by Claude chat, not from an install)",
+ "taken": "2026-12-01",
+ "version": "0.4.0"
+}

@@ -3,6 +3,18 @@ reference/*
 !reference/PINNED.md
 # generated
 site/
+# tools/bump.py: the cached docs of each version, and what it can write again from the snapshots
+.bump-cache/
+bump/*/diff.json
+bump/*/pages.md
+bump/*/commands.md
+bump/*/diagnostics.md
+bump/*/jac-toml.md
+bump/*/lint.md
+bump/*/env.md
+bump/*/plugins.md
+bump/*/skills.md
+bump/*/page-diffs/
 .jac/
 dist/
 node_modules/

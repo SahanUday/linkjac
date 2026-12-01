@@ -14,7 +14,7 @@ Update the Status column as work moves: `todo`, `doing`, `done`, `blocked`, `ski
 | M5 | Background work | done (judged 2026-11-23, see M5 below) | page snapshot and favicon jobs run and a scheduled job fires |
 | M6 | Sign-in and architecture review | closed with exceptions (judged 2026-12-01, see M6 below) | sign-in and API tokens work through the `auth` plugin; the architecture picture matches the code and no duplicate implementations remain |
 | M7 | Optional extras | done (judged 2026-12-01, see M7 below) | any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions |
-| M8 | Final report | todo | gap list complete and triaged; summary page on the site; team handover |
+| M8 | Living report: the site holds Known deviations, Port usage, Resolved and Upgrades pages, and every number on it can be rebuilt from the repository | todo | `gaps.py site` builds all of them and CI is green |
 
 ## Working rules for slices
 
@@ -323,6 +323,14 @@ Left as they are:
 - Each sign-in adds a session row until it expires; only a holder of the password can add them.
 - The page keeps its session token in `localStorage`, where any script on the page could read it (the runtime's choice: GAP-065). Passwords travel as sent; TLS is the deployment's.
 - A damaged file stops the server from starting.
+
+## Versions
+
+One row per neojac release the project has run on; `/bump-neojac` adds a row. `from` and `to` are the first and last day on it. The version in use is in `NEOJAC_VERSION`.
+
+| neojac | from | to | status | parity | gaps open | resolved | regressions |
+|---|---|---|---|---|---|---|---|
+| 0.4.0 | 2026-11-23 | | in use | original 214/214, port 213/214 (1 expected, GAP-045); guard 46/46 on each; tag suggestions, port only, 15/15 (2026-12-01) | 67 not resolved (34 open, 33 worked-around) | 0 | 0 |
 
 ## Port usage
 
