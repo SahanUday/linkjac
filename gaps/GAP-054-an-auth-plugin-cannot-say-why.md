@@ -34,3 +34,6 @@ The project's transport (`plugins/rest_bridge`) writes linkding's messages: it a
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. stub auth plugin: Rejected raised from caller() answers 500 'the server failed to answer' on :prot and :pub; an unknown token gives 401 'This needs a signed-in caller.' on :prot and 200 on :pub

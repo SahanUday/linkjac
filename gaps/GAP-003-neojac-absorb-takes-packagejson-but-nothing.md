@@ -3,13 +3,14 @@ id: GAP-003
 title: neojac absorb takes package.json but nothing in pyproject.toml or uv.lock
 kind: limitation
 severity: minor
-status: open
+status: resolved
 area: absorb
 milestone: M0
 found: 2026-11-23
 neojac: 0.4.0
 command: neojac absorb --tree linkding-web
 code: 
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -33,3 +34,6 @@ None. Python dependencies are listed by hand with `neojac install --pypi` when n
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: resolved. absorb on a linkding copy took pyproject.toml into [pypi."."] and listed uv.lock's pins as an open item (its archwire fails: GAP-072)

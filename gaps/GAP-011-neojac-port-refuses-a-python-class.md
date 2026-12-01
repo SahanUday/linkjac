@@ -3,13 +3,14 @@ id: GAP-011
 title: neojac port refuses a Python class body that holds assignments (Django models, Meta classes)
 kind: limitation
 severity: major
-status: open
+status: resolved
 area: port
 milestone: M0
 found: 2026-11-23
 neojac: 0.4.0
 command: neojac port --check models_like.py
 code: E4001
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -47,3 +48,6 @@ None for the port. The data model is designed by hand with `root` and `store` in
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: resolved. class_attrs.py ports; models_like.py would port in a project with django installed and the module wired (outside a project it is E1100, django not found)

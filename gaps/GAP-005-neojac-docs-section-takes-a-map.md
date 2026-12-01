@@ -30,3 +30,6 @@ Printed the page and cut the lines with `sed -n`.
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. neojac docs section 'Taking in a repository: neojac absorb' says there is no section; help: section prints a section's pages

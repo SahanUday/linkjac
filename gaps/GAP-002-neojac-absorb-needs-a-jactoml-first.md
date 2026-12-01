@@ -3,13 +3,14 @@ id: GAP-002
 title: neojac absorb needs a jac.toml first; the packages page does not say so
 kind: limitation
 severity: nit
-status: open
+status: resolved
 area: docs
 milestone: M0
 found: 2026-11-23
 neojac: 0.4.0
 command: neojac absorb --tree web
 code: 
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -33,3 +34,6 @@ Wrote a two-line jac.toml in the scratch copy, then ran absorb.
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: resolved. a directory with only package.json: neojac absorb exit 0, wrote jac.toml and archwire.jac; toolchain/packages says absorb makes the file

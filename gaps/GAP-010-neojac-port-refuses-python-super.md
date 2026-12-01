@@ -41,3 +41,6 @@ None needed in M0. The affected units are written by hand in Jac in later milest
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. port super_call.py: E4001 'port does not translate Python's super() yet'

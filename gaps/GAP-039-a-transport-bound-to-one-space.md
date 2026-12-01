@@ -71,3 +71,6 @@ Binding C, and `plugins/rest_bridge` got a client-side `send` (the standard `htt
 
 ## Cause
 Unknown. Guess: a project's `transport` is one choice for all its apps, and a space's binding is only read in some cases.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. scratch project: [spaces.api.transport]=quiet built, and both programs ran the standard http; project [transport]=quiet with [spaces.cli.transport]=http: both ran quiet (its listen and send printed)
