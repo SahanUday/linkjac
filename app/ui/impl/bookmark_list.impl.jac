@@ -1,4 +1,8 @@
-impl BookmarkRow(item: ListedBookmark, on_archive: any, on_remove: any) -> JsxElement {
+impl BookmarkRow(
+    item: ListedBookmark,
+    on_archive: Callable[[int, bool], Coroutine[any, any, None]],
+    on_remove: any,
+) -> JsxElement {
     return <li>
         <a href={item.url}>{item.title or item.url}</a>
         <span>
@@ -10,7 +14,7 @@ impl BookmarkRow(item: ListedBookmark, on_archive: any, on_remove: any) -> JsxEl
         <p>{item.description}</p>
         <a href={"/bookmarks/" + str(item.id) + "/edit"}>Edit</a>
         {" "}
-        <button type="button" onClick={lambda { on_archive(item.id, not item.is_archived); }}>
+        <button type="button" onClick={lambda { on_archive(item.id, not item.is_archived) }}>
             {"Unarchive" if item.is_archived else "Archive"}
         </button>
         {" "}

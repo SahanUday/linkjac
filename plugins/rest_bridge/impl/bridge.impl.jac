@@ -19,21 +19,29 @@ impl Gateway.relay(method: str) {
         reply = detail_reply(401, fault)
             if fault and not is_static(sent.path)
             else rest_reply_from(answer(rest_call_for(sent)));
-    } elif takes_nothing(sent, prefix_now) {
-        reply = detail_reply(404, not_found);
     } else {
         reply = answer(sent);
     }
     self.send_response(reply.status);
-    if reply.body {
+    if reply.body or reply.pieces is not None {
         self.send_header("Content-Type", reply.ctype);
     }
     for (name, value) in reply.headers.items() {
         self.send_header(name, value);
     }
-    self.send_header("Content-Length", str(len(reply.body)));
+    length = len(reply.body) if reply.pieces is None else reply.length;
+    self.send_header("Content-Length", str(length));
     self.end_headers();
-    self.wfile.write(reply.body);
+    if method == "HEAD" {
+        return;
+    }
+    if reply.pieces is None {
+        self.wfile.write(reply.body);
+        return;
+    }
+    for piece in reply.pieces {
+        self.wfile.write(piece);
+    }
 }
 
 impl Gateway.do_GET {
@@ -56,13 +64,11 @@ impl Gateway.do_DELETE {
     self.relay("DELETE");
 }
 
-impl Gateway.log_message(format: str, *args: any) {}
-
-impl takes_nothing(sent: Request, api_prefix: str) -> bool {
-    return sent.method != "GET"
-        and not sent.path.startswith(api_prefix)
-        and not sent.path.startswith("/__jac/");
+impl Gateway.do_HEAD {
+    self.relay("HEAD");
 }
+
+impl Gateway.log_message(format: str, *args: any) {}
 
 impl answer(sent: Request) -> Response {
     handle = handler_now;
@@ -107,10 +113,7 @@ impl rest_call_for(sent: Request) -> Request {
         "query": sent.query,
         "origin": "http://" + sent.headers.get("host", ""),
     };
-    text = body_text(sent.body);
-    if text is not None {
-        arguments["body"] = text;
-    }
+    arguments["body"] = body_text(sent.body);
     carries_token = bool(token_words(sent.headers.get("authorization", "")));
     to_api = not is_static(sent.path);
     return Request(
@@ -185,7 +188,7 @@ impl RestBridge.send(address: str, r: Request, seconds: float) -> Response {
             status=got.status,
             ctype=got.getheader("Content-Type") or "",
             body=got.read(),
-            headers={},
+            headers={name.lower(): value for (name, value) in got.getheaders()},
             events=None,
         );
     } finally {

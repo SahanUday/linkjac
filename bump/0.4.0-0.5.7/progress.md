@@ -8,6 +8,8 @@
 | Batch 3 | 0 | 2 | 8 | 2 | 0 | 12 |
 | **Total** | **18** | **6** | **32** | **9** | **2** | **67** |
 
+After the plugin ports (2026-12-01): GAP-046, GAP-056 and GAP-060 are recorded, so 21 resolved and 3 pending removal (GAP-026, GAP-043, GAP-049).
+
 0 left. Not counted above: GAP-069 to GAP-073, found on 0.5.7 and recorded still open when logged.
 
 ## Plugin family (15 gaps, 2026-12-01)
@@ -24,7 +26,7 @@ Repros run in scratch projects under `timeout`; "docs" means the repro is a read
 | GAP-035 | still-open | run | `allroots()` does not count the test's root |
 | GAP-036 | still-open | run | the runtime prints no `listening on` for a plugin transport |
 | GAP-037 | still-open | docs, 030-033 | no way to extend `http`; a plugin is never imported |
-| GAP-046 | resolved, **not yet recorded** | run | `[auth] registration = false` refuses `register`; no admin way to add an account then, but `JAC_AUTH_REGISTRATION=true` and a restart. The sign-in form was not looked at |
+| GAP-046 | resolved | run | `[auth] registration = false` refuses `register`; no admin way to add an account then, but `JAC_AUTH_REGISTRATION=true` and a restart. The sign-in form was not looked at |
 | GAP-049 | resolved, **not yet recorded** | run | a `File` held by a node was read back after a restart |
 | GAP-050 | changed | run, docs | `accountbook` is documented as extendable; declared by version, by repository and by the documented path from outside neojac's tree, it does not resolve |
 | GAP-051 | still-open | docs | a plugin still cannot reach the graph or the store |
@@ -32,7 +34,7 @@ Repros run in scratch projects under `timeout`; "docs" means the repro is a read
 | GAP-053 | changed | docs | a page can call a plugin action; the reply is still a Session |
 | GAP-059 | needs-human | docs | the repro needs the app; run again after the plugin work |
 
-GAP-046 and GAP-049 are recorded when their workaround is removed (`check` refuses `resolved` with a marker in place).
+GAP-049 is recorded when its workaround is removed (`check` refuses `resolved` with a marker in place).
 
 ## Batch 1 (20 gaps, 2026-12-01)
 
@@ -79,15 +81,30 @@ Port repros ran `--check` and a real port; the ported Jac was not run against th
 | Gap | Outcome | How | Seen |
 |---|---|---|---|
 | GAP-048 | still-open | run | E1146 for a name only a test annex uses |
-| GAP-056 | resolved, **pending removal** | run | `check` runs in a plugin's directory |
+| GAP-056 | resolved | run | `check` runs in a plugin's directory |
 | GAP-058 | changed | run | the library is drawn (as Python, GAP-073); plugins are not |
-| GAP-060 | resolved, **pending removal** | run | `null` is taken for every optional type tried |
+| GAP-060 | resolved | run | `null` is taken for every optional type tried |
 | GAP-061, 062 | still-open | run | hashing 7 to 12 times CPython; `--release` slower |
 | GAP-063 | still-open | run | a blocking `flock` stops all threads |
 | GAP-064 | still-open | run | no test time limit, nothing printed |
 | GAP-065, 066 | still-open | docs | token in `localStorage`; no way to read a setting |
 | GAP-067 | changed | run | memory far lower, but the whole directory cannot be checked (GAP-070) |
 | GAP-068 | still-open | run, docs | `ByError` has no fields |
+
+## Ports and return to baseline (2026-12-01)
+
+| Check | 0.4.0 baseline | 0.5.7 |
+|---|---|---|
+| `neojac check`, app and each package | clean | clean |
+| `neojac test -j 2`, app | 79 passed | 79 passed (before the one UI fix) |
+| `neojac test`, plugins and libraries | not recorded | 31 passed |
+| Parity, original | 214/214 | 214/214 |
+| Parity, port | 213/214 (GAP-045) | 213/214 (GAP-045), after the GAP-074 fix; 211/214 before it |
+| Guard, original / port | 46/46, 46/46 | port 46/46; original not run |
+| Tag suggestions | 15/15 | 15/15 |
+| Persistence | 5/5 | 5/5 |
+
+`rest_bridge`: `transport` interface 2, HEAD answered with its head, its own 404 for non-GET requests removed. `linkauth`: `auth` interface 4, derives `AuthSettings`; `session_seconds` and `registration` are set in `app/jac.toml`; the device and mail steps are refused.
 
 ## Decision on the plugins
 

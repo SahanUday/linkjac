@@ -49,17 +49,6 @@ test "only a token header with no key or with spaces is refused by the bridge" {
     }
 }
 
-test "only a request that is not a GET and outside the API and the runtime takes nothing" {
-    def asked(method: str, path: str) -> bool {
-        return takes_nothing(
-            Request(method=method, path=path, query="", headers={}, body=b"", client=""), "/api/"
-        );
-    }
-    assert asked("POST", "/register") and asked("DELETE", "/bookmarks");
-    assert not asked("GET", "/register");
-    assert not asked("POST", "/api/tags/") and not asked("POST", "/__jac/auth/login");
-}
-
 test "a content length that is not a number announces no body" {
     assert body_length("12") == 12;
     for header in ["", "abc", "1.5", "12abc", "0x10", "-1"] {

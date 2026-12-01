@@ -1,4 +1,6 @@
-glob wrong_sign_in: str = "Your username and password didn't match. Please try again.";
+glob wrong_sign_in: str = "Your username and password didn't match. Please try again.",
+     no_device: str = "This app signs in no program that shows no page.",
+     no_mail: str = "This app mails no links.";
 
 def rejected(why: str) -> Rejected {
     return Rejected(detail=why, retry_after=0);
@@ -73,6 +75,7 @@ impl LinkAuth.asks(headers: dict[str, str]) -> SignIn {
         ],
         redirect="",
         session=None,
+        forgot="",
     );
 }
 
@@ -184,4 +187,40 @@ impl LinkAuth.leave(headers: dict[str, str]) {
             self.ledger.save();
         }
     }
+}
+
+impl LinkAuth.device(client: str) -> DeviceSignIn {
+    raise rejected(no_device);
+}
+
+impl LinkAuth.device_answer(headers: dict[str, str], code: str, allow: bool) {
+    raise rejected(no_device);
+}
+
+impl LinkAuth.device_session(secret: str) -> Session | None {
+    raise rejected(no_device);
+}
+
+impl LinkAuth.checked(user: str) -> bool {
+    return True;
+}
+
+impl LinkAuth.mails -> bool {
+    return False;
+}
+
+impl LinkAuth.mail_check(headers: dict[str, str], address: str) {
+    raise rejected(no_mail);
+}
+
+impl LinkAuth.check(token: str, client: str) {
+    raise rejected(no_mail);
+}
+
+impl LinkAuth.forgot(name: str, client: str) {
+    raise rejected(no_mail);
+}
+
+impl LinkAuth.reset(token: str, password: str, client: str) -> Session {
+    raise rejected(no_mail);
 }

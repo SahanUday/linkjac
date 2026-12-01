@@ -16,12 +16,6 @@ The listening socket this transport took for the program.
 
 One request from a client, passed on and answered.
 
-## takes_nothing
-
-Whether nothing of the app takes this request: not a GET, and neither under the API nor one of the runtime's own paths.
-
-WORKAROUND(GAP-057): the app would answer a POST to a page's path with the page.
-
 ## answer
 
 The app's own handler for a request.
@@ -43,8 +37,6 @@ A body as text, or None when its bytes are not UTF-8: the app says what that mea
 ## rest_call_for
 
 The request for the app's one REST endpoint that stands for `sent`: the guarded one when it carries a token, else the public one.
-
-WORKAROUND(GAP-060): a null argument is refused, so a body that is not text is left out and the endpoint's default says it.
 
 WORKAROUND(GAP-059): only a request marked here lets the auth plugin take an API token.
 

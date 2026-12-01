@@ -6,7 +6,7 @@ Tests of the keyring: sign-in, tokens, sessions and who may make accounts.
 
 ## LinkAuth
 
-WORKAROUND(GAP-034, GAP-046, GAP-050): the standard accounts plugin reads only Bearer, keeps sign-up open and cannot be extended.
+WORKAROUND(GAP-034, GAP-050): the standard accounts plugin reads only Bearer and cannot be extended.
 
 Accounts and API tokens; the first account comes from LD_SUPERUSER_NAME and LD_SUPERUSER_PASSWORD, as linkding's does.
 

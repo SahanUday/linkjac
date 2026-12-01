@@ -25,6 +25,12 @@ obj FakeHost(AuthHost) {
     def consume_limit(scope: str, actor: str, limit: int, seconds: int) -> int {
         return 0;
     }
+
+    def sends_mail -> bool {
+        return False;
+    }
+
+    def send_mail(to: str, subject: str, text: str) {}
 }
 
 def opened(directory: str) -> LinkAuth {
@@ -209,5 +215,24 @@ test "starting rewrites an older file, so that no API key stays readable in it" 
         }
         assert os.stat(path).st_mode & 0o777 == 0o600;
         assert keyring.caller(on_the_api("Token plain-key")) == "root";
+    }
+}
+
+test "no program without a page is signed in and no link is mailed" {
+    with tempfile.TemporaryDirectory() as top {
+        keyring = opened(top);
+        assert not keyring.mails() and keyring.checked("root");
+        refused: list[str] = [];
+        try {
+            keyring.device("here");
+        } except Rejected as e {
+            refused.append(e.detail);
+        }
+        try {
+            keyring.forgot("root", "here");
+        } except Rejected as e {
+            refused.append(e.detail);
+        }
+        assert refused == [no_device, no_mail];
     }
 }

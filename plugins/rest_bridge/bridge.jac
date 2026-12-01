@@ -33,10 +33,11 @@ class Gateway(BaseHTTPRequestHandler) {
 
     def do_DELETE;
 
+    def do_HEAD;
+
     override def log_message(format: str, *args: any);
 }
 
-def takes_nothing(sent: Request, api_prefix: str) -> bool;
 def answer(sent: Request) -> Response;
 def header_fault(header: str) -> str;
 def body_length(header: str) -> int;
