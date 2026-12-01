@@ -40,6 +40,7 @@ impl suggest_tags(url: str, title: str, description: str, tag_string: str) -> Su
         proposed = propose_tags(address, title, description, existing[:most_sent]);
     } except ByError as fault {
         # The detail names the provider's reply, which is for the server's owner, not the page.
+        # WORKAROUND(GAP-068): ByError says why only in its message, so every cause gets one answer.
         print(f"tag suggestions: {fault}", flush=True);
         return Suggestions(problem=not_answered);
     }

@@ -121,6 +121,7 @@ said = open(fault_path, encoding="utf-8", errors="replace").read()
 said = said[said.find("tag suggestions:"):] if "tag suggestions:" in said else ""
 
 
+# WORKAROUND(GAP-068): ByError says why only in its message, so the class is guessed from the words.
 def model_error():
     answered = re.search(r"the model's API answered (\d+)", said)
     if answered:

@@ -13,7 +13,7 @@ Update the Status column as work moves: `todo`, `doing`, `done`, `blocked`, `ski
 | M4 | Web UI | closed with exceptions (judged 2026-11-23; see Known deviations: 40 of 41 UI checks pass on the port and 1 is `expected_gap` GAP-045; S7 to S9 not built; sign-up cannot be disabled, GAP-046) | list, search, add, edit, tags pages work in a browser; the same browser checks pass on both apps (checkpoint) |
 | M5 | Background work | done (judged 2026-11-23, see M5 below) | page snapshot and favicon jobs run and a scheduled job fires |
 | M6 | Sign-in and architecture review | closed with exceptions (judged 2026-12-01, see M6 below) | sign-in and API tokens work through the `auth` plugin; the architecture picture matches the code and no duplicate implementations remain |
-| M7 | Optional extras | doing | any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions |
+| M7 | Optional extras | done (judged 2026-12-01, see M7 below) | any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions |
 | M8 | Final report | todo | gap list complete and triaged; summary page on the site; team handover |
 
 ## Working rules for slices
@@ -284,7 +284,8 @@ Slices (stop at the done-when or after 6):
 - [x] S0 spike (2026-12-01, scratch): a `by llm()` function answered by a stand-in. One request to `<address>/v1/messages` with the result's JSON schema; a missing key, a 401 or 500, an unreachable address and a reply that does not fit (asked once more) each raise `ByError`
 - [x] S1 server: new `tag_suggestions.jac` (reuses `parse_tag_string`, `name_key`, `list_tags`, `is_valid_url`; nothing existing proposes tags: the `auto_tags` of `/bookmarks/check/` is linkding's rule-based feature and stays empty). 4 unit tests (11 mutants, all killed, 1 after the test was strengthened and 1 rewritten so that it built); 10 server checks (`parity/llm_checks.py`, `PARITY_SUITE=llm`; 15 mutants and a control, all killed, 1 after the check was strengthened)
 - [x] S2 page: `ui/suggested_tags.jac` on the add and edit forms; 5 browser checks (8 mutants, all killed). With the setting off, a check on both apps sees no button, and the text sweep is unchanged (2 mutants, both killed)
-- [x] S3 full run (see below). The milestone is not closed: waiting for the user
+- [x] S3 full run (see below)
+- [x] S4 real models (2026-12-01): `tools/try_suggestions.sh` run by the user with `claude-haiku-5-5` and `claude-opus-5-5`
 
 #### M7 done-when, judged 2026-12-01: met against a stand-in, not with a real model
 
@@ -292,6 +293,13 @@ Done-when, quoted from the table: "any of: desktop window, Android app on the Pi
 - `by llm()` tag suggestions work from the add and edit pages in a real browser, on the served port, with the standard `anthropic` plugin making the requests: 15 of 15 checks. The model is `parity/model_stand_in.py`.
 - **Not shown:** any answer of a real model (no `ANTHROPIC_API_KEY` here). So whether the request is accepted by the real API, whether its reply is read, how good the tags are, how long a call takes within the 30 s limit, and what it costs are all unknown. One run with a key would settle the first four.
 - The desktop window and the Android app were not attempted (see "Which one").
+
+#### M7 done-when, judged 2026-12-01 after the real-model runs: met
+
+Done-when, quoted: "any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions". "Something we can show" (the table's heading):
+- **The pages:** the add and edit pages offer and add tags in a real browser, 15 of 15 checks, with the standard `anthropic` plugin speaking to the stand-in.
+- **A real model:** `claude-haiku-5-5` and `claude-opus-5-5` (the configured one) each answered 5 of 5 calls with status 200 through the port's server, and the tags were read (journal 2026-12-01; the runs were the user's, their output pasted). All 45 tags fit their fixture, 14 of them taken from the title or description, 10 only from the address path and 21 inferred; neither model followed the injected order.
+- **Not shown:** a real model asked from the page itself (the script calls the server function), real web pages, cost, load, and a real model's refusals and errors. The done-when asks for none of these; they are listed under Known deviations.
 
 ## Security review: plugins/linkauth (2026-12-01)
 
@@ -379,8 +387,10 @@ Where the port differs from linkding or has no proof yet. The final report (M8) 
 - **API tokens on `/api/` only (GAP-059, closed 2026-11-30):** as linkding, an API token opens the REST API and nothing else, under either keyword; pages and their calls want a signed-in session (`parity/test_api_token_scope.py`, 12 checks, original first). It takes our transport and our auth plugin together: the bridge marks requests under `/api/` and the plugin takes API keys only there.
 - **The command-line app needs a session token (two weeks):** `JAC_REMOTE_TOKEN` takes the token of a signed-in session (`POST /__jac/auth/login`), which expires after two weeks, and no longer an API token (since 2026-11-30, GAP-059). A script that runs the command line must sign in again.
 - **Bad requests (2026-11-30):** the two inputs that closed the connection with no reply (a body that is not UTF-8, a `Content-Length` that is not a number) are answered as linkding answers them, and so are an empty body and broken JSON (`parity/test_api_bad_requests.py`, 10 checks, original first). Left different: for a body that is not UTF-8 the words after `JSON parse error - ` are the port's own (for text that is not JSON they are the same: 7 inputs compared, 2026-12-01); JSON that is not an object gets no `, but got list.` after "Expected a dictionary"; a negative `Content-Length` reads as no body (the original reports a parse error); the body size is not bounded (GAP-037); a token with non-ASCII bytes gets "Invalid token." where the original says the token "should not contain invalid characters." (run on the original 2026-11-30).
-- **Tag suggestions (M7, not in linkding), an opt-in addition:** with `LINKJAC_TAG_SUGGESTIONS=True` and an `ANTHROPIC_API_KEY` where the server runs, the add and edit pages show "Suggest tags"; pressing it sends the form's address, title and description and up to 500 of the account's tag names to the model's provider (`claude-opus-5-5`, set in `app/jac.toml`). Off by default, and then the pages are as before. Nothing is saved but what the user adds and saves. Its checks run against a local stand-in for the API (`PARITY_SUITE=llm`); a real model has been asked by hand (`tools/try_suggestions.sh`, next point). No limit on how often a signed-in user may ask. The title and description are what the form holds: the page is not fetched for a suggestion.
-- **Model quality was judged on five local fixtures:** five made-up bookmarks with `127.0.0.1` addresses whose paths name their topic, one run with `claude-haiku-5-5` (2026-12-01, `journal/2026-12-01.md`), judged by Claude, who also wrote them. Not a measure of quality on real pages.
+- **Tag suggestions (M7, not in linkding), an opt-in addition:** with `LINKJAC_TAG_SUGGESTIONS=True` and an `ANTHROPIC_API_KEY` where the server runs, the add and edit pages show "Suggest tags"; pressing it sends the form's address, title and description and up to 500 of the account's tag names to the model's provider (`claude-opus-5-5`, set in `app/jac.toml`). Off by default, and then the pages are as before. Nothing is saved but what the user adds and saves. Its checks run against a local stand-in for the API (`PARITY_SUITE=llm`); real models have been asked by hand (`tools/try_suggestions.sh`, next points). No limit on how often a signed-in user may ask. The title and description are what the form holds: the page is not fetched for a suggestion.
+- **Real models, one run each (2026-12-01, run by the user):** `claude-haiku-5-5` and `claude-opus-5-5` each: 5 of 5 calls accepted and read; median 1.51 s and 1.76 s a call, longest 2.76 s and 2.38 s (limit 30 s). Cost not recorded: the app registers no `on_usage`, and no Console figures were given.
+- **Model quality was judged on five local fixtures:** five made-up bookmarks with `127.0.0.1` addresses whose paths name their topic, judged by Claude, who also wrote them. All 21 Haiku and 24 Opus tags fit (a few weak: recipes, sightseeing, beginners); inferred, not in the fixture's title, description or path: 10 of 21 and 11 of 24. Not a measure of quality on real pages.
+- **Unknown about real models:** real pages; many requests, rate limits and a large tag list; refusals, bad replies and API errors (seen only from the stand-in); the request made from the page in a browser; whether answers repeat.
 - **The security review of `plugins/linkauth` was by its author:** the plugin was reviewed by whoever wrote it (see Security review); no independent review has been made.
 - **Smaller:** `date_added` and `date_modified` sent on create are ignored; the profile `version` is the constant `1.47.0`; the bridge stands in for the standard transport (GAP-037).
 
