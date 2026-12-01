@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Asks a real model for tag suggestions for five made-up bookmarks, through the port, and stops everything again.
 #
-#   bash tools/try_suggestions.sh
+#   bash tools/try_suggestions.sh [model]       # the model defaults to claude-haiku-5-5
 #
 # Reads ANTHROPIC_API_KEY from ./.env and never prints it. The key is given to the port's server only; requests go to
-# api.anthropic.com. The model is claude-haiku-5-5 (TRY_MODEL names another; app/jac.toml, which is what a deployed
-# server uses, says claude-opus-5-5). Each run costs five model calls, or up to ten if replies have to be asked again.
+# api.anthropic.com. A deployed server asks the model app/jac.toml names (claude-opus-5-5), which this script does
+# not read: to try that one, name it. Each run costs five model calls, or up to ten if replies have to be asked again.
 # Prints one line a bookmark: HTTP status, seconds the call took, the tags offered, and the class of any error.
 # The server's own words on a failed call are not printed; they are kept in ~/.claude-scratch/linkjac/m7-suggest/faults.log.
 #
@@ -16,7 +16,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 source "$root/tools/served_port.sh"
 env_file="$(realpath -m "${TRY_ENV_FILE:-$root/.env}")"
-model="${TRY_MODEL:-claude-haiku-5-5}"
+model="${1:-claude-haiku-5-5}"
 stand_in="${TRY_MODEL_URL:-}"
 port=8020
 fixture_port=9110
@@ -25,6 +25,8 @@ faults="$HOME/.claude-scratch/linkjac/m7-suggest/faults.log"
 die() { echo "try_suggestions: $1" >&2; exit 1; }
 busy() { ss -ltn | grep -q ":$1 "; }
 
+# What was given is not repeated back: it might be a key pasted in the wrong place.
+[ "$#" -le 1 ] && [[ "$model" =~ ^claude-[a-z0-9-]{1,40}$ ]] || die "usage: bash tools/try_suggestions.sh [claude-<model>]"
 [ -f "$env_file" ] || die "no env file at $env_file (one line: ANTHROPIC_API_KEY=...)"
 if [ -n "$stand_in" ]; then # a stand-in is never given the real key
   [[ "$stand_in" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] || die "TRY_MODEL_URL must be http://127.0.0.1:<port>"
