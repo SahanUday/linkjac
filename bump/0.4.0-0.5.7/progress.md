@@ -5,9 +5,10 @@
 | Plugin family | 0 | 2 | 10 | 2 | 1 | 15 |
 | Batch 1 | 11 | 0 | 6 | 3 | 0 | 20 |
 | Batch 2 | 7 | 2 | 8 | 2 | 1 | 20 |
-| **Total** | **18** | **4** | **24** | **7** | **2** | **55** |
+| Batch 3 | 0 | 2 | 8 | 2 | 0 | 12 |
+| **Total** | **18** | **6** | **32** | **9** | **2** | **67** |
 
-12 left. Not counted above: GAP-069 to GAP-072, found on 0.5.7 and recorded still open when logged.
+0 left. Not counted above: GAP-069 to GAP-073, found on 0.5.7 and recorded still open when logged.
 
 ## Plugin family (15 gaps, 2026-12-01)
 
@@ -72,6 +73,21 @@ Port repros ran `--check` and a real port; the ported Jac was not run against th
 | GAP-044 | still-open | run | no parameter before a fixed segment |
 | GAP-045 | changed | run | unknown routes are 404; a missing resource under a route is 200 |
 | GAP-047 | still-open | run | check clean, bundle fails |
+
+## Batch 3 (12 gaps, 2026-12-01)
+
+| Gap | Outcome | How | Seen |
+|---|---|---|---|
+| GAP-048 | still-open | run | E1146 for a name only a test annex uses |
+| GAP-056 | resolved, **pending removal** | run | `check` runs in a plugin's directory |
+| GAP-058 | changed | run | the library is drawn (as Python, GAP-073); plugins are not |
+| GAP-060 | resolved, **pending removal** | run | `null` is taken for every optional type tried |
+| GAP-061, 062 | still-open | run | hashing 7 to 12 times CPython; `--release` slower |
+| GAP-063 | still-open | run | a blocking `flock` stops all threads |
+| GAP-064 | still-open | run | no test time limit, nothing printed |
+| GAP-065, 066 | still-open | docs | token in `localStorage`; no way to read a setting |
+| GAP-067 | changed | run | memory far lower, but the whole directory cannot be checked (GAP-070) |
+| GAP-068 | still-open | run, docs | `ByError` has no fields |
 
 ## Decision on the plugins
 

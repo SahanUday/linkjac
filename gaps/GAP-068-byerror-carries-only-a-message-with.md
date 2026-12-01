@@ -54,3 +54,6 @@ The app gives the page one answer for every cause and prints the message to the 
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. neojac check: ByError has no field status, kind, reason or code (E1030 four times); language/by-and-sem names no field. The run against a stand-in model was not repeated

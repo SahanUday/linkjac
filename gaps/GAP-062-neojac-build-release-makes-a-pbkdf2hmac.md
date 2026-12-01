@@ -57,3 +57,6 @@ None needed: the port is built without `--release`.
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. same program with --release: 3.45 to 3.58 s a hash, against 1.67 s default
