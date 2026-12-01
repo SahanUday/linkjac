@@ -5294,7 +5294,7 @@
   "writing-a-plugin": "915d92c8ed",
   "writing-jac": "537ecbeb36"
  },
- "source": "seed: docs/ of tag v0.4.0 in jaseci-labs/neojac-releases (taken by Claude chat, not from an install)",
+ "source": "neojac docs --path",
  "taken": "2026-12-01",
  "version": "0.4.0"
 }
