@@ -127,7 +127,7 @@ def note_paragraphs(lines: list[str]):
 def scan_code() -> tuple[dict[str, list[str]], list[str]]:
     """Return ({gap id: ['path:line', ...]}, smell warnings).
 
-    In code and config a marker is any line that has one; in a notes file it is a paragraph under a `##` heading that starts with one.
+    A marker is any line that has one; in a notes file the line must also be under a `##` heading or one below it.
     """
     refs: dict[str, list[str]] = {}
     smells: list[str] = []
@@ -140,11 +140,12 @@ def scan_code() -> tuple[dict[str, list[str]], list[str]]:
         counted: set[int] = set()  # line numbers of a notes file that belong to a marked paragraph
         if is_note(path):
             for level, _, start, held in note_paragraphs(lines):
-                found = MARKER.match(held[0])
-                if level >= 2 and found:
+                marks = [(number, found) for number, line in enumerate(held, start) if (found := MARKER.search(line))]
+                if level >= 2 and marks:
                     counted.update(range(start, start + len(held)))
-                    for gap_id in GAP_ID.findall(found.group(1)):
-                        refs.setdefault(gap_id, []).append(f"{rel}:{start}")
+                    for number, found in marks:
+                        for gap_id in GAP_ID.findall(found.group(1)):
+                            refs.setdefault(gap_id, []).append(f"{rel}:{number}")
         for number, line in enumerate(lines, 1):
             if number in counted:
                 continue
@@ -153,7 +154,7 @@ def scan_code() -> tuple[dict[str, list[str]], list[str]]:
                 for gap_id in GAP_ID.findall(found.group(1)):
                     refs.setdefault(gap_id, []).append(f"{rel}:{number}")
             elif found:
-                smells.append(f"{rel}:{number}: marker not counted (it must start a paragraph under a `##` heading)")
+                smells.append(f"{rel}:{number}: marker not counted (it must be under a `##` heading)")
             elif SMELL.search(line) and "gaps-ok" not in line:
                 smells.append(f"{rel}:{number}: {line.strip()[:90]}  (workaround-like text without a GAP marker)")
     return refs, smells

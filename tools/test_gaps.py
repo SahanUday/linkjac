@@ -94,9 +94,26 @@ class NotesLayout(Tree):
         self.assertEqual(dict(gaps.module_docs()),
                          {"cli.jac": "At the root.", "ui/form.jac": "From the docstring.", "ui/list.jac": "Beside the module."})
 
-    def test_a_marker_elsewhere_in_a_note_is_not_counted_and_is_said(self):
+    def test_markers_joined_into_one_paragraph_are_each_counted(self):
+        for gap_id in ("GAP-001", "GAP-002", "GAP-003"):
+            self.gap(gap_id, status="worked-around")
+        other = MARK.replace("001", "002")
+        last = MARK.replace("001", "003")
+        self.write("app/notes/a.md", f"# a\n\nA.\n\n## f\n\nWhat f is for.\n{MARK}: one.\n{other}: two.\nSee {last} too.\n")
+        self.assertEqual(self.errors(), "")
+        self.assertEqual(gaps.scan_code()[0], {"GAP-001": ["app/notes/a.md:8"], "GAP-002": ["app/notes/a.md:9"],
+                                               "GAP-003": ["app/notes/a.md:10"]})
+        self.assertEqual([w for w in gaps.check_all()[1] if "a.md" in w], [])
+
+    def test_a_marker_that_starts_its_own_paragraph_is_counted_once(self):
         self.gap("GAP-001", status="worked-around")
-        self.write("app/notes/tags.md", f"# tags\n\n{MARK}: above any declaration.\n\n## f\n\nSee {MARK}.\n")
+        self.write("app/notes/a.md", f"# a\n\nA.\n\n## f\n\n{MARK}: why,\nover two lines.\n\nMore.\n\n### g\n\n{MARK}: there.\n")
+        self.assertEqual(self.errors(), "")
+        self.assertEqual(gaps.scan_code()[0], {"GAP-001": ["app/notes/a.md:7", "app/notes/a.md:14"]})
+
+    def test_a_marker_above_any_declaration_heading_is_not_counted_and_is_said(self):
+        self.gap("GAP-001", status="worked-around")
+        self.write("app/notes/tags.md", f"{MARK}: before the title.\n\n# tags\n\nSee {MARK}.\n\n## f\n\nWhat f is for.\n")
         self.assertIn(f"no {MARK}", self.errors())
         self.assertEqual(gaps.scan_code()[0], {})
         self.assertEqual(sum("marker not counted" in w for w in gaps.check_all()[1]), 2)
