@@ -218,14 +218,22 @@ def cmd_doctor(a: argparse.Namespace) -> int:
     return 0
 
 
-def newest_snapshot() -> dict | None:
-    """The snapshot on disk of the highest version."""
-    found = sorted(SNAP_DIR.glob("*.json"), key=lambda p: [int(n) for n in re.findall(r"\d+", p.stem)])
-    return json.loads(found[-1].read_text()) if found else None
+def version_key(version: str) -> list[int]:
+    """A version as numbers, so that 0.10.0 comes after 0.9.0."""
+    return [int(n) for n in re.findall(r"\d+", version)]
+
+
+def nearest_snapshot(version: str) -> dict | None:
+    """The snapshot on disk of the nearest lower version, else of the nearest higher one; never the version's own."""
+    mine = version_key(version)
+    others = sorted((p for p in SNAP_DIR.glob("*.json") if version_key(p.stem) != mine), key=lambda p: version_key(p.stem))
+    lower = [p for p in others if version_key(p.stem) < mine]
+    found = lower[-1:] or others[:1]
+    return json.loads(found[0].read_text()) if found else None
 
 
 def area_warnings(old: dict | None, new: dict) -> list[str]:
-    """A line for each area that came out empty, or at less than half of an earlier snapshot: a parser may have missed its page."""
+    """A line for each area that came out empty, or at less than half of another snapshot's: a parser may have missed its page."""
     lines = []
     for area in AREAS:
         now, before = len(new[area]), len(old[area]) if old else 0
@@ -246,7 +254,7 @@ def cmd_snapshot(a: argparse.Namespace) -> int:
             raise SystemExit(f"installed neojac is {ver or 'unknown'}, not {a.version}: snapshot what is installed")
         root, source = docs_root(Path(run([a.neojac, "docs", "--path"]))), "neojac docs --path"
     snap = snapshot_docs(root, a.version, source)
-    earlier = newest_snapshot()  # read before this one is written over it
+    nearest = nearest_snapshot(a.version)
     SNAP_DIR.mkdir(parents=True, exist_ok=True)
     out = SNAP_DIR / f"{a.version}.json"
     if out.is_file():
@@ -261,7 +269,7 @@ def cmd_snapshot(a: argparse.Namespace) -> int:
     print(f"{out}: {len(snap['pages'])} pages, {len(snap['commands'])} commands, "
           f"{len(snap['jac_toml'])} jac.toml keys, {len(snap['lint'])} lint rules, "
           f"{len(snap['diagnostics'])} diagnostic codes, {len(snap['skills'])} skills; text cached in {cache}")
-    for line in area_warnings(earlier, snap):
+    for line in area_warnings(nearest, snap):
         print(line)
     notes = [pid for pid in sorted(snap["pages"]) if RELEASE_NOTES.search(pid)]
     if notes:
@@ -556,6 +564,29 @@ def cmd_selftest(_: argparse.Namespace) -> int:
             expect("impact names the file that uses a removed option", "- draw --plain: skill.md" in report)
             expect("impact names the changed key we use", "[check.lint]: ignore: meaning changed; used in jac.toml" in report)
             expect("the snapshots are listed", said("list").count("source: ") == 2)
+            Path("elsewhere").mkdir()
+            os.chdir("elsewhere")  # a second set of snapshots, to see which one a new snapshot is compared with
+
+            def falls(version: str, docs: str) -> bool:
+                return "WARNING: commands fell from 4 to 1" in said("snapshot", version, "--docs", f"../{docs}")
+
+            def start(*versions: tuple[str, str]) -> None:
+                for path in SNAP_DIR.glob("*.json"):
+                    path.unlink()
+                for version, docs in versions:
+                    said("snapshot", version, "--docs", f"../{docs}")
+
+            start(("0.0.1", "new"), ("0.0.9", "old"))
+            expect("the nearest lower version is compared, not a higher one", not falls("0.0.5", "new"))
+            start(("0.0.1", "old"), ("0.0.4", "new"))
+            expect("of two lower versions the nearer one is compared", not falls("0.0.5", "new"))
+            start(("0.0.9", "old"), ("0.0.10", "new"))
+            expect("with only higher versions, the nearest of them is compared", falls("0.0.5", "new"))
+            start(("0.0.9", "new"), ("0.0.10", "old"))
+            expect("a farther higher version is not compared", not falls("0.0.5", "new"))
+            expect("versions are ordered as numbers: 0.0.10 is the lower neighbour of 0.0.11", falls("0.0.11", "new"))
+            start(("0.0.5", "new"), ("0.0.9", "old"))
+            expect("a version is not compared with its own earlier snapshot", falls("0.0.5", "new"))
         finally:
             os.chdir(back)
     for what in failed:

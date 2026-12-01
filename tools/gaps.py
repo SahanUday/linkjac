@@ -35,6 +35,7 @@ VERSION_KEYS = ["fixed-in", "introduced-in"]
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 OUTCOMES = ["resolved", "still-open", "changed", "needs-human"]
 RECHECK = re.compile(rf"^- (\d{{4}}-\d{{2}}-\d{{2}}) neojac (\S+?): ({'|'.join(OUTCOMES)})\.\s*(.*)$")
+PARITY_RESULTS = [("original", "results.json"), ("port", "results-port.json")]
 PLACEHOLDER = "_fill in_"
 MARKER = re.compile(r"WORKAROUND\(([^)]*)\)")
 GAP_ID = re.compile(r"GAP-\d{3,}")
@@ -379,6 +380,21 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def parity_lines() -> list[str]:
+    """One line per target from its own results file: what passed there, and nothing about how it compares."""
+    lines = []
+    for target, name in PARITY_RESULTS:
+        try:
+            data = json.loads((ROOT / "parity" / name).read_text(encoding="utf-8"))
+            said = f"{data['passed']}/{data['total']} checks pass"
+        except FileNotFoundError:
+            said = "no results file"
+        except (OSError, ValueError, KeyError, TypeError):
+            said = "results file not readable"
+        lines.append(f"**Parity, {target}:** {said} (`parity/{name}`).")
+    return lines
+
+
 def cmd_update(_: argparse.Namespace) -> int:
     rows, gaps = read_plan(), load_gaps()
     today = dt.date.today().isoformat()
@@ -390,13 +406,7 @@ def cmd_update(_: argparse.Namespace) -> int:
     counts = open_counts(gaps)
     out = [f"## Dogfooding update, {today}", ""]
     out.append(f"**Progress:** {len(done)}/{len(rows)} milestones closed. Now: {now['id'] + ' ' + now['name'] if now else 'finished'}.")
-    results = ROOT / "parity" / "results.json"
-    if results.exists():
-        try:
-            data = json.loads(results.read_text(encoding="utf-8"))
-            out.append(f"**Parity:** {data.get('passed')}/{data.get('total')} checks match the original.")
-        except (json.JSONDecodeError, OSError):
-            pass
+    out += parity_lines()
     out.append(f"**Gaps:** {len(gaps)} recorded ({len(new_today)} today, {len(new_week)} this week). Not resolved: "
                + ", ".join(f"{n} {s}" for s, n in counts.items()) + ".")
     if new_today:

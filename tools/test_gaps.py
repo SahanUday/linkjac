@@ -155,6 +155,34 @@ class Versions(Tree):
         self.assertEqual(path.read_text(), before)
 
 
+class Update(Tree):
+    def update(self) -> list[str]:
+        self.write("PLAN.md", "| ID | Milestone | Status | Done when |\n|---|---|---|---|\n| M0 | Setup | todo | shown |\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            gaps.cmd_update(argparse.Namespace())
+        return [line for line in out.getvalue().splitlines() if "Parity" in line]
+
+    def test_each_target_is_reported_from_its_own_file(self):
+        self.write("parity/results.json", '{"passed": 7, "total": 7}')
+        self.write("parity/results-port.json", '{"passed": 5, "total": 7}')
+        self.assertEqual(self.update(), ["**Parity, original:** 7/7 checks pass (`parity/results.json`).",
+                                         "**Parity, port:** 5/7 checks pass (`parity/results-port.json`)."])
+
+    def test_the_port_is_never_said_to_match_the_original(self):
+        self.write("parity/results.json", '{"passed": 7, "total": 7}')
+        self.write("parity/results-port.json", '{"passed": 7, "total": 7}')
+        self.assertNotIn("match", "\n".join(self.update()))
+
+    def test_a_missing_or_broken_file_is_said_and_hides_nothing_else(self):
+        self.write("parity/results-port.json", '{"passed": 5, "total": 7}')
+        self.assertEqual(self.update(), ["**Parity, original:** no results file (`parity/results.json`).",
+                                         "**Parity, port:** 5/7 checks pass (`parity/results-port.json`)."])
+        for broken in ("{", "{}", "[]"):
+            self.write("parity/results.json", broken)
+            self.assertIn("**Parity, original:** results file not readable", self.update()[0])
+
+
 @unittest.skipUnless(HAS_MARKDOWN, "needs the markdown package")
 class Site(Tree):
     def build(self) -> dict[str, str]:
