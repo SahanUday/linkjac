@@ -42,3 +42,6 @@ The endpoint returns `{status, body}` as data and the bridge answers with that s
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. same app: POST 200; a raising route 500 {kind: failed, detail: boom failed}; 0.5.7 restspec adds headers and Markup, no status

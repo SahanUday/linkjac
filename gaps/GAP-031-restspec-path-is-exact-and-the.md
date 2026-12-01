@@ -44,3 +44,6 @@ A second need for a path with a variable part: linkding serves a favicon at `/st
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. same app: /api/tags/ 200, /api/tags/5/ and /api/tags 404; apps/server: the path is exact and the function takes no parameters

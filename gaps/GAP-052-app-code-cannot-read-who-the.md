@@ -32,3 +32,6 @@ None. `?user=` on `/api/bookmarks/shared/` stays unported. Not tried: the transp
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. docs repro: apps/data 'Whose root' and stdjac's names give no server-side caller id (new address_checked() and the page's signed_in_account() only); neojac docs search found nothing else

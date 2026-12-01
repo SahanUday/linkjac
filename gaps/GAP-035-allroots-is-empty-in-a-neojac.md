@@ -39,3 +39,6 @@ None. `rest.jac` has a test only for the disabled case (the shared list is empty
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. scratch project, neojac test: root has the node, and 'assert count_roots() == 1' over allroots() fails with AssertionError; apps/stdjac 'The kept graph' unchanged

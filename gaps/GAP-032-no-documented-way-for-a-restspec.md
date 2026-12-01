@@ -41,3 +41,6 @@ The bridge reads the query string, body and headers of the request and passes th
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. same app: a query string and a POST body change nothing; apps/server still 'takes no parameters'; neojac docs search finds no way for a restspec function to read the request

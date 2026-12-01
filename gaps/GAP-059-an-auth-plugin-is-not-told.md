@@ -39,3 +39,6 @@ Checks: `parity/test_api_token_scope.py` (12, original first).
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: needs-human. the repro needs app/ and linkauth, which do not build on 0.5.7; the contract in apps/stdjac-server still gives caller(headers) -> str | None and nothing about the endpoint. Run again after the plugin work

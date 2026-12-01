@@ -38,3 +38,6 @@ Since M6 (2026-11-26): the project binds its own auth plugin, `plugins/linkauth`
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. scratch app with the standard accounts plugin: a :prot call answers 200 to 'Bearer <token>' and 401 to 'bearer', 'Token' and 'token'

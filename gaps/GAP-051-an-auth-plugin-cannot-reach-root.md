@@ -33,3 +33,6 @@ Documented, so a limitation: a way for a plugin to keep records through the proj
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. docs repro: AuthHost gains sends_mail and send_mail only; apps/plugins still says a plugin reaches stdjac through nothing and imports no other abstraction's contract

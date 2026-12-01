@@ -41,3 +41,6 @@ kill %1
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. scratch app, neojac build api, curl: GET 200, POST 200, PUT/PATCH/DELETE/OPTIONS/HEAD 404; apps/server still names HTTPMethod's two members
