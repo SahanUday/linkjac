@@ -14,16 +14,16 @@ obj TagTable {
 }
 
 """The tags of the caller whose name has `search` in it, ignoring case, in the order `sort` names: `name_asc`, `name_desc`, `count_desc` or `count_asc`; `unused` keeps those on no bookmark."""
-def:protect tag_table(search: str, sort: str, unused: bool) -> TagTable;
+def:prot tag_table(search: str, sort: str, unused: bool) -> TagTable;
 
 """The name of the caller's tag `tag_id`, or "" when there is none."""
-def:protect tag_name(tag_id: int) -> str;
+def:prot tag_name(tag_id: int) -> str;
 
 """Make a tag, or rename tag `tag_id` (0 makes one); the answer is an error message, or "" when it went through."""
-def:protect save_tag(tag_id: int, name: str) -> str;
+def:prot save_tag(tag_id: int, name: str) -> str;
 
 """Remove the caller's tag `tag_id` from its bookmarks and from the caller."""
-def:protect remove_tag(tag_id: int);
+def:prot remove_tag(tag_id: int);
 
 """The rows sorted by `sort`."""
 def sorted_rows(rows: list[TagRow], sort: str) -> list[TagRow];

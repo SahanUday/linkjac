@@ -32,4 +32,4 @@ def offered_names(proposed: list[str], existing: list[str], typed: list[str]) ->
 def:pub suggestions_offered -> bool;
 
 """Tags for the page the form describes, for the caller to take or leave; `tag_string` is what the Tags field holds."""
-def:protect suggest_tags(url: str, title: str, description: str, tag_string: str) -> Suggestions;
+def:prot suggest_tags(url: str, title: str, description: str, tag_string: str) -> Suggestions;

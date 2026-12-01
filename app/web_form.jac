@@ -18,10 +18,10 @@ obj BookmarkFields {
 }
 
 """The fields of the caller's bookmark `bookmark_id`, with its tags separated by spaces."""
-def:protect bookmark_fields(bookmark_id: int) -> BookmarkFields;
+def:prot bookmark_fields(bookmark_id: int) -> BookmarkFields;
 
 """Save a bookmark for the caller: change bookmark `bookmark_id`, or with 0 make a new one (or change the one with the same address); tags are separated by spaces."""
-def:protect save_bookmark(
+def:prot save_bookmark(
     bookmark_id: int,
     url: str,
     title: str,

@@ -1,5 +1,4 @@
 graph layers {
-    """Bookmarks and tags, and the rules for keeping them."""
     layer domain {
         clock
             | ids
@@ -15,28 +14,20 @@ graph layers {
             | netscape_import;
     }
 
-    """What a signed-in caller can ask the server to do beyond /api/."""
     layer service { admin; }
 
-    """Programs that call the server."""
     layer client { cli; }
 
-    """What the web pages ask the server for."""
     layer web { web_list | web_form | web_tags | web_actions | web_settings | tag_suggestions; }
 
-    """Parts of pages: the lists, forms, dialog and navigation they are made of."""
     layer ui { ui.*; }
 
-    """The pages the browser shows."""
     layer pages { pages.*; }
 
-    """Reading web pages: fetching one and what it says about itself."""
     layer net { address_guard | web_fetch | website; }
 
-    """Work done apart from requests: icons and page snapshots fetched by jobs and kept, started by one scheduled function."""
     layer background { favicons | favicon_job | snapshot_job | assets | background; }
 
-    """The REST layer: linkding's /api/ over the domain."""
     layer rest {
         rest
             | rest_assets
@@ -103,7 +94,6 @@ graph spaces {
 }
 
 graph import {
-    """The REST layer is written over the domain."""
     edge Exposes: domain --> rest | service | web;
     edge Reads: net --> rest;
     edge Describes: domain --> net;

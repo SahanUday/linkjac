@@ -4,7 +4,7 @@
 glob __all__: list[str] = ["BookmarkDraft", "create_bookmark"];
 
 """Archive the caller's bookmark `bookmark_id`, or unarchive it when `archived` is False; False when there is no such bookmark."""
-def:protect archive_bookmark(bookmark_id: int, archived: bool) -> bool;
+def:prot archive_bookmark(bookmark_id: int, archived: bool) -> bool;
 
 """Remove the caller's bookmark `bookmark_id`; False when there is no such bookmark."""
-def:protect remove_bookmark(bookmark_id: int) -> bool;
+def:prot remove_bookmark(bookmark_id: int) -> bool;

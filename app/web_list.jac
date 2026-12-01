@@ -26,7 +26,7 @@ obj ListPage {
 }
 
 """The caller's bookmarks that match `q`, page `page` of them (counted from 1), as the profile's page size cuts them."""
-def:protect bookmark_page(q: str, page: int, archived: bool = False) -> ListPage;
+def:prot bookmark_page(q: str, page: int, archived: bool = False) -> ListPage;
 
 """The tags of `found` with the number of bookmarks carrying each, in name order."""
 def tags_of_matches(found: list[Bookmark]) -> list[ListedTag];

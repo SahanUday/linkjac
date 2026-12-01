@@ -9,6 +9,6 @@ def:pub handle_public(
 # WORKAROUND(GAP-032): a @restspec function cannot read the request, so the transport passes the method, path, query, body and origin as arguments.
 # WORKAROUND(GAP-060): `null` is refused for `body`, so its default stands for a body that was not text.
 """Answer one request to /api/ for the caller: `path` is the whole path, `query` the text after the question mark."""
-def:protect handle(
+def:prot handle(
     method: str, path: str, query: str, origin: str, body: str | None = None
 ) -> ApiReply;
