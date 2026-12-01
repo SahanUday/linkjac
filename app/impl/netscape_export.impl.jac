@@ -4,7 +4,6 @@ impl bookmark_lines(bookmark: Bookmark) -> list[str] {
     if bookmark.notes {
         desc += f"[linkding-notes]{html.escape(bookmark.notes)}[/linkding-notes]";
     }
-    # Plain sorting, not ignoring case: the original sorts its tag names that way here.
     names = sorted(tag_names_of(bookmark));
     if bookmark.is_archived {
         names.append(archived_marker);
@@ -15,7 +14,8 @@ impl bookmark_lines(bookmark: Bookmark) -> list[str] {
     added = epoch_of(bookmark.date_added);
     modified = epoch_of(bookmark.date_modified);
     lines = [
-        f"<DT><A HREF=\"{bookmark.url}\" ADD_DATE=\"{added}\" LAST_MODIFIED=\"{modified}\" PRIVATE=\"{private}\" TOREAD=\"{toread}\" TAGS=\"{tags}\">{title}</A>",
+        f"<DT><A HREF=\"{bookmark.url}\" ADD_DATE=\"{added}\" LAST_MODIFIED=\"{modified}\" "
+        f"PRIVATE=\"{private}\" TOREAD=\"{toread}\" TAGS=\"{tags}\">{title}</A>",
     ];
     if desc {
         lines.append(f"<DD>{desc}");

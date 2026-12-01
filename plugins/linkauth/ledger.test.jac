@@ -1,14 +1,10 @@
-"""Tests of the ledger."""
-
 import tempfile;
 import time;
 
-"""The names of the files in `directory`, in order."""
 def names_in(directory: str) -> list[str] {
     return sorted(os.listdir(directory));
 }
 
-"""Adds `count` users through `writer`, one change at a time, staying inside each long enough for another writer to arrive."""
 def add_users(writer: Ledger, prefix: str, count: int) {
     for number in range(count) {
         with writer {
@@ -20,7 +16,6 @@ def add_users(writer: Ledger, prefix: str, count: int) {
     }
 }
 
-"""How many users the file at `path` holds after two threads have added 25 each through the two writers."""
 def users_after_two_writers(path: str, first: Ledger, second: Ledger) -> int {
     writers = [
         threading.Thread(target=add_users, args=(first, "a", 25)),
@@ -86,7 +81,6 @@ test "a save that fails leaves nothing behind, and the locks free" {
         failed = False;
         try {
             with ledger {
-                # A directory where the file should be: it cannot be replaced.
                 os.mkdir(path);
                 ledger.save();
             }
@@ -147,7 +141,8 @@ test "a token kept as its key in an older file is kept as the key's digest" {
         path = os.path.join(top, "ledger.json");
         with open(path, "w") as out {
             out.write(
-                "{\"users\": [], \"sessions\": [], \"tokens\": [{\"key\": \"plain-key\", \"username\": \"amy\", \"name\": \"n\", \"created\": 1.0}]}",
+                "{\"users\": [], \"sessions\": [], \"tokens\": [{\"key\": \"plain-key\", "
+                "\"username\": \"amy\", \"name\": \"n\", \"created\": 1.0}]}",
             );
         }
         ledger = Ledger(path=path);

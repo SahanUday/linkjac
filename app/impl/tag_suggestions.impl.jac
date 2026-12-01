@@ -12,7 +12,6 @@ impl offered_names(proposed: list[str], existing: list[str], typed: list[str]) -
     for answer in proposed {
         for name in parse_tag_string(answer.replace("#", "")) {
             key = name_key(name);
-            # A line break or a tab would split the name in the field it is put into.
             if key in seen or len(name) > longest_name or len(name.split()) != 1 {
                 continue;
             }
@@ -39,8 +38,6 @@ impl suggest_tags(url: str, title: str, description: str, tag_string: str) -> Su
     try {
         proposed = propose_tags(address, title, description, existing[:most_sent]);
     } except ByError as fault {
-        # The detail names the provider's reply, which is for the server's owner, not the page.
-        # WORKAROUND(GAP-068): ByError says why only in its message, so every cause gets one answer.
         print(f"tag suggestions: {fault}", flush=True);
         return Suggestions(problem=not_answered);
     }

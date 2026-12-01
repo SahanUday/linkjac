@@ -1,4 +1,17 @@
-glob sample_file: str = "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n    <DT><H3>A folder</H3>\n    <DL><p>\n        <DT><A HREF=\"https://parse.example/one\" ADD_DATE=\"1700000000\" LAST_MODIFIED=\"1700000100\" PRIVATE=\"0\" TOREAD=\"1\" TAGS=\"b, a ,linkding:bookmarks.archived\">One &amp; only</A>\n        <DD>Words[linkding-notes]Some notes[/linkding-notes]\n        <DT><A HREF=\"https://parse.example/two\">Two</A>\n    </DL><p>\n    <DT><A HREF=\"https://parse.example/three\" TAGS=\"\"></A>\n</DL><p>\n";
+glob sample_file: str = "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n"
+    "<TITLE>Bookmarks</TITLE>\n"
+    "<H1>Bookmarks</H1>\n"
+    "<DL><p>\n"
+    "    <DT><H3>A folder</H3>\n"
+    "    <DL><p>\n"
+    "        <DT><A HREF=\"https://parse.example/one\" ADD_DATE=\"1700000000\" "
+    "LAST_MODIFIED=\"1700000100\" PRIVATE=\"0\" TOREAD=\"1\" TAGS=\"b, a "
+    ",linkding:bookmarks.archived\">One &amp; only</A>\n"
+    "        <DD>Words[linkding-notes]Some notes[/linkding-notes]\n"
+    "        <DT><A HREF=\"https://parse.example/two\">Two</A>\n"
+    "    </DL><p>\n"
+    "    <DT><A HREF=\"https://parse.example/three\" TAGS=\"\"></A>\n"
+    "</DL><p>\n";
 
 test "bookmarks are read from a file with a folder, in order" {
     found = parse_netscape(sample_file);
@@ -18,7 +31,8 @@ test "one bookmark's fields are read" {
     assert one.to_read and not one.private;
 }
 
-test "a bookmark with no flags is private, not unread and not archived, and fields do not leak to the next" {
+test "a bookmark with no flags is private, not unread and not archived, and fields do not leak to "
+    "the next" {
     two = parse_netscape(sample_file)[1];
     assert two.private and not two.to_read and not two.archived;
     assert two.description == "" and two.notes == "" and two.tag_names == [];

@@ -1,11 +1,7 @@
-"""Netscape parse: a Netscape bookmark file read into the bookmarks it lists, the way linkding reads one."""
-
 import from html.parser { HTMLParser }
 
-"""The marker linkding writes into a bookmark's tags for an archived bookmark."""
 glob archived_marker: str = "linkding:bookmarks.archived";
 
-"""One bookmark as a Netscape file lists it, with its dates still as written."""
 obj NetscapeBookmark {
     has href: str,
         href_normalized: str,
@@ -20,7 +16,6 @@ obj NetscapeBookmark {
         archived: bool = False;
 }
 
-"""Reads the tags of a Netscape file in order and collects the bookmarks they describe."""
 class NetscapeReader(HTMLParser) {
     has bookmarks: list[NetscapeBookmark] = [],
         current_tag: str = "",
@@ -48,5 +43,4 @@ class NetscapeReader(HTMLParser) {
     override def handle_data(data: str);
 }
 
-"""The bookmarks a Netscape file lists, in file order."""
 def parse_netscape(text: str) -> list[NetscapeBookmark];

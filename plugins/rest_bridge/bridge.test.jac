@@ -1,5 +1,3 @@
-"""Tests for how the bridge reads what the app's REST endpoint answered."""
-
 import json;
 import from transport.contract { Request, Response }
 

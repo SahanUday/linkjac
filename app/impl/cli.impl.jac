@@ -1,6 +1,8 @@
-# WORKAROUND(GAP-059): the token has to be a session's: an API token opens /api/ only.
 impl usage -> str {
-    return "usage: cli import <file> [--map-private-flag]\n       cli export [<file>]\nSign in first: set JAC_REMOTE_API to the server and JAC_REMOTE_TOKEN to a session's token.";
+    return "usage: cli import <file> [--map-private-flag]\n"
+        "       cli export [<file>]\n"
+        "Sign in first: set JAC_REMOTE_API to the server and JAC_REMOTE_TOKEN to a session's "
+        "token.";
 }
 
 impl run_import(path: str, map_private_flag: bool) -> int {
@@ -45,7 +47,6 @@ impl run_export(path: str) -> int {
     return 0;
 }
 
-# WORKAROUND(GAP-040): the original's `import_netscape <file> <user>` names the user; here the signed-in token holder is the user.
 impl run_command(args: list[str]) -> int {
     if len(args) >= 2 and args[0] == "import" {
         return run_import(args[1], "--map-private-flag" in args[2:]);

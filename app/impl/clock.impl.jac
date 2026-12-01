@@ -1,6 +1,5 @@
 import from datetime { timedelta, timezone }
 
-# WORKAROUND(GAP-029): a time-zone-aware datetime in a node field is rejected by a served app, so times are naive UTC.
 impl now_utc -> datetime {
     return datetime.now(timezone.utc).replace(tzinfo=None);
 }
@@ -25,7 +24,6 @@ impl read_epoch(text: str) -> datetime | None {
     try {
         seconds = int(text);
     } except (ValueError, OverflowError) {
-        # WORKAROUND(GAP-041): int is 64-bit, so a longer number raises here; it is no date, what the original does was not run.
         return None;
     }
     for divisor in [1, 1000, 1000000] {

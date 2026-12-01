@@ -1,5 +1,4 @@
 impl TagTable -> JsxElement {
-    # WORKAROUND(GAP-043): one state each, not an obj of the server's space.
     has rows: list[TagRow] = [];
     has total: int = 0;
     has sort: str = "name_asc";

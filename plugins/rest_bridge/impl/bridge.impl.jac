@@ -58,7 +58,6 @@ impl Gateway.do_DELETE {
 
 impl Gateway.log_message(format: str, *args: any) {}
 
-# WORKAROUND(GAP-057): the app would answer a POST to a page's path with the page.
 impl takes_nothing(sent: Request, api_prefix: str) -> bool {
     return sent.method != "GET"
         and not sent.path.startswith(api_prefix)
@@ -74,7 +73,6 @@ def is_static(path: str) -> bool {
     return bool(static_now) and path.startswith(static_now);
 }
 
-# WORKAROUND(GAP-054): the auth plugin cannot say why it refuses a header, so the transport does.
 impl header_fault(header: str) -> str {
     words = token_words(header);
     if not words or len(words) == 2 {
@@ -110,13 +108,11 @@ impl rest_call_for(sent: Request) -> Request {
         "origin": "http://" + sent.headers.get("host", ""),
     };
     text = body_text(sent.body);
-    # WORKAROUND(GAP-060): a null argument is refused, so a body that is not text is left out and the endpoint's default says it.
     if text is not None {
         arguments["body"] = text;
     }
     carries_token = bool(token_words(sent.headers.get("authorization", "")));
     to_api = not is_static(sent.path);
-    # WORKAROUND(GAP-059): only a request marked here lets the auth plugin take an API token.
     return Request(
         method="POST",
         path=call_now if carries_token and to_api else public_call_now,
@@ -150,7 +146,6 @@ def file_reply(kept: dict[str, str]) -> Response {
     );
 }
 
-# WORKAROUND(GAP-054): a refused token is answered in the runtime's words; linkding's clients expect {"detail": "Invalid token."}.
 impl rest_reply_from(inner: Response) -> Response {
     if inner.status == 401 {
         return detail_reply(401, "Invalid token.");
@@ -178,7 +173,6 @@ impl rest_reply_from(inner: Response) -> Response {
 
 impl RestBridge.open(host: dyn Host) {}
 
-# WORKAROUND(GAP-039): the CLI app reaches the server through the project's one transport, which is this plugin, so it carries calls out too (no streams).
 impl RestBridge.send(address: str, r: Request, seconds: float) -> Response {
     where = urlsplit(address);
     link = HTTPConnection(where.hostname, where.port, timeout=seconds);
@@ -224,7 +218,6 @@ impl RestBridge.listen(
     if listening is not None {
         listening(door.server.server_port);
     }
-    # WORKAROUND(GAP-036): nothing else prints the line that scripts wait for.
     print(
         f"listening on http://{door.server.server_address[0]}:{door.server.server_port}/",
         flush=True,

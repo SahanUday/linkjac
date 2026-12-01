@@ -12,5 +12,5 @@ token_header = { path = "../../libraries/token_header" }
 refusal = { path = "../../libraries/refusal" }
 
 # WORKAROUND(GAP-056): check this package on its own with `neojac check` on bridge.jac.
-[check.lint]
-ignore = ["strip-comments", "strip-docstrings"]
+[fmt]
+notes = true

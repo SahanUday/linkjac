@@ -23,7 +23,6 @@ impl page_href(base: str, q: str, number: int) -> str {
 }
 
 impl BookmarkList(archived: bool = False) -> JsxElement {
-    # WORKAROUND(GAP-043): one state each, not `has data: ListPage = ListPage()`, which fails in the browser.
     has items: list[ListedBookmark] = [];
     has tags: list[ListedTag] = [];
     has pages: int = 1;
@@ -87,9 +86,16 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                     for i in items
                 ]}
             </ul>
-            {[<div key="empty"><p>You have no bookmarks yet</p><p>
+            {[
+                <div key="empty">
+                    <p>You have no bookmarks yet</p>
+                    <p>
                         You can get started by adding bookmarks, importing your existing bookmarks or configuring the browser extension or the bookmarklet.
-                    </p></div> for _ in range(1) if ready and len(items) == 0]}
+                    </p>
+                </div>
+                for _ in range(1)
+                if ready and len(items) == 0
+            ]}
             {[
                 <ul key="pages">
                     <li>

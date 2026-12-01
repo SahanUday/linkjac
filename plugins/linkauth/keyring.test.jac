@@ -1,11 +1,8 @@
-"""Tests of the keyring: sign-in, tokens, sessions and who may make accounts."""
-
 import tempfile;
 import time;
 import from common.contract { Secret }
 import from token_header.api_mark { marked_headers }
 
-"""A host that gives a data directory and the two superuser settings."""
 obj FakeHost(AuthHost) {
     has directory: str;
 
@@ -201,7 +198,8 @@ test "starting rewrites an older file, so that no API key stays readable in it" 
         path = os.path.join(top, "linkauth.json");
         with open(path, "w") as out {
             out.write(
-                "{\"users\": [], \"sessions\": [], \"tokens\": [{\"key\": \"plain-key\", \"username\": \"root\", \"name\": \"n\", \"created\": 1.0}]}",
+                "{\"users\": [], \"sessions\": [], \"tokens\": [{\"key\": \"plain-key\", "
+                "\"username\": \"root\", \"name\": \"n\", \"created\": 1.0}]}",
             );
         }
         os.chmod(path, 0o644);

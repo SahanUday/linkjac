@@ -1,8 +1,5 @@
-"""Tests of what is offered from a model's answer, and of what is said when the model is not asked."""
-
 import os;
 
-"""Runs `suggest_tags` with the setting as given and no key, so no test reaches a model."""
 def asked(setting: str, url: str) -> Suggestions {
     os.environ["LINKJAC_TAG_SUGGESTIONS"] = setting;
     os.environ.pop("ANTHROPIC_API_KEY", None);
@@ -10,7 +7,6 @@ def asked(setting: str, url: str) -> Suggestions {
 }
 
 test "an answer is offered as tag names, each once, in the user's spelling, without those typed" {
-    # The typed name comes early: past the fifth place the limit would hide it anyway.
     proposed = [" Machine Learning ", "typed-one", "#jac", "JAC", "docs,web", "lang", "", "#"];
     assert offered_names(proposed, ["Lang", "Docs"], ["Typed-One"]) == [
         "Machine-Learning",

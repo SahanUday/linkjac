@@ -9,7 +9,6 @@ def whole_number(text: str, fallback: int) -> int {
     return value if value >= 0 else fallback;
 }
 
-# WORKAROUND(GAP-066): `/api/` is jac.toml's api_prefix, which code cannot read.
 def link_to(call: ApiCall, route: str, window: PageWindow, keep_offset: bool) -> str {
     pairs = [(k, v) for (k, v) in call.query.items() if k != "limit" and k != "offset"];
     pairs.append(("limit", str(window.limit)));

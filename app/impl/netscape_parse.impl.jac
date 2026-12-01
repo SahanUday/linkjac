@@ -27,7 +27,6 @@ impl NetscapeReader.begin_bookmark(attrs: list[tuple[str, str | None]]) {
         date_modified=self.last_modified,
         tag_names=names,
         to_read=self.toread == "1",
-        # A bookmark is private unless the file says PRIVATE="0".
         private=self.private != "0",
         archived=archived,
     );

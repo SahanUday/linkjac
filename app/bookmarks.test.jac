@@ -38,7 +38,6 @@ test "archive, unarchive and delete" {
     assert find_existing(root, "https://arch.example") is None;
 }
 
-# WORKAROUND(GAP-026): every test of a module shares one root, so this test filters to names of its own.
 test "tag counts come in name order ignoring case" {
     create_bookmark(root, draft("https://order.example", "zz-ord, AA-ord, mm-ord"));
     names = [n for n in tag_counts(root).keys() if n.endswith("-ord")];

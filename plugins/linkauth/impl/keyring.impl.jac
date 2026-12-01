@@ -32,7 +32,6 @@ impl LinkAuth.open(host: dyn AuthHost) {
                 date_joined=time.time(),
             );
         }
-        # Written even when nothing is added: an older file loses its readable keys and a loose mode.
         ledger.save();
     }
 }
@@ -47,8 +46,6 @@ impl LinkAuth.caller(headers: dict[str, str]) -> str | None {
         self.ledger.refresh();
         username = "";
         if kept_as in self.ledger.tokens {
-            # An API token opens the REST API only, as linkding's does; pages and their actions want a session.
-            # WORKAROUND(GAP-059): `caller` is not told what is asked for, so the transport's mark says it.
             if marked_for_api(headers) {
                 username = self.ledger.tokens[kept_as].username;
             }
@@ -85,7 +82,6 @@ impl LinkAuth.checked_user(username: str, password: str) -> User {
         user = self.ledger.users.get(username);
     }
     kept = user.password if user is not None else "";
-    # A name with nothing to try against costs a hash too, so the time taken does not tell which names exist.
     if not kept {
         hash_password(password, self.rounds);
     }
@@ -111,7 +107,6 @@ def sign_in_session(auth: LinkAuth, given: dict[str, str]) -> Session {
     return Session(user=user.username, token=token, name="");
 }
 
-# WORKAROUND(GAP-053): the app cannot call this plugin, so accounts and tokens are made by actions that take a name and password.
 impl LinkAuth.answer(action: str, given: dict[str, str], client: str) -> Session {
     if action == "login" {
         return sign_in_session(self, given);
@@ -165,7 +160,6 @@ impl LinkAuth.create_token(given: dict[str, str]) -> Session {
         self.ledger.tokens[made.digest] = made;
         self.ledger.save();
     }
-    # The only time the key is seen: what is kept cannot be turned back into it.
     return Session(user=user.username, token=key, name=name);
 }
 
@@ -185,7 +179,6 @@ impl LinkAuth.delete_token(given: dict[str, str]) -> Session {
 impl LinkAuth.leave(headers: dict[str, str]) {
     given = credential(headers);
     with self.ledger {
-        # Signing out ends a session; an API token stays until it is removed.
         if given and digest(given) in self.ledger.sessions {
             del self.ledger.sessions[digest(given)];
             self.ledger.save();

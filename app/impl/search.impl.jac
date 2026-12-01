@@ -30,7 +30,6 @@ impl matches_legacy(bookmark: Bookmark, parsed: ParsedQuery) -> bool {
     );
 }
 
-# A limit that is empty or not a time excludes nothing, as linkding ignores a date it cannot read.
 impl not_after(limit: str, stamp: datetime) -> bool {
     since = read_instant(limit) if limit else None;
     return since is not None and stamp <= since;

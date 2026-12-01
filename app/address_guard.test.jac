@@ -1,5 +1,3 @@
-"""Tests of the address guard: the cases of linkding's own tests (bookmarks/tests/test_http_client.py) that need no network."""
-
 test "internal, embedded and multicast addresses are not public" {
     for address in [
         "127.0.0.1",
