@@ -33,3 +33,6 @@ One `has` per field instead of the obj (`pages/impl/bookmarks.impl.jac`).
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-02 neojac 0.5.7: resolved. [pending removal] a page builds another space's obj with constant defaults and renders it (apps/crossings, apps/pages); the workaround is still in the page

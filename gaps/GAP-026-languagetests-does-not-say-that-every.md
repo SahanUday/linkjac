@@ -33,3 +33,6 @@ Tests count relative to what exists (`before = len(...)`) or use names unique to
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-02 neojac 0.5.7: resolved. [pending removal] each test runs alone, so the second test sees an empty root (language/tests); the tests that work around it are still written for one process

@@ -32,3 +32,6 @@ Bytes are kept as base64 text in a `str` field of a node, through `root` (`Asset
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-02 neojac 0.5.7: resolved. [pending removal] a File on a node read back after a restart (apps/files); the base64 text fields of Asset.data and Favicon.data are still in the code

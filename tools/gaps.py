@@ -500,6 +500,15 @@ def rechecks(gap: Gap) -> list[tuple[str, str, str, str]]:
     return [m.groups() for line in lines if (m := RECHECK.match(line.strip()))]
 
 
+PENDING = "[pending removal]"
+
+
+def pending_removal(gap: Gap) -> str:
+    """The version a gap's last recheck found resolved while its workaround was still in the code, else ''."""
+    last = rechecks(gap)[-1:]
+    return last[0][1] if last and last[0][2] == "resolved" and last[0][3].startswith(PENDING) else ""
+
+
 def cmd_recheck(args: argparse.Namespace) -> int:
     found = [g for g in load_gaps() if g.id == args.gap]
     if not found:
@@ -509,14 +518,20 @@ def cmd_recheck(args: argparse.Namespace) -> int:
     note = " ".join(args.note.split())
     if not note:
         sys.exit("--note must say what was seen")
+    if args.pending and args.outcome != "resolved":
+        sys.exit("--pending goes with the outcome resolved")
+    if args.pending and args.gap not in scan_code()[0]:
+        sys.exit(f"no WORKAROUND({args.gap}) is in the code: record plain `resolved`")
+    if args.pending:
+        note = f"{PENDING} {note}"
     path = found[0].path
     text = path.read_text(encoding="utf-8")
-    if args.outcome == "resolved":
+    if args.outcome == "resolved" and not args.pending:
         text = set_front(set_front(text, "status", "resolved"), "fixed-in", args.version)
     line = f"- {dt.date.today().isoformat()} neojac {args.version}: {args.outcome}. {note}"
     path.write_text(add_recheck(text, line), encoding="utf-8")
-    print(f"{args.gap}: {args.outcome} on {args.version}")
-    if args.outcome == "resolved" and args.gap in scan_code()[0]:
+    print(f"{args.gap}: {args.outcome}{' (pending removal)' if args.pending else ''} on {args.version}")
+    if args.outcome == "resolved" and not args.pending and args.gap in scan_code()[0]:
         print(f"note: WORKAROUND({args.gap}) is still in {', '.join(scan_code()[0][args.gap])}; `check` fails until it is removed")
     if args.outcome == "changed":
         print("note: edit the gap's Symptom and Cause to what happens now")
@@ -665,7 +680,14 @@ def resolved_page(gaps: list[Gap]) -> str:
             )
         body += f"<h2>Fixed in {html.escape(version or 'an unnamed version')}</h2>"
         body += table(["ID", "Gap", "Severity", "Found in", "Fixed in", "Last recheck"], rows)
-    return body if done else body + '<p class="muted">No gap is resolved yet.</p>'
+    waiting = [g for g in gaps if g.get("status") != "resolved" and pending_removal(g)]
+    if waiting:
+        body += "<h2>Resolved, with the workaround still in the code</h2>"
+        body += table(["ID", "Gap", "Severity", "Found in", "Resolved on", "Last recheck"], [
+            f'<tr><td><a href="gaps/{g.id}.html">{g.id}</a></td><td>{html.escape(g.get("title"))}</td>'
+            f'<td>{badge(g.get("severity"))}</td><td>{html.escape(g.get("neojac"))}</td>'
+            f"<td>{html.escape(pending_removal(g))}</td><td>{html.escape(rechecks(g)[-1][3])}</td></tr>" for g in waiting])
+    return body if done or waiting else body + '<p class="muted">No gap is resolved yet.</p>'
 
 
 def upgrades_page(gaps: list[Gap]) -> str:
@@ -687,6 +709,8 @@ def upgrades_page(gaps: list[Gap]) -> str:
             (f"Resolved by {new}", [g for g in gaps if g.get("fixed-in") == new]),
             (f"Regressions introduced by {new}",
              [g for g in gaps if g.get("introduced-in") == new and g.get("kind") == "regression"]),
+            (f"Resolved on {new}, workaround still in the code",
+             [g for g in gaps if g.get("status") != "resolved" and pending_removal(g) == new]),
             ("Changed, by the last recheck", changed),
         ):
             body += f"<h3>{title}</h3>{gap_links(listed)}"
@@ -849,6 +873,8 @@ def main() -> int:
     recheck.add_argument("version")
     recheck.add_argument("outcome", choices=OUTCOMES)
     recheck.add_argument("--note", required=True)
+    recheck.add_argument("--pending", action="store_true",
+                         help="resolved, but the gap's workaround is still in the code: status stays, the site says so")
     recheck.set_defaults(func=cmd_recheck)
 
     check = sub.add_parser("check", help="validate gaps and WORKAROUND markers")
