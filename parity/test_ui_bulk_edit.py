@@ -289,6 +289,20 @@ def test_add_tags_adds_them_to_the_checked_items_and_creates_the_tags(ui, api, u
         wipe(api, unique)
 
 
+def test_adding_a_tag_a_bookmark_has_already_leaves_that_bookmark_as_it_was(ui, api, unique):
+    titles = make_many(api, unique, 3)
+    has = f"has-{unique}"
+    try:
+        first = api.get("/bookmarks/", params={"q": f"#{unique}", "limit": 100}).json()["results"]
+        assert api.patch(f"/bookmarks/{first[0]['id']}/", json={"tag_names": [unique, has]}).status_code == 200
+        open_bulk(ui, unique)
+        run(ui, "Add tags", titles, tags=f"{has.upper()} {has}")
+        soon(lambda: sorted(state_of(api, unique)[t][3] == sorted([unique, has]) for t in titles), [True, True, True])
+        assert sum(1 for t in api.get("/tags/", params={"limit": 100}).json()["results"] if t["name"].lower() == has) == 1
+    finally:
+        wipe(api, unique)
+
+
 def test_remove_tags_takes_the_named_tags_off_whatever_their_case_and_makes_one_that_was_missing(ui, api, unique):
     titles = make_many(api, unique, 5)
     extra, absent = f"extra-{unique}", f"absent-{unique}"

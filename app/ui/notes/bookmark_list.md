@@ -20,4 +20,4 @@ The address of page `number` of the list at `base` for the query `q`, with the c
 
 ## BookmarkList
 
-The caller's live bookmarks, or the archived ones when `archived` is set, as the choices in the address or the saved ones order and narrow them. The button Bulk edit opens the bulk bar and a checkbox on each item; Execute asks "Are you sure?" and then calls `bulk_edit` with what is checked, or with the search when "All N bookmarks" is checked, and the list is read again with nothing checked and the bar left open.
+The caller's live bookmarks, or the archived ones when `archived` is set, as the choices in the address or the saved ones order and narrow them. The button Bulk edit (an icon, named by its title, as linkding's is) opens the bulk bar and a checkbox on each item; Execute asks "Are you sure?" and then calls `bulk_edit` with what is checked, or with the search when "All N bookmarks" is checked, and the list is read again with nothing checked and the bar left open.

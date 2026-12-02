@@ -215,7 +215,9 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
         <SiteNav />
         <h1>{heading}</h1>
         <button type="button" title="Bulk edit" onClick={lambda { bulk_open = not bulk_open; }}>
-            Bulk edit
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" fill="none" />
+            </svg>
         </button>
         <search>
             <form method="get" action={base}>

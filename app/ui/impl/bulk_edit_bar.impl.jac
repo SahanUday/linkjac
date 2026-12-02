@@ -49,7 +49,6 @@ impl BulkEditBar(
                 key="tags"
                 type="text"
                 placeholder="Tag names..."
-                aria-label="Tag names"
                 value={tags}
                 onChange={lambda (e: any) { on_tags(e.target.value); }}
             />

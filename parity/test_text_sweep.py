@@ -30,9 +30,30 @@ PAGES = {
     "empty": "/bookmarks?q=zzzz",
     "preferences": "/bookmarks",
     "settings": "/settings/general",
+    "bulk": "/bookmarks",
+    "bulk_selected": "/bookmarks",
+    "bulk_archived": "/bookmarks/archived",
 }
 # A page that is read with something opened first: the button (by its accessible name) that is pressed after the page has loaded.
-OPENED_BY = {"preferences": "Search preferences"}
+def open_preferences(page):
+    page.get_by_role("button", name="Search preferences").click()
+    page.get_by_role("button", name="Apply").wait_for()
+
+
+def open_bulk_bar(page):
+    page.get_by_role("button", name="Bulk edit").click()
+    page.locator("button[name=bulk_execute]").wait_for()
+
+
+def select_everything_to_tag(page):
+    """The bar open, Add tags chosen and every item checked: the tag field and the box for every bookmark of the search show."""
+    open_bulk_bar(page)
+    page.locator("select[name=bulk_action]").select_option(label="Add tags")
+    page.locator(".bulk-edit-bar").get_by_role("checkbox").first.set_checked(True, force=True)
+    page.get_by_role("checkbox", name=re.compile(r"All \d+ bookmarks")).wait_for()
+
+
+OPENED_BY = {"preferences": open_preferences, "bulk": open_bulk_bar, "bulk_selected": select_everything_to_tag, "bulk_archived": open_bulk_bar}
 
 # What a user reads in a form control: its label (or placeholder) and its value, the selected option for a menu.
 READ_FIELDS = """() => [...document.querySelectorAll('input,textarea,select')]
@@ -72,6 +93,8 @@ NOTES_TOGGLE = ("| Notes", "")  # the button that shows a bookmark's notes
 BUNDLES = ("Bundles", "")  # the bundles region (bundles are not ported)
 LETTER = ("b lue r ed", "blue red")  # the tag cloud puts a tag's first letter in an element of its own
 TAG_BAR = ("|", "")  # the bar between a bookmark's tags and its description
+SELECT_ALL_LABEL = ("", "Select all")  # the original's select-all box has no label; the port names it for a screen reader
+ACTION_LABEL = ("bulk_action", "Bulk action")  # the original's action menu is known by its field name; the port's has a label
 KNOWN = {
     "list": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, LETTER],
     "archived": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, BUNDLES, ("g reen", "green")],
@@ -81,6 +104,9 @@ KNOWN = {
     "search": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, ("-blue r ed", "blue red")],
     "empty": [BRAND, MENU, PREFERENCES_BUTTON, ("bookmarklet . Bundles", "bookmarklet.")],
     "preferences": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, LETTER],
+    "bulk": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, LETTER, SELECT_ALL_LABEL, ACTION_LABEL],
+    "bulk_selected": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, LETTER, SELECT_ALL_LABEL, ACTION_LABEL],
+    "bulk_archived": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, BUNDLES, ("g reen", "green"), SELECT_ALL_LABEL, ACTION_LABEL],
     "settings": [BRAND, MENU, CHANGE_PASSWORD, LINK_STOP_ARCHIVE, LINK_STOP_SHARED, SNAPSHOT_BUTTON, GLOBAL_SETTINGS, LATEST, LANDING_FIELD, GLOBAL_FIELDS, FILE_FIELD],
 }
 
@@ -120,8 +146,7 @@ def page_texts(api, browser):
             page.goto(BASE_URL + address.format(first=ids[0]))
             page.wait_for_load_state("networkidle")
             if name in OPENED_BY:
-                page.get_by_role("button", name=OPENED_BY[name]).click()
-                page.get_by_role("button", name="Apply").wait_for()
+                OPENED_BY[name](page)
             page.evaluate(SHOW_SUBMITS)
             texts[name] = normalised(page.evaluate(READ_TEXT) + " [fields] " + " | ".join(page.evaluate(READ_FIELDS)))
     finally:
