@@ -28,10 +28,10 @@ def download_reply(call: ApiCall, asset: Asset) -> ApiReply {
     if call.method != "GET" {
         return reply_not_allowed(call.method);
     }
-    if asset.status != "complete" {
+    if asset.status != "complete" or asset.file is None {
         return reply_detail(404, "Asset file does not exist");
     }
-    return reply_file(asset.content_type, asset.data, asset.display_name + ".html");
+    return reply_file(asset.content_type, asset.file.id, asset.display_name + ".html");
 }
 
 def one_asset(call: ApiCall, bookmark: Bookmark, segments: list[str]) -> ApiReply {

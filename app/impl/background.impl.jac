@@ -1,4 +1,4 @@
-glob loading: dict[str, Job[list[str]]] = {},
+glob loading: dict[str, Job[tuple[str, bytes]]] = {},
      failed_at: dict[str, float] = {},
      seconds_before_retry: float = 60.0,
      snapshotting: list[tuple[Asset, Bookmark, Job[str]]] = [],
@@ -14,7 +14,7 @@ def collect_favicons {
         try {
             got = wait started;
             keep_favicon(base, got[0], got[1]);
-        } except JobFailed {
+        } except (JobFailed, FileError) {
             failed_at[base] = time.time();
         }
     }
@@ -78,4 +78,8 @@ impl run_background_work {
             }
         }
     }
+}
+
+impl sweep_files {
+    sweep();
 }

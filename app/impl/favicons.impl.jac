@@ -34,7 +34,10 @@ impl find_favicon_of_site(base: str) -> Favicon | None {
     return None;
 }
 
-impl keep_favicon(base: str, content_type: str, data: str) -> Favicon {
-    extension = mimetypes.guess_extension(content_type) or "";
-    return root.shared ++> Favicon(file=base + extension, content_type=content_type, data=data);
+impl keep_favicon(base: str, content_type: str, data: bytes) -> Favicon {
+    kind = content_type.split(";")[0].strip().lower() or "application/octet-stream";
+    extension = mimetypes.guess_extension(kind) or "";
+    return root.shared ++> Favicon(
+        file=base + extension, content_type=kind, image=File(data, kind)
+    );
 }

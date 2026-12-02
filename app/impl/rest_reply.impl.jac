@@ -32,8 +32,8 @@ impl reply_bad_body(body: str | None) -> ApiReply {
     return reply_field_errors({"non_field_errors": ["Invalid data. Expected a dictionary."]});
 }
 
-impl reply_file(content_type: str, data: str, filename: str) -> ApiReply {
-    return reply_json(200, {"__file__": {"type": content_type, "base64": data, "name": filename}});
+impl reply_file(content_type: str, file_id: str, filename: str) -> ApiReply {
+    return reply_json(200, {"__file__": {"type": content_type, "file": file_id, "name": filename}});
 }
 
 impl reply_empty(status: int) -> ApiReply {

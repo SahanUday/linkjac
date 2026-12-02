@@ -1,5 +1,7 @@
 """Favicons: a bookmark of an account that wants them gets its site's icon some time after it is made, from the provider the app is pointed at."""
 
+import time
+
 import httpx
 import pytest
 
@@ -43,3 +45,12 @@ def test_an_account_that_does_not_want_favicons_gets_none(api, jobs_api, unique)
 
 def test_a_favicon_that_is_not_there_is_not_served():
     assert httpx.get(f"{BASE_URL}/static/no_such_favicon.png").status_code == 404
+
+
+def test_a_site_whose_icon_is_not_the_image_it_says_does_not_hold_up_the_others(jobs_api, unique):
+    make(jobs_api, f"http://liar.test/{unique}")
+    good = make(jobs_api, f"{FIXTURE}/page?{unique}")
+    assert eventually(favicon_of(jobs_api, good["id"])) == f"{BASE_URL}/static/{PNG_FILE}"
+    time.sleep(6)  # long enough for the port's work to come round three times, if it asked for the liar's icon again each time
+    asked = [path for path in httpx.get(f"{FIXTURE}/__seen").json() if path == "/favicon/liar.test"]
+    assert len(asked) <= 2

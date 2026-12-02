@@ -4,9 +4,7 @@ Bookmarks: the nodes that hold a saved link, their tag links, and making, changi
 
 ## Asset
 
-A file kept for a bookmark: today the snapshot of its page, `pending` until background work fills it in.
-
-WORKAROUND(GAP-049): no file storage, so the file is base64 text in the node.
+A file kept for a bookmark: today the snapshot of its page, `pending` until background work fills it in, then held as a `File`.
 
 ## BookmarkDraft
 

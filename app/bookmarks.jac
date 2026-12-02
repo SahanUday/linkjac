@@ -23,7 +23,7 @@ node Asset {
         display_name: str = "New snapshot",
         status: str = "pending",
         file_size: int = 0,
-        data: str = "";
+        file: File | None = None;
 }
 
 edge Tagged: Bookmark --> Tag {}

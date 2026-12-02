@@ -26,7 +26,7 @@ impl complete_snapshot(asset: Asset, bookmark: Bookmark, text: str) {
     asset.content_type = "text/html";
     asset.display_name = "HTML snapshot from " + asset.date_created.strftime("%m/%d/%Y");
     page = text.encode("utf-8");
-    asset.data = base64.b64encode(page).decode("ascii");
+    asset.file = File(page, "text/html");
     asset.file_size = len(page);
     touch(bookmark);
 }

@@ -247,6 +247,16 @@ class Site(Tree):
         gaps.build_site(out)
         return {p.relative_to(out).as_posix(): p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
 
+    def test_the_plan_page_shows_the_queue_and_stops_at_the_next_section(self):
+        self.write("PLAN.md", "| ID | Milestone | Status | Done when |\n|---|---|---|---|\n| M0 | Setup | todo | shown |\n\n"
+                   "### Queued after the bump\n\n- [ ] Q1 first thing\n\n#### Detail\n\nmore words\n\n"
+                   "## Security review\n\nnot for the plan page\n")
+        plan = self.build()["plan.html"]
+        self.assertIn("Queued after the bump", plan)
+        self.assertIn("Q1 first thing", plan)
+        self.assertIn("more words", plan)
+        self.assertNotIn("not for the plan page", plan)
+
     def test_resolved_upgrades_and_versions(self):
         self.gap("GAP-001")
         self.gap("GAP-002", kind="regression", extra="introduced-in: 0.2.0\n")

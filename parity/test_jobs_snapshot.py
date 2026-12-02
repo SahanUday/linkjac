@@ -74,3 +74,26 @@ def test_making_the_same_bookmark_again_does_not_ask_for_a_second_snapshot(jobs_
     again = make(jobs_api, f"{FIXTURE}/page?{unique}")
     assert again["id"] == made["id"]
     assert len(assets_of(jobs_api, made["id"])) == 1
+
+
+def test_a_page_of_several_megabytes_is_downloaded_whole(jobs_api, unique):
+    made = make(jobs_api, f"{FIXTURE}/big?{unique}")
+    done = finished_asset(jobs_api, made["id"])
+    page = httpx.get(f"{FIXTURE}/big").content
+    download = jobs_api.get(f"/bookmarks/{made['id']}/assets/{done['id']}/download/")
+    assert download.status_code == 200 and 4_194_304 < len(page) < 5_120_000
+    assert download.content.endswith(page)
+
+
+def test_a_snapshot_downloads_at_once_when_it_completes_fifty_times(jobs_api, unique):
+    """GAP-077: a download right after `complete` once answered 404; the full output of each answer is kept if one does."""
+    seen = []
+    for number in range(50):
+        made = make(jobs_api, f"{FIXTURE}/page?{unique}-{number}")
+        done = finished_asset(jobs_api, made["id"])
+        assert done["status"] == "complete", done
+        download = jobs_api.get(f"/bookmarks/{made['id']}/assets/{done['id']}/download/")
+        if download.status_code != 200 or b"Fixture page" not in download.content:
+            seen.append((number, download.status_code, dict(download.headers), download.text[:200]))
+        jobs_api.delete(f"/bookmarks/{made['id']}/")
+    assert not seen, seen

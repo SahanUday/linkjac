@@ -137,16 +137,21 @@ def detail_reply(status: int, detail: str) -> Response {
 }
 
 def file_reply(kept: dict[str, str]) -> Response {
-    named = {"Content-Disposition": f'attachment; filename="{kept["name"]}"'}
-        if kept["name"]
-        else {};
-    return Response(
-        status=200,
-        ctype=kept["type"],
-        body=base64.b64decode(kept["base64"]),
-        headers=named,
-        events=None,
+    inner = answer(
+        Request(
+            method="GET",
+            path="/__jac/files/" + kept["file"],
+            query="",
+            headers={},
+            body=b"",
+            client="127.0.0.1",
+        ),
     );
+    if inner.status != 200 or kept["name"] == "" {
+        return inner;
+    }
+    inner.headers["Content-Disposition"] = f'attachment; filename="{kept["name"]}"';
+    return inner;
 }
 
 impl rest_reply_from(inner: Response) -> Response {
