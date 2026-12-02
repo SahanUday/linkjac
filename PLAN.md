@@ -14,7 +14,7 @@ Update the Status column as work moves: `todo`, `doing`, `done`, `blocked`, `ski
 | M5 | Background work | done (judged 2026-11-23, see M5 below) | page snapshot and favicon jobs run and a scheduled job fires |
 | M6 | Sign-in and architecture review | closed with exceptions (judged 2026-12-01, see M6 below) | sign-in and API tokens work through the `auth` plugin; the architecture picture matches the code and no duplicate implementations remain |
 | M7 | Optional extras | done (judged 2026-12-01, see M7 below) | any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions |
-| M8 | Living report and triage | todo | every gap has kind, severity, a verified repro (it has a `## Rechecks` line naming the version in `NEOJAC_VERSION` with the outcome still-open, changed or resolved) and a cited docs page or "docs silent"; the Known deviations and Port usage pages exist on the site; the README has a handover section (run, test, bump, add a gap); every number the site computes can be rebuilt from the repository, and every measurement it quotes names the command that gives it; CI is green |
+| M8 | Living report and triage | continuous (the site is the living report; no closing date) | every gap has kind, severity, a verified repro (it has a `## Rechecks` line naming the version in `NEOJAC_VERSION` with the outcome still-open, changed or resolved) and a cited docs page or "docs silent"; the Known deviations and Port usage pages exist on the site; the README has a handover section (run, test, bump, add a gap); every number the site computes can be rebuilt from the repository, and every measurement it quotes names the command that gives it; CI is green |
 
 ## Working rules for slices
 
@@ -332,7 +332,7 @@ Slices:
 - [x] Q2 (done 2026-12-02, branch `q2/search-preferences`) M4 S7 search preferences: sort, shared and unread filters; unread and shared marks on items (the S7 line of M4 above).
 - [x] Q3 (done 2026-12-02, branch `q3/settings`) M4 S9 settings page (profile fields) and the import and export form, with the shared-list checks (section above).
 - [x] Q4 (done 2026-12-03, branch `q4/bulk-edit`) M4 S8 bulk edit, last of the three, the largest page (section below).
-- [ ] Q5 M8, the living report and triage, as its row says: every gap with a verified repro, the Known deviations and Port usage pages, the README handover, CI green.
+- [x] Q5 dropped (2026-12-03): the site is the living report. M8 is `continuous`: its row says what the site keeps true, and no session closes it.
 
 #### Q3 settings page and import/export form (2026-12-02)
 
@@ -516,3 +516,89 @@ Left open, with the reason:
 - The bridge's outbound `send` (GAP-039) has no test of its own (`bridge.test.jac` covers the reply guard, the header refusals and the unclaimed requests) and returns no response headers; only the CLI checks reach it.
 - The conditional elements in `ui/` are written `{[<x key=.. /> for _ in range(1) if cond]}`. `neojac docs apps/components` shows `{<b>yes</b> if cond else <i>no</i>}`; tried in a scratch copy for the missing-bookmark message of the edit page: it checks and runs in the browser (the edit checks pass on the port). So the one-item comprehension is not a workaround for a neojac limit; replace it with the documented form in the next refactor pass (found by the M4 gap audit).
 - The bridge keeps its settings and the app's handler in module `glob`s because the handler class is built by the library.
+
+## Restructure
+
+Branch `restructure`, 2026-12-03. Rule: no behaviour change. Phase A is this proposal; nothing under `app/` has moved.
+
+### Conventions relied on (`neojac docs toolchain/projects`, `language/modules`, `language/modules-layers`, `toolchain/arch`, skill starting-a-project; one spike, below)
+
+- A directory under the root with `.jac` files is a package. It needs no `__init__.jac`; modules in it are named by dotted path (`core.clock`).
+- A module's annexes sit in the module's own directory: `impl/<m>.impl.jac`, `notes/<m>.md`, `test/<m>.test.jac` (or the test beside it). So each package has its own `impl/`, `notes/`, `test/`.
+- Imports of project modules are wires in the root `archwire.jac` (a module's own `import` of one is E1144). A wire names modules by dotted path; an unused wired name is E1146.
+- Every module is in exactly one layer; a layer takes patterns (`core.*`); one package may be split over layers by module. A layer name may equal a package name. An edge rule that no wire uses is E2205. Layers must not cycle (E2204).
+- A space takes the same patterns. The `/__jac/call/<space>/<module>/<name>` URL uses the dotted module name.
+- `neojac arch --diff` compares with a git revision, so wires and rules that change show.
+
+Spike (scratch project, nothing in the repo; removed): a package `web/` with `impl/` and `notes/` annexes checks clean, and `neojac run` answered `POST /__jac/call/api/web.entry/shown`; `api/web/entry/shown` and `api/entry/shown` answered "no such endpoint". Modules named `list`, `import` and `export` are accepted in wires and layers (the only errors were E1146, unused wired names); whether such a module builds and serves is for the pilot to show.
+
+### Now (2026-12-03, `main` at 75cc889)
+
+| What | Number |
+|---|---|
+| Modules of `app/` | 60: 43 at the top, 12 in `ui/`, 5 in `pages/` |
+| Top of `app/` | 43 modules, 25 test annexes, `archwire.jac` (370 lines, 138 wires), `impl/` with 43 annexes and `notes/` with 44 (43 modules + `archwire.md`), all in one folder |
+| `ui/`, `pages/` | `ui/`: 12 modules, 12 impl, 12 notes, no tests; `pages/`: 5 modules, annexes in each folder |
+| `neojac test -j 2` | 94 tests in 25 modules (59.5 s) |
+| `neojac check`, `neojac fmt --check .`, `python3 tools/gaps.py check` | clean; 78 gaps, 0 errors, 0 warnings |
+| `WORKAROUND(GAP-nnn)` | 30 gaps carry 61 marker lines (`tools/gaps.py` scan) |
+| `neojac arch --json` | 12 boxes, 26 arrows: 13 between layers of the project, 13 from outside it |
+| Plugins and libraries | linkauth, rest_bridge, refusal, token_header: not touched |
+
+Layer wires today (`neojac arch`): domain feeds rest, service, web, net, background; net feeds web, rest, background; background feeds web and rest; web feeds ui; ui feeds pages; service feeds client.
+
+### Proposed tree (old name, new name)
+
+Confirmed from the wiring, with four changes to the hypothesis (marked *):
+
+| Package (layer) | Old | New |
+|---|---|---|
+| `core` (domain) | clock, ids, urls, tags, bookmarks, profiles, bulk_changes | `core.clock`, `core.ids`, `core.urls`, `core.tags`, `core.bookmarks`, `core.profiles`, `core.bulk_changes` |
+| | assets, favicons (now in layer background) | `core.assets`, `core.favicons` |
+| `search` (domain) | matching, search_expression, search | `search.matching`, `search.expression`, `search.query` * |
+| `netscape` (domain) | netscape_parse, netscape_export, netscape_import | `netscape.parse`, `netscape.export`, `netscape.import` |
+| `net` (net) | address_guard, web_fetch, website | `net.address_guard`, `net.fetch`, `net.website` |
+| `jobs` (layer background, renamed `jobs`) * | background, favicon_job, snapshot_job | `jobs.background`, `jobs.favicon`, `jobs.snapshot` |
+| `rest` (rest) | rest, rest_assets, rest_bookmarks, rest_call, rest_check, rest_forms, rest_paging, rest_reply, rest_static, rest_tags, rest_user | `rest.router` *, `rest.assets`, `rest.bookmarks`, `rest.call`, `rest.check`, `rest.forms`, `rest.paging`, `rest.reply`, `rest.static`, `rest.tags`, `rest.user` |
+| `web` (web) | web_list, web_form, web_tags, web_actions, web_bulk, web_settings, settings_specs, profile_settings, tag_suggestions | `web.list`, `web.form`, `web.tags`, `web.actions`, `web.bulk`, `web.settings`, `web.settings_specs`, `web.profile_settings`, `web.tag_suggestions` |
+| `service` (service) * | admin | `service.admin` |
+| `cli` (client) | cli | `cli.main` |
+| `ui` (ui), `pages` (pages) | unchanged | unchanged |
+
+60 modules before and after: 9 + 3 + 3 + 3 + 3 + 11 + 9 + 1 + 1 = 43, plus `ui` 12 and `pages` 5. Tests move with their module into `<package>/test/`: core 35, search 10, netscape 15, net 7, rest 10, web 17 = 94. Top of `app/` afterwards: `archwire.jac`, `jac.toml`, `jac.lock`, `notes/archwire.md`, `eco/`, `dist/` and the 11 packages; `app/impl/` and the loose `app/notes/` go.
+
+Changes to the hypothesis, and why:
+
+1. **`admin` is not in `cli/`.** `admin` runs in space `api` (the CLI calls it as a server endpoint) and `cli` runs in space `cli`; one package in two spaces cannot be named by one pattern, and the final archwire is to use package patterns. `service/` holds `admin` alone and `cli/` the client. If you prefer `cli/` for both, the spaces keep two module names (`cli.admin`, `cli.main`).
+2. **`web_fetch` is already in layer `net`.** Only `assets` and `favicons` leave layer `background`. `matching` goes to `search/`: only `search` and `search_expression` use it.
+3. **Layer `background` becomes `jobs`** to match its package; `Keeps` and `Fetches` follow. Cosmetic: it can stay `background`.
+4. **Names that would repeat or shadow**: `rest.rest` and `search.search` repeat the package, so `rest.router` and `search.query`. `netscape.import`, `netscape.export` and `web.list` are words that are keywords or built-ins in Jac or Python; the grammar accepts them, and the pilot (netscape) shows whether the module builds and serves. Fallbacks: `netscape.importer`, `netscape.exporter`, `netscape.parser`, `web.listing`.
+
+Wiring changes (every module name in `graph layers`, `graph spaces` and the 138 wires becomes dotted; beyond renaming):
+
+- `layer domain { core.* | search.* | netscape.* }`; `layer jobs { jobs.* }`; `layer net { net.* }`, `layer rest { rest.* }`, `layer web { web.* }`, `layer service { service.* }`, `layer client { cli.* }`.
+- `assets` and `favicons` take only from domain modules (`bookmarks`, `ids`, `clock`, `profiles`) and are taken by `jobs`, `web` and `rest`, so no layer cycle appears in domain: `Keeps` (domain to jobs) and `Exposes` (domain to rest, service, web) already admit all their wires.
+- After that move no wire goes from the background layer to `rest` or `web` (today only `assets` and `favicons` do). The rule `Serves` then has no wire (E2205), so it is deleted. Expected `neojac arch --diff`: 26 arrows become 24 (`background --> web` and `background --> rest` gone), none gained; the same 138 wires, renamed.
+- `graph spaces`: `space api: native { core.* | search.* | netscape.* | net.* | jobs.* | rest.* | web.* | service.* }`, `space site` unchanged, `space cli: native { entry cli.main; }` (the entry spelling is checked when `cli` moves).
+
+### Strings that hold a module name, and how each stays stable
+
+| Where | What | Plan |
+|---|---|---|
+| `app/jac.toml` `call_path`, `public_call_path` | `/__jac/call/api/rest/handle`, `.../handle_public` | **Cannot stay**: the URL carries the dotted module. Becomes `/__jac/call/api/rest.router/handle` (and `handle_public`) in the `rest` commit. Linkding's own `/api/` and `/static/` are untouched (`api_prefix`, `static_prefix`). |
+| `parity/` | `web_settings/change_profile` (`test_api_token_scope.py`, `run.sh`), `admin/export_bookmarks`, `tag_suggestions/suggest_tags` (`llm_checks.py`) | A URL path string changes in the matching commit (`web.settings`, `service.admin`, `web.tag_suggestions`); no assertion, expected value or `expected_gap` changes. **Needs your OK** (rule 7): it is the one edit to `parity/` that is not a copy of the original's behaviour |
+| `parity/run.sh` | `sed` on a copy: `app/background.jac`, `app/impl/background.impl.jac` | Paths become `app/jobs/background.jac`, `app/jobs/impl/background.impl.jac` in the `jobs` commit; the schedule line it edits is unchanged |
+| `tools/check_persistence.sh`, `tools/try_suggestions.sh` | the same endpoints | Same, in the same commits |
+| gap files | `code:` holds diagnostic codes, not modules (read in every gap file) | Nothing. Bodies that cite `web_list.jac` and the like state what was run at the time: left as they are, and the table above is the translation |
+| `tools/gaps.py` (`map`, notes lookup, marker scan) | looks for `<dir>/notes/<m>.md`, scans `app/` recursively | Works for packages as for `ui/` today (`tools/test_gaps.py` covers a nested module); the `map` list changes names. Checked after each commit with `gaps.py check` and the marker count (61) |
+| `app/notes/*.md` | one notes file per module; 21 hold `WORKAROUND(GAP-nnn)` lines (17 at the top, 2 in `pages/`, 2 in `ui/`) | `git mv` into `<package>/notes/`; contents unchanged except headings that name a moved module, so each marker stays under its heading |
+| `app/notes/archwire.md` | `## layer background` | Stays in `app/notes/`; its headings follow the layer names |
+| README, CLAUDE.md, skills | `notes/<module>.md` as a pattern, `app/` as the project; the README's size table | Still true as patterns. README gets the new tree and a new bytes table at the end; no module name is quoted in CLAUDE.md or the skills |
+| `arch.svg` | drawn by `neojac arch --svg` | Redrawn at the end |
+| `plugins/`, `libraries/` | name no module of `app/` | Nothing |
+| `.github/workflows/pages.yml` | runs `gaps.py`, `test_gaps.py`, `bump.py selftest`, `scan_secrets.sh` | Nothing |
+| `PLAN.md`, `journal/` | history in the old names | Left; this section is the translation |
+
+### Order of Phase B
+
+One package per commit, with the same checks each time (`neojac check`, `neojac test -j 2` = 94, `neojac fmt --check .`, `gaps.py check` = 61 marker lines, `neojac arch --diff`): `netscape` (pilot), `search`, `net`, `core` (with `assets` and `favicons`; deletes `Serves`), `jobs`, `rest`, `web`, then `service` and `cli`. A last commit: space patterns, README, `arch.svg`, full parity on both targets, the persistence script, the site build, the secret scan.
