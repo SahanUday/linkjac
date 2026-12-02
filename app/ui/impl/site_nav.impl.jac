@@ -13,6 +13,8 @@ impl SiteNav -> JsxElement {
         {" "}
         <a href="/tags">Tags</a>
         {" "}
+        <a href="/settings/general">Settings</a>
+        {" "}
         <button type="button" onClick={log_out}>Logout</button>
     </nav>;
 }

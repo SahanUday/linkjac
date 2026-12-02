@@ -29,6 +29,7 @@ PAGES = {
     "search": "/bookmarks?q=%23blue",
     "empty": "/bookmarks?q=zzzz",
     "preferences": "/bookmarks",
+    "settings": "/settings/general",
 }
 # A page that is read with something opened first: the button (by its accessible name) that is pressed after the page has loaded.
 OPENED_BY = {"preferences": "Search preferences"}
@@ -54,10 +55,19 @@ SHOW_SUBMITS = "document.querySelectorAll('input[type=submit]').forEach(e => e.a
 # Where the port still differs from the original on a page: (words the original has, words the port has), in page order.
 # Each kind is a line of "M4 web UI" in Known deviations in PLAN.md. A difference that goes away, or a new one, fails the check.
 BRAND = ("LINKDING", "")  # the original's heading text; the port has no brand
-MENU = ("Settings", "Archived Tags")  # the original's Bookmarks menu holds Archived and Tags, and it has Settings
+MENU = ("", "Archived Tags")  # the original's Bookmarks menu holds Archived and Tags; the port shows them in the bar
 DATE_VIEW = ("<date> | View", "")  # the date link and the View link of each bookmark (no details page, no date shown)
 UNREAD_BAR = ("|", "")  # the bar before the unread mark of a bookmark (the mark itself is the same)
 PREFERENCES_BUTTON = ("", "Preferences")  # the original's button for the search preferences is an icon with a label for a screen reader; the port's has the word
+CHANGE_PASSWORD = ('Change password', '')  # no password page: accounts belong to the auth plugin
+LINK_STOP_ARCHIVE = ('Machine .', 'Machine.')  # the original's help text has a link before the full stop, a text node of its own; the port's is one text
+LINK_STOP_SHARED = ('page .', 'page.')  # same: a link before the full stop
+SNAPSHOT_BUTTON = ('Create missing HTML snapshots', '')  # the button that makes the missing snapshots is not ported
+GLOBAL_SETTINGS = ('Global settings Landing page The page that unauthenticated users are redirected to when accessing the root URL. Guest user profile The user profile to use for users that are not logged in. This will affect how publicly shared bookmarks are displayed regarding theme, bookmark list settings, etc. You can either use your own profile or create a dedicated user for this purpose. By default, a standard profile with fixed settings is used. Enable prefetching links on hover Prefetches internal links when hovering over them. This can improve the perceived performance when navigating application, but also increases the load on the server as well as bandwidth usage. Save', '')  # the global settings section, for superusers; not ported
+LATEST = ('(latest)', '')  # the original asks whether it runs the latest version; the port is not linkding
+LANDING_FIELD = ('Landing page', '')  # the global settings are not ported (superusers only in the original: no landing page choice, guest profile or prefetching)
+GLOBAL_FIELDS = ('Login | Guest user profile = Standard profile | Enable prefetching links on hover = false', '')  # the global settings fields, not ported
+FILE_FIELD = ('| import_file =', '')  # the original's file input is named import_file; the port's has no name
 NOTES_TOGGLE = ("| Notes", "")  # the button that shows a bookmark's notes
 BUNDLES = ("Bundles", "")  # the bundles region (bundles are not ported)
 LETTER = ("b lue r ed", "blue red")  # the tag cloud puts a tag's first letter in an element of its own
@@ -71,6 +81,7 @@ KNOWN = {
     "search": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, ("-blue r ed", "blue red")],
     "empty": [BRAND, MENU, PREFERENCES_BUTTON, ("bookmarklet . Bundles", "bookmarklet.")],
     "preferences": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, LETTER],
+    "settings": [BRAND, MENU, CHANGE_PASSWORD, LINK_STOP_ARCHIVE, LINK_STOP_SHARED, SNAPSHOT_BUTTON, GLOBAL_SETTINGS, LATEST, LANDING_FIELD, GLOBAL_FIELDS, FILE_FIELD],
 }
 
 

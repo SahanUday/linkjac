@@ -42,3 +42,4 @@ Unknown.
 
 ## Rechecks
 - 2026-12-01 neojac 0.5.7: still-open. scratch project, neojac test: root has the node, and 'assert count_roots() == 1' over allroots() fails with AssertionError; apps/stdjac 'The kept graph' unchanged
+- 2026-12-02 neojac 0.5.7: still-open. 2026-12-02 in a served app, not a test: /api/bookmarks/shared/ lists the shared bookmarks of every account with sharing on (parity/test_shared.py, 9 checks pass on both apps, sharing turned on from the new settings page); under neojac test allroots() is still empty, so there is still no unit test of it

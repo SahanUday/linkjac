@@ -7,6 +7,9 @@ impl EditBookmark(bookmark_id: int) -> JsxElement {
     has description: str = "";
     has notes: str = "";
     has unread: bool = False;
+    has shared: bool = False;
+    has sharing: bool = False;
+    has public: bool = False;
 
     async can with [bookmark_id] entry {
         if await sign_in() {
@@ -18,6 +21,9 @@ impl EditBookmark(bookmark_id: int) -> JsxElement {
             description = fields.description;
             notes = fields.notes;
             unread = fields.unread;
+            shared = fields.shared;
+            sharing = fields.sharing;
+            public = fields.public;
             loaded = True;
         }
     }
@@ -35,6 +41,9 @@ impl EditBookmark(bookmark_id: int) -> JsxElement {
                 description0={description}
                 notes0={notes}
                 unread0={unread}
+                shared0={shared}
+                sharing0={sharing}
+                public0={public}
             />
             for _ in range(1)
             if loaded and found

@@ -6,7 +6,10 @@ On the port, PARITY_FILES_DB names the files plugin's database; the check makes 
 
 import os
 import sqlite3
+import time
 from pathlib import Path
+
+import pytest
 
 from conftest import FIXTURE, eventually, finished_asset
 
@@ -26,6 +29,24 @@ def age_kept_files():
             db.execute("update files set made = made - 7200")
 
 
+def settled_bytes(quiet=3.0, most=30.0):
+    """The bytes kept once nothing has been added or taken for `quiet` seconds: the site's icon is kept by a job of its own, after the snapshot."""
+    deadline, last, since = time.time() + most, bytes_kept(), time.time()
+    while time.time() < deadline and time.time() - since < quiet:
+        time.sleep(0.5)
+        now = bytes_kept()
+        if now != last:
+            last, since = now, time.time()
+    return last
+
+
+@pytest.fixture(autouse=True)
+def site_icon_is_kept(jobs_api, unique):
+    """One bookmark of the fixture site first, so its icon (kept once for the site, apart from any snapshot) is not counted as a snapshot's bytes."""
+    make_and_finish(jobs_api, f"icon-{unique}")
+    settled_bytes()
+
+
 def make_and_finish(jobs_api, unique):
     response = jobs_api.post("/bookmarks/", params={"disable_scraping": ""}, json={"url": f"{FIXTURE}/big?{unique}"})
     assert response.status_code == 201, response.text
@@ -34,14 +55,14 @@ def make_and_finish(jobs_api, unique):
 
 def test_a_snapshot_is_kept_as_bytes_in_the_asset_folder(jobs_api, unique):
     assert ASSET_DIR.is_dir(), "PARITY_ASSET_DIR is not a folder"
-    before = bytes_kept()
+    before = settled_bytes()
     made, done = make_and_finish(jobs_api, unique)
     assert done["status"] == "complete"
     assert bytes_kept() - before > SOME
 
 
 def test_removing_an_asset_frees_its_bytes(jobs_api, unique):
-    before = bytes_kept()
+    before = settled_bytes()
     made, done = make_and_finish(jobs_api, unique)
     assert bytes_kept() - before > SOME
     assert jobs_api.delete(f"/bookmarks/{made['id']}/assets/{done['id']}/").status_code == 204
@@ -50,7 +71,7 @@ def test_removing_an_asset_frees_its_bytes(jobs_api, unique):
 
 
 def test_removing_the_bookmark_frees_the_bytes_of_its_snapshot(jobs_api, unique):
-    before = bytes_kept()
+    before = settled_bytes()
     made, done = make_and_finish(jobs_api, unique)
     assert bytes_kept() - before > SOME
     assert jobs_api.delete(f"/bookmarks/{made['id']}/").status_code == 204

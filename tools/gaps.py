@@ -124,6 +124,19 @@ def note_paragraphs(lines: list[str]):
         held.append(line)
 
 
+def smell_allowed() -> list[tuple[str, str]]:
+    """The (path, phrase) lines of gaps/_smell-ok.txt: a line of that file that holds the phrase is no smell. `#` starts a comment line."""
+    path = GAPS / "_smell-ok.txt"
+    if not path.exists():
+        return []
+    rules = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.lstrip().startswith("#") and "|" in line:
+            where, phrase = line.split("|", 1)
+            rules.append((where.strip(), phrase.strip()))
+    return rules
+
+
 def scan_code() -> tuple[dict[str, list[str]], list[str]]:
     """Return ({gap id: ['path:line', ...]}, smell warnings).
 
@@ -131,6 +144,7 @@ def scan_code() -> tuple[dict[str, list[str]], list[str]]:
     """
     refs: dict[str, list[str]] = {}
     smells: list[str] = []
+    allowed = smell_allowed()
     for path in scanned_files():
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
@@ -155,7 +169,8 @@ def scan_code() -> tuple[dict[str, list[str]], list[str]]:
                     refs.setdefault(gap_id, []).append(f"{rel}:{number}")
             elif found:
                 smells.append(f"{rel}:{number}: marker not counted (it must be under a `##` heading)")
-            elif SMELL.search(line) and "gaps-ok" not in line:
+            elif SMELL.search(line) and "gaps-ok" not in line and not any(
+                    where == rel.as_posix() and phrase and phrase in line for where, phrase in allowed):
                 smells.append(f"{rel}:{number}: {line.strip()[:90]}  (workaround-like text without a GAP marker)")
     return refs, smells
 

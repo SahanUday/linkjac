@@ -1,7 +1,13 @@
 impl bookmark_fields(bookmark_id: int) -> BookmarkFields {
     bookmark = find_bookmark(root, bookmark_id);
+    profile = profile_of(root);
     if bookmark is None {
-        return BookmarkFields();
+        return BookmarkFields(
+            unread=profile.default_mark_unread,
+            shared=profile.enable_sharing and profile.default_mark_shared,
+            sharing=profile.enable_sharing,
+            public=profile.enable_public_sharing,
+        );
     }
     return BookmarkFields(
         found=True,
@@ -11,6 +17,9 @@ impl bookmark_fields(bookmark_id: int) -> BookmarkFields {
         notes=bookmark.notes,
         tag_string=" ".join(tag_names_of(bookmark)),
         unread=bookmark.unread,
+        shared=bookmark.shared,
+        sharing=profile.enable_sharing,
+        public=profile.enable_public_sharing,
     );
 }
 
@@ -22,6 +31,7 @@ impl save_bookmark(
     notes: str,
     tag_string: str,
     unread: bool,
+    shared: bool = False,
 ) -> SaveResult {
     address = url.strip();
     if not is_valid_url(address) {
@@ -33,6 +43,7 @@ impl save_bookmark(
         description=description,
         notes=notes,
         unread=unread,
+        shared=shared,
         tag_string=tag_string.replace(" ", ","),
     );
     existing = find_bookmark(root, bookmark_id) if bookmark_id != 0 else None;

@@ -18,7 +18,16 @@ graph layers {
 
     layer client { cli; }
 
-    layer web { web_list | web_form | web_tags | web_actions | web_settings | tag_suggestions; }
+    layer web {
+        web_list
+            | web_form
+            | web_tags
+            | web_actions
+            | web_settings
+            | settings_specs
+            | profile_settings
+            | tag_suggestions;
+    }
 
     layer ui { ui.*; }
 
@@ -54,6 +63,8 @@ graph spaces {
             | search_expression
             | search
             | profiles
+            | settings_specs
+            | profile_settings
             | netscape_parse
             | netscape_export
             | netscape_import
@@ -229,6 +240,14 @@ graph import {
     rest_reply ++> rest_static { ApiReply, reply_not_allowed, reply_not_found, reply_file }
     rest_static ++> rest { static_route }
     profiles ++> web_settings { profile_of }
+    profiles ++> profile_settings { UserProfile, set_custom_css }
+    profile_settings ++> web_settings { profile_values, apply_settings }
+    settings_specs ++> web_settings { SettingSpec, setting_specs }
+    netscape_import ++> web_settings { import_netscape }
+    netscape_export ++> web_settings { export_netscape }
+    bookmarks ++> web_settings { list_bookmarks }
+    clock ++> web_settings { now_utc }
+    settings_specs ++> profile_settings { setting_specs }
     address_guard ++> web_fetch { checked_addresses }
     web_fetch ++> website { fetch_page }
     website ++> rest_check { load_website_metadata }
@@ -270,6 +289,9 @@ graph import {
     tag_suggestions ++> ui.suggested_tags { suggest_tags, suggestions_offered }
     ui.suggested_tags ++> ui.bookmark_form { SuggestedTags }
     web_form ++> ui.bookmark_edit { bookmark_fields }
+    web_form ++> ui.bookmark_new { bookmark_fields }
+    ui.bookmark_new ++> pages.bookmarks.new { NewBookmark }
+    profiles ++> web_form { profile_of }
     bookmarks ++> web_actions {
         BookmarkDraft,
         create_bookmark,
@@ -286,12 +308,20 @@ graph import {
         unshare_bookmark,
     }
     ui.confirm_removal ++> ui.bookmark_list | ui.tag_table { ConfirmRemoval }
-    ui.site_nav ++> ui.bookmark_list | ui.tag_table | ui.bookmark_edit | pages.bookmarks.new {
+    ui.site_nav ++> ui.bookmark_list | ui.tag_table | ui.bookmark_edit | pages.bookmarks.new | pages.settings.general {
         SiteNav,
     }
     ui.bookmark_list ++> pages.bookmarks.index { BookmarkList }
     ui.bookmark_edit ++> pages.bookmarks.index { EditBookmark }
-    ui.bookmark_form ++> pages.bookmarks.new | ui.bookmark_edit { BookmarkForm }
+    web_settings ++> ui.settings_form {
+        read_settings,
+        save_settings,
+        import_from_page,
+        export_for_page,
+    }
+    settings_specs ++> ui.settings_form { SettingSpec }
+    ui.settings_form ++> pages.settings.general { SettingsForm }
+    ui.bookmark_form ++> ui.bookmark_new | ui.bookmark_edit { BookmarkForm }
     tags ++> web_tags {
         find_tag,
         find_tag_by_id,
