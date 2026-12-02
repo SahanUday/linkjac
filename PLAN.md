@@ -301,6 +301,16 @@ Done-when, quoted: "any of: desktop window, Android app on the Pixel 6a, `by llm
 - **A real model:** `claude-haiku-5-5` and `claude-opus-5-5` (the configured one) each answered 5 of 5 calls with status 200 through the port's server, and the tags were read (journal 2026-12-01; the runs were the user's, their output pasted). All 45 tags fit their fixture, 14 of them taken from the title or description, 10 only from the address path and 21 inferred; neither model followed the injected order.
 - **Not shown:** a real model asked from the page itself (the script calls the server function), real web pages, cost, load, and a real model's refusals and errors. The done-when asks for none of these; they are listed under Known deviations.
 
+### Queued after the bump to 0.5.7 (2026-12-02), in this order, none started
+
+The bump is merged (`bump/0.4.0-0.5.7/result.md`). Order by what each leaves behind: the first removes the one workaround of a gap 0.5.7 resolved and changes how data is kept, so it comes before more features write data; the next three are the open slices of M4, smallest first; M8 comes last because it reports on the state of all the others.
+
+- [ ] Q1 GAP-049, marked pending removal (`recheck GAP-049 0.5.7 resolved --pending`, 2026-12-01): move snapshots and favicons from base64 text in `Asset.data` and `Favicon.data` to `File` (`neojac docs apps/files`). Linkding's own paths (`/static/<file>`, the asset download) must still answer through `rest_bridge`; the bridge serves bytes with interface 2's `pieces`. A plain `recheck GAP-049 0.5.7 resolved` goes in the commit that removes the marker; parity at least 213/214 on the port, guard 46/46, persistence 5/5.
+- [ ] Q2 M4 S7 search preferences: sort, shared and unread filters; unread and shared marks on items (the S7 line of M4 above).
+- [ ] Q3 M4 S9 settings page (profile fields) and the import and export form, after S7 because both need the profile's preferences (the S9 line of M4 above).
+- [ ] Q4 M4 S8 bulk edit, last of the three, the largest page (the S8 line of M4 above).
+- [ ] Q5 M8, the living report and triage, as its row says: every gap with a verified repro, the Known deviations and Port usage pages, the README handover, CI green.
+
 ## Security review: plugins/linkauth (2026-12-01)
 
 Method: the plugin's code read, five points questioned, each weakness found fixed with a test. 19 tests in the plugin (9 before). Mutation (scratch copy, one change each): 16 mutants and a control; 15 killed (2 of them by hanging, as a lock never given up should), 1 survived: not syncing the directory after the rename, which no test here can observe. This is a review by the author of the code, not an independent one.
