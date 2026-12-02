@@ -6,6 +6,7 @@
 # PARITY_SUITE=llm (port only): the checks of tag suggestions (llm_checks.py), with a stand-in for the model; writes results-llm-port.json.
 # PARITY_SUITE=sweep: sweep_checks.py, whether a removed snapshot's bytes are freed; on the port from a copy of app/ whose sweep runs every 2 s (the real one runs hourly); writes results-sweep[-port].json.
 # PARITY_NO_AGING=1 and PARITY_COPY_EDIT='<sed script>' (sweep suite, port): a control without the aging, and a mutant of the copy's background work.
+# PARITY_FILES='<test files>' (main suite): only those files, for one slice; the count is then that of the files.
 # PARITY_ORIGINAL=<folder>: a copy of the original (a mutant) instead of reference/linkding.
 # PARITY_SUITE=guard: only the address guard checks (guard_checks.py), in a network namespace of their own (netns.sh); writes results-guard[-port].json.
 set -euo pipefail
@@ -65,6 +66,7 @@ wait_for "$FIXTURE_URL/__seen"
 export LD_FAVICON_PROVIDER="$FIXTURE_URL/favicon/{domain}"
 export LD_ENABLE_SNAPSHOTS=True
 [ "$suite" = "sweep" ] && checks=(sweep_checks.py)
+[ -n "${PARITY_FILES:-}" ] && [ "$suite" = "main" ] && read -r -a checks <<< "$PARITY_FILES"
 # No run may reach a model: suggestions are off, except in their own suite, which points them at a stand-in with a made-up key.
 unset LINKJAC_TAG_SUGGESTIONS ANTHROPIC_API_KEY
 if [ "$suite" = "llm" ]; then

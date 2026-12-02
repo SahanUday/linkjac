@@ -30,11 +30,13 @@ obj ListPage {
         total: int = 0,
         chosen: SearchChoices | None = None,
         saved: SearchChoices | None = None,
-        sharing: bool = False;
+        sharing: bool = False,
+        snapshots: bool = False;
 }
 
 def choices_of(profile: UserProfile, sort: str, shared: str, unread: str) -> SearchChoices;
 def:prot bookmark_page(
     q: str, page: int, archived: bool = False, sort: str = "", shared: str = "", unread: str = ""
 ) -> ListPage;
+def matches_of(q: str, archived: bool, sort: str, shared: str, unread: str) -> list[Bookmark];
 def tags_of_matches(found: list[Bookmark]) -> list[ListedTag];

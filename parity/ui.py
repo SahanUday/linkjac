@@ -74,6 +74,16 @@ def sharing_page(browser):
 
 
 @pytest.fixture(scope="session")
+def jobs_page(browser):
+    """A page signed in as the account whose profile has favicons and snapshots on."""
+    page = browser.new_page()
+    page.set_default_timeout(10000)
+    sign_in(page, "parity3")
+    yield page
+    page.close()
+
+
+@pytest.fixture(scope="session")
 def settings_page(browser):
     """A page signed in as the account the settings checks change."""
     page = browser.new_page()
