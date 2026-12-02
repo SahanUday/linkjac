@@ -74,3 +74,12 @@ def test_making_the_same_bookmark_again_does_not_ask_for_a_second_snapshot(jobs_
     again = make(jobs_api, f"{FIXTURE}/page?{unique}")
     assert again["id"] == made["id"]
     assert len(assets_of(jobs_api, made["id"])) == 1
+
+
+def test_a_page_of_several_megabytes_is_downloaded_whole(jobs_api, unique):
+    made = make(jobs_api, f"{FIXTURE}/big?{unique}")
+    done = finished_asset(jobs_api, made["id"])
+    page = httpx.get(f"{FIXTURE}/big").content
+    download = jobs_api.get(f"/bookmarks/{made['id']}/assets/{done['id']}/download/")
+    assert download.status_code == 200 and 4_194_304 < len(page) < 5_120_000
+    assert download.content.endswith(page)

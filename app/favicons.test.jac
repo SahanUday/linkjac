@@ -6,11 +6,3 @@ test "a site's icon is named from its scheme and host, not its path" {
 test "the default provider is asked for the site's address" {
     assert "url=https://example.com&size=32" in provider_address("https://example.com/a");
 }
-
-test "a kept icon is found by its file and by its site, with the extension of its content type" {
-    kept = keep_favicon("https_tested_example", "image/png", "AAAA");
-    assert kept.file == "https_tested_example.png";
-    assert find_favicon("https_tested_example.png") is kept;
-    assert find_favicon_of_site("https_tested_example") is kept;
-    assert find_favicon("nothing.png") is None;
-}

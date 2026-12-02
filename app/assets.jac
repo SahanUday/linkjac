@@ -1,6 +1,5 @@
 import os;
 import from stdjac { remove }
-import base64;
 def snapshots_enabled -> bool;
 def ask_for_snapshot(owner: Root, bookmark: Bookmark);
 def assets_of(bookmark: Bookmark) -> list[Asset];

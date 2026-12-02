@@ -22,6 +22,8 @@ The asset of `bookmark` with this id, or None.
 
 Marks `asset` done with the page text it holds, and stamps the bookmark as changed.
 
+WORKAROUND(GAP-076): no unit test; a test block cannot make a File, the snapshot checks of parity cover it.
+
 ## delete_asset
 
 Removes `asset`.

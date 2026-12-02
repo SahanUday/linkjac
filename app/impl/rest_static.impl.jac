@@ -6,5 +6,5 @@ impl static_route(method: str, path: str) -> ApiReply {
     if found is None {
         return reply_not_found();
     }
-    return reply_file(found.content_type, found.data, "");
+    return reply_file(found.content_type, found.image.id, "");
 }

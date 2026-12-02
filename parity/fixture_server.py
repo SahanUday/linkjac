@@ -50,6 +50,10 @@ class Fixture(BaseHTTPRequestHandler):
             return self.reply(302, "text/plain", b"", [("Location", unquote(self.path.split("url=", 1)[1]))])
         if path == "/redirect":
             return self.reply(302, "text/plain", b"", [("Location", "/page")])
+        if path == "/big":  # over 4 MiB, the size of a piece of a kept file, and under the 5.12 MB the port reads of a page
+            return self.reply(200, "text/html; charset=utf-8", b"<html><body>" + "é ".encode() * 1_600_000 + b"</body></html>")
+        if path == "/favicon/liar.test":  # says image/png, is not
+            return self.reply(200, "image/png", b"this is not an image")
         if path == "/image.png":
             return self.reply(200, "image/png", PNG)
         if path.startswith("/favicon/"):  # a different icon for each domain asked for, so an app that asks for the wrong one shows

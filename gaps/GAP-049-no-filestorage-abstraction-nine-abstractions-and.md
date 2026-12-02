@@ -3,13 +3,14 @@ id: GAP-049
 title: No file-storage abstraction: nine abstractions and none keeps files, so assets and favicons are base64 text in node fields
 kind: limitation
 severity: major
-status: worked-around
+status: resolved
 area: store
 milestone: M5
 found: 2026-11-26
 neojac: 0.4.0
 command: neojac docs search "file storage"
 code:
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -35,3 +36,4 @@ Unknown.
 
 ## Rechecks
 - 2026-12-02 neojac 0.5.7: resolved. [pending removal] a File on a node read back after a restart (apps/files); the base64 text fields of Asset.data and Favicon.data are still in the code
+- 2026-12-02 neojac 0.5.7: resolved. snapshots and favicons are File; both WORKAROUND markers removed; parity original 216/216, port 215/216 + 1 expected (GAP-045), guard 46/46, persistence 9/9

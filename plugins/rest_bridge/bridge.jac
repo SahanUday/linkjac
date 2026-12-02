@@ -1,5 +1,4 @@
 import json;
-import base64;
 import threading;
 import from http.client { HTTPConnection }
 import from urllib.parse { urlsplit }

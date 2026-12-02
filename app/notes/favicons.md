@@ -10,9 +10,7 @@ The path a kept icon is served under; `static_prefix` in jac.toml has to name th
 
 ## Favicon
 
-A kept icon: its file name, its content type and its bytes as base64 text.
-
-WORKAROUND(GAP-049): no file storage, so the icon is base64 text in the node.
+A kept icon: its file name, its content type and its bytes as a `File`.
 
 ## favicon_base_name
 
@@ -33,3 +31,5 @@ The kept icon of the site named `base`, whatever its extension, or None.
 ## keep_favicon
 
 Keeps an icon for the site named `base`; its extension comes from the content type.
+
+WORKAROUND(GAP-076): no unit test; a test block cannot make a File, the favicon checks of parity cover it.

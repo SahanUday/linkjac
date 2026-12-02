@@ -14,16 +14,11 @@ test "no snapshot is asked for while the server does not make them" {
     assert assets_of(made) == [];
 }
 
-test "a pending asset is completed with the page, sized, named and the bookmark stamped" {
+test "a pending asset is found by its id under its bookmark" {
     made = seed("https://assets.example/done");
     asset = made +>:HasAsset:+> Asset(id=next_asset_id(root), date_created=now_utc());
-    assert asset.status == "pending" and find_asset(made, asset.id) is asset;
-    before = made.date_modified;
-    complete_snapshot(asset, made, "<html>é</html>");
-    assert asset.status == "complete" and asset.content_type == "text/html";
-    assert asset.display_name.startswith("HTML snapshot from ");
-    assert asset.file_size == len("<html>é</html>".encode("utf-8"));
-    assert made.date_modified >= before;
+    assert asset.status == "pending" and asset.file is None;
+    assert find_asset(made, asset.id) is asset and find_asset(made, asset.id + 1) is None;
 }
 
 test "an asset that failed says so, and deleting the bookmark removes its assets" {
