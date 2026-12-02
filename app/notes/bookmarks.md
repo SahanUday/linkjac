@@ -63,3 +63,11 @@ The tag's name in the form names compare by.
 ## tag_counts
 
 Every tag of `owner` with the number of bookmarks that carry it, by name ignoring case.
+
+## mark_read
+
+Clears the unread flag without touching the date changed: linkding's list action saves a bookmark without moving it.
+
+## stop_sharing
+
+Clears the shared flag without touching the date changed, as `mark_read` does.

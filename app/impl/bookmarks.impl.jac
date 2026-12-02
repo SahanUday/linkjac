@@ -68,6 +68,16 @@ impl set_archived(bookmark: Bookmark, archived: bool) -> Bookmark {
     return bookmark;
 }
 
+impl mark_read(bookmark: Bookmark) -> Bookmark {
+    bookmark.unread = False;
+    return bookmark;
+}
+
+impl stop_sharing(bookmark: Bookmark) -> Bookmark {
+    bookmark.shared = False;
+    return bookmark;
+}
+
 impl delete_bookmark(bookmark: Bookmark) {
     for asset in [bookmark ->:HasAsset:->] {
         remove(asset);

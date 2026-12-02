@@ -13,3 +13,11 @@ Archive the caller's bookmark `bookmark_id`, or unarchive it when `archived` is 
 ## remove_bookmark
 
 Remove the caller's bookmark `bookmark_id`; False when there is no such bookmark.
+
+## mark_bookmark_read
+
+Marks the caller's bookmark `bookmark_id` read; False when there is no such bookmark. The date it was changed is left as it was, as linkding's list action leaves it.
+
+## unshare_bookmark
+
+Stops sharing the caller's bookmark `bookmark_id`; False when there is no such bookmark.

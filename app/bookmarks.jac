@@ -49,6 +49,8 @@ def create_bookmark(owner: Root, draft: BookmarkDraft) -> Bookmark;
 def update_bookmark(owner: Root, bookmark: Bookmark, draft: BookmarkDraft) -> Bookmark;
 def touch(bookmark: Bookmark);
 def set_archived(bookmark: Bookmark, archived: bool) -> Bookmark;
+def mark_read(bookmark: Bookmark) -> Bookmark;
+def stop_sharing(bookmark: Bookmark) -> Bookmark;
 def delete_bookmark(bookmark: Bookmark);
 def list_bookmarks(owner: Root) -> list[Bookmark];
 def tag_names_of(bookmark: Bookmark) -> list[str];

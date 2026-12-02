@@ -1,7 +1,8 @@
 impl BookmarkRow(
     item: ListedBookmark,
+    sharing: bool,
     on_archive: Callable[[int, bool], Coroutine[any, any, None]],
-    on_remove: any,
+    on_ask: any,
 ) -> JsxElement {
     return <li>
         <a href={item.url}>{item.title or item.url}</a>
@@ -18,28 +19,66 @@ impl BookmarkRow(
             {"Unarchive" if item.is_archived else "Archive"}
         </button>
         {" "}
-        <button type="button" onClick={lambda { on_remove(item.id); }}>Remove</button>
+        <button type="button" onClick={lambda { on_ask("remove", item.id); }}>Remove</button>
+        {[
+            <button key="read" type="button" onClick={lambda { on_ask("read", item.id); }}>
+                Unread
+            </button>
+            for _ in range(1)
+            if item.unread
+        ]}
+        {[
+            <button key="unshare" type="button" onClick={lambda { on_ask("unshare", item.id); }}>
+                Shared
+            </button>
+            for _ in range(1)
+            if item.shared and sharing
+        ]}
     </li>;
 }
 
-impl page_href(base: str, q: str, number: int) -> str {
-    return base + "?q=" + encodeURIComponent(q) + "&page=" + str(number);
+impl list_address(
+    base: str, q: str, chosen: SearchChoices, saved: SearchChoices, number: int
+) -> str {
+    parts: list[str] = [];
+    if q != "" {
+        parts.append("q=" + encodeURIComponent(q));
+    }
+    if chosen.sort != saved.sort {
+        parts.append("sort=" + chosen.sort);
+    }
+    if chosen.shared != saved.shared {
+        parts.append("shared=" + chosen.shared);
+    }
+    if chosen.unread != saved.unread {
+        parts.append("unread=" + chosen.unread);
+    }
+    if number > 0 {
+        parts.append("page=" + str(number));
+    }
+    return base + ("?" + "&".join(parts) if len(parts) > 0 else "");
 }
 
 impl BookmarkList(archived: bool = False) -> JsxElement {
     has data: ListPage = ListPage();
     has ready: bool = False;
-    has removing: int = 0;
+    has asking: str = "";
+    has asked: int = 0;
     has version: int = 0;
     (params, setParams) = useSearchParams();
     q = params.get("q") or "";
     number = int(params.get("page") or "1");
+    sort_asked = params.get("sort") or "";
+    shared_asked = params.get("shared") or "";
+    unread_asked = params.get("unread") or "";
     base = "/bookmarks/archived" if archived else "/bookmarks";
     heading = "Archived bookmarks" if archived else "Bookmarks";
+    chosen = data.chosen or SearchChoices();
+    saved = data.saved or SearchChoices();
 
-    async can with [q, number, archived, version] entry {
+    async can with [q, number, archived, version, sort_asked, shared_asked, unread_asked] entry {
         if await sign_in() {
-            got = await bookmark_page(q, number, archived);
+            got = await bookmark_page(q, number, archived, sort_asked, shared_asked, unread_asked);
             data = got;
             ready = True;
         }
@@ -50,15 +89,37 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
         version += 1;
     }
 
-    def ask_removal(bookmark_id: int) {
-        removing = bookmark_id;
+    def ask(kind: str, bookmark_id: int) {
+        asking = kind;
+        asked = bookmark_id;
     }
 
-    async def confirm_removal {
-        await remove_bookmark(removing);
-        removing = 0;
+    async def confirm_asked {
+        if asking == "remove" {
+            await remove_bookmark(asked);
+        } elif asking == "read" {
+            await mark_bookmark_read(asked);
+        } else {
+            await unshare_bookmark(asked);
+        }
+        asking = "";
         version += 1;
     }
+
+    def apply_choices(sort: str, shared: str, unread: str) {
+        navigate(
+            list_address(base, q, SearchChoices(sort=sort, shared=shared, unread=unread), saved, 0)
+        );
+    }
+
+    async def save_choices(sort: str, shared: str, unread: str) {
+        await save_search_preferences(sort, shared, unread);
+        picked = SearchChoices(sort=sort, shared=shared, unread=unread);
+        navigate(list_address(base, q, picked, picked, 0));
+        version += 1;
+    }
+
+    questions = {"remove": "Are you sure?", "read": "Mark as read?", "unshare": "Unshare?"};
 
     return <main aria-label={heading}>
         <SiteNav />
@@ -74,14 +135,23 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                 <button type="submit">Search</button>
             </form>
         </search>
+        <SearchPreferences
+            key={chosen.sort + "/" + chosen.shared + "/" + chosen.unread}
+            sort={chosen.sort}
+            shared={chosen.shared}
+            unread={chosen.unread}
+            on_apply={apply_choices}
+            on_save={save_choices}
+        />
         <section aria-label="Bookmark list">
             <ul>
                 {[
                     <BookmarkRow
                         key={i.id}
                         item={i}
+                        sharing={data.sharing}
                         on_archive={change_archive}
-                        on_remove={ask_removal}
+                        on_ask={ask}
                     />
                     for i in data.items
                 ]}
@@ -99,15 +169,19 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
             {[
                 <ul key="pages">
                     <li>
-                        <a href={page_href(base, q, number - 1) if number > 1 else "#"}>Previous</a>
+                        <a
+                            href={list_address(base, q, chosen, saved, number - 1) if number > 1 else "#"}
+                        >Previous</a>
                     </li>
                     {[
-                        <li key={"p" + str(n)}><a href={page_href(base, q, n)}>{str(n)}</a></li>
+                        <li key={"p" + str(n)}>
+                            <a href={list_address(base, q, chosen, saved, n)}>{str(n)}</a>
+                        </li>
                         for n in range(1, data.pages + 1)
                     ]}
                     <li>
                         <a
-                            href={page_href(base, q, number + 1) if number < data.pages else "#"}
+                            href={list_address(base, q, chosen, saved, number + 1) if number < data.pages else "#"}
                         >Next</a>
                     </li>
                 </ul>
@@ -125,11 +199,12 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
         {[
             <ConfirmRemoval
                 key="ask"
-                on_cancel={lambda { removing = 0; }}
-                on_confirm={confirm_removal}
+                question={questions[asking]}
+                on_cancel={lambda { asking = ""; }}
+                on_confirm={confirm_asked}
             />
             for _ in range(1)
-            if removing != 0
+            if asking != ""
         ]}
     </main>;
 }

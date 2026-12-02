@@ -33,15 +33,15 @@ def submit_credentials(page, username, password):
     page.get_by_role("button", name="Login").click()
 
 
-def sign_in(page):
-    """Signs the parity user in through the target's own sign-in."""
+def sign_in(page, username="parity"):
+    """Signs a parity user in through the target's own sign-in."""
     if TARGET == "original":
         page.goto(f"{BASE_URL}/login/")
-        submit_credentials(page, "parity", "parity-pass")
+        submit_credentials(page, username, "parity-pass")
         page.wait_for_url(f"{BASE_URL}/bookmarks*")
     else:
         page.goto(f"{BASE_URL}/bookmarks")
-        submit_credentials(page, "parity", "parity-pass")
+        submit_credentials(page, username, "parity-pass")
         page.get_by_role("heading", name="Bookmarks", level=1).wait_for()
         page.get_by_label("Username").wait_for(state="detached")
 
@@ -59,6 +59,16 @@ def browser_page(browser):
     page = browser.new_page()
     page.set_default_timeout(10000)
     sign_in(page)
+    yield page
+    page.close()
+
+
+@pytest.fixture(scope="session")
+def sharing_page(browser):
+    """A page signed in as the account whose profile has sharing on."""
+    page = browser.new_page()
+    page.set_default_timeout(10000)
+    sign_in(page, "parity4")
     yield page
     page.close()
 
