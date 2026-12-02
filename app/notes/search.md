@@ -63,11 +63,3 @@ When a bookmark was last changed, for sorting.
 ## in_order
 
 The bookmarks sorted by `order`: added, modified or title, ascending or descending.
-
-## test tag terms need every named tag, ignoring case
-
-WORKAROUND(GAP-026): every test of a module shares one root, so tags here are named for this test.
-
-## test newest first by default, and titles sort ignoring case
-
-WORKAROUND(GAP-026): every test of a module shares one root, so this test filters to names of its own.

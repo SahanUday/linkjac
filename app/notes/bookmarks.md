@@ -65,7 +65,3 @@ The tag's name in the form names compare by.
 ## tag_counts
 
 Every tag of `owner` with the number of bookmarks that carry it, by name ignoring case.
-
-## test tag counts come in name order ignoring case
-
-WORKAROUND(GAP-026): every test of a module shares one root, so this test filters to names of its own.

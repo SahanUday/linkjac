@@ -40,8 +40,7 @@ test "archive, unarchive and delete" {
 
 test "tag counts come in name order ignoring case" {
     create_bookmark(root, draft("https://order.example", "zz-ord, AA-ord, mm-ord"));
-    names = [n for n in tag_counts(root).keys() if n.endswith("-ord")];
-    assert names == ["AA-ord", "mm-ord", "zz-ord"];
+    assert list(tag_counts(root).keys()) == ["AA-ord", "mm-ord", "zz-ord"];
 }
 
 test "a bookmark is found by its id and a draft of it carries every field" {
