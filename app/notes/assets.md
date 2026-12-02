@@ -10,6 +10,10 @@ Whether this server makes page snapshots at all: LD_ENABLE_SNAPSHOTS is true, 1 
 
 Asks for a snapshot of `bookmark`'s page if the server makes them and `owner`'s profile wants them; the asset is pending until a job fills it in.
 
+## request_snapshot
+
+Asks for a snapshot of `bookmark`'s page whenever the server makes them, whatever the profile says, as linkding's bulk action does; the asset is pending until a job fills it in.
+
 ## assets_of
 
 The assets of `bookmark`, oldest first.

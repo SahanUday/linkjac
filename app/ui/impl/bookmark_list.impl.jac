@@ -4,8 +4,23 @@ impl BookmarkRow(
     on_archive: Callable[[int, bool], Coroutine[any, any, None]],
     on_ask: any,
     tag_address: Callable[[str], str],
+    selecting: bool,
+    selected: bool,
+    on_select: any,
 ) -> JsxElement {
     return <li>
+        {[
+            <input
+                key="pick"
+                type="checkbox"
+                name="bookmark_id"
+                value={str(item.id)}
+                checked={selected}
+                onChange={lambda (e: any) { on_select(item.id, e.target.checked); }}
+            />
+            for _ in range(1)
+            if selecting
+        ]}
         <a href={item.url}>{item.title or item.url}</a>
         <span>
             {[
@@ -93,6 +108,11 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
     has asking: str = "";
     has asked: int = 0;
     has version: int = 0;
+    has bulk_open: bool = False;
+    has bulk_action: str = "";
+    has bulk_tags: str = "";
+    has ticked: list[int] = [];
+    has across: bool = False;
     (params, setParams) = useSearchParams();
     q = params.get("q") or "";
     number = int(params.get("page") or "1");
@@ -103,11 +123,17 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
     heading = "Archived bookmarks" if archived else "Bookmarks";
     chosen = data.chosen or SearchChoices();
     saved = data.saved or SearchChoices();
+    options = bulk_action_options(archived, data.sharing, data.snapshots);
+    codes = [o[0] for o in options];
+    action_now = bulk_action if bulk_action in codes else codes[0];
+    all_checked = len(data.items) > 0 and len([i for i in data.items if i.id not in ticked]) == 0;
 
     async can with [q, number, archived, version, sort_asked, shared_asked, unread_asked] entry {
         if await sign_in() {
             got = await bookmark_page(q, number, archived, sort_asked, shared_asked, unread_asked);
             data = got;
+            ticked = [];
+            across = False;
             ready = True;
         }
     }
@@ -121,6 +147,21 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
         version += 1;
     }
 
+    def pick_one(bookmark_id: int, on: bool) {
+        now = [p for p in ticked if p != bookmark_id] + ([bookmark_id] if on else []);
+        ticked = now;
+        if len([i for i in data.items if i.id not in now]) > 0 {
+            across = False;
+        }
+    }
+
+    def pick_all(on: bool) {
+        ticked = [i.id for i in data.items] if on else [];
+        if not on {
+            across = False;
+        }
+    }
+
     def ask(kind: str, bookmark_id: int) {
         asking = kind;
         asked = bookmark_id;
@@ -131,6 +172,18 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
             await remove_bookmark(asked);
         } elif asking == "read" {
             await mark_bookmark_read(asked);
+        } elif asking == "bulk" {
+            await bulk_edit(
+                action_now,
+                ticked,
+                across,
+                q,
+                archived,
+                sort_asked,
+                shared_asked,
+                unread_asked,
+                bulk_tags,
+            );
         } else {
             await unshare_bookmark(asked);
         }
@@ -151,11 +204,21 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
         version += 1;
     }
 
-    questions = {"remove": "Are you sure?", "read": "Mark as read?", "unshare": "Unshare?"};
+    questions = {
+        "remove": "Are you sure?",
+        "read": "Mark as read?",
+        "unshare": "Unshare?",
+        "bulk": "Are you sure?",
+    };
 
     return <main aria-label={heading}>
         <SiteNav />
         <h1>{heading}</h1>
+        <button type="button" title="Bulk edit" onClick={lambda { bulk_open = not bulk_open; }}>
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" fill="none" />
+            </svg>
+        </button>
         <search>
             <form method="get" action={base}>
                 <input
@@ -175,6 +238,25 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
             on_apply={apply_choices}
             on_save={save_choices}
         />
+        {[
+            <BulkEditBar
+                key="bulk"
+                options={options}
+                action={action_now}
+                tags={bulk_tags}
+                all_checked={all_checked}
+                any_checked={len(ticked) > 0}
+                across={across}
+                total={data.total}
+                on_action={lambda (v: str) { bulk_action = v; }}
+                on_tags={lambda (v: str) { bulk_tags = v; }}
+                on_all={pick_all}
+                on_across={lambda (v: bool) { across = v; }}
+                on_execute={lambda { asking = "bulk"; }}
+            />
+            for _ in range(1)
+            if bulk_open
+        ]}
         <section aria-label="Bookmark list">
             <ul>
                 {[
@@ -185,6 +267,9 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                         on_archive={change_archive}
                         on_ask={ask}
                         tag_address={tag_link}
+                        selecting={bulk_open}
+                        selected={i.id in ticked}
+                        on_select={pick_one}
                     />
                     for i in data.items
                 ]}

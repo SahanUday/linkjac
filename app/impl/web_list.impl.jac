@@ -17,15 +17,21 @@ impl choices_of(profile: UserProfile, sort: str, shared: str, unread: str) -> Se
     );
 }
 
-impl bookmark_page(
-    q: str, page: int, archived: bool = False, sort: str = "", shared: str = "", unread: str = ""
-) -> ListPage {
+impl matches_of(q: str, archived: bool, sort: str, shared: str, unread: str) -> list[Bookmark] {
     profile = profile_of(root);
     chosen = choices_of(profile, sort, shared, unread);
     narrowing = BookmarkFilter(
         text=q, archived=archived, sort=chosen.sort, shared=chosen.shared, unread=chosen.unread
     );
-    found = search_bookmarks(root, with_search_settings(narrowing, profile));
+    return search_bookmarks(root, with_search_settings(narrowing, profile));
+}
+
+impl bookmark_page(
+    q: str, page: int, archived: bool = False, sort: str = "", shared: str = "", unread: str = ""
+) -> ListPage {
+    profile = profile_of(root);
+    chosen = choices_of(profile, sort, shared, unread);
+    found = matches_of(q, archived, sort, shared, unread);
     size = profile.items_per_page;
     pages = max(1, (len(found) + size - 1) // size);
     shown = min(max(page, 1), pages);
@@ -51,5 +57,6 @@ impl bookmark_page(
         chosen=chosen,
         saved=choices_of(profile, "", "", ""),
         sharing=profile.enable_sharing,
+        snapshots=snapshots_enabled(),
     );
 }

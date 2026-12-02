@@ -11,7 +11,8 @@ graph layers {
             | profiles
             | netscape_parse
             | netscape_export
-            | netscape_import;
+            | netscape_import
+            | bulk_changes;
     }
 
     layer service { admin; }
@@ -23,6 +24,7 @@ graph layers {
             | web_form
             | web_tags
             | web_actions
+            | web_bulk
             | web_settings
             | settings_specs
             | profile_settings
@@ -68,6 +70,7 @@ graph spaces {
             | netscape_parse
             | netscape_export
             | netscape_import
+            | bulk_changes
             | address_guard
             | web_fetch
             | website
@@ -86,6 +89,7 @@ graph spaces {
             | tag_suggestions
             | web_tags
             | web_actions
+            | web_bulk
             | rest
             | rest_call
             | rest_reply
@@ -106,11 +110,11 @@ graph spaces {
 
 graph import {
     edge Exposes: domain --> rest | service | web;
-    edge Reads: net --> rest;
+    edge Reads: net --> rest | web;
     edge Describes: domain --> net;
     edge Keeps: domain --> background;
     edge Fetches: net --> background;
-    edge Serves: background --> rest;
+    edge Serves: background --> rest | web;
     edge Shows: web --> ui;
     edge Builds: ui --> pages;
     edge Calls: service --> client;
@@ -201,6 +205,31 @@ graph import {
     netscape_export ++> netscape_import { export_netscape }
     netscape_import ++> admin { import_netscape }
     netscape_export ++> admin { export_netscape }
+    bookmarks ++> bulk_changes {
+        Bookmark,
+        BookmarkDraft,
+        create_bookmark,
+        find_bookmark,
+        delete_bookmark,
+        set_tags,
+        tag_names_of,
+        touch,
+    }
+    tags ++> bulk_changes { find_or_make_tag, find_tag, parse_tag_string, name_key }
+    bulk_changes ++> web_bulk { change_bookmarks }
+    bookmarks ++> web_bulk {
+        Bookmark,
+        BookmarkDraft,
+        create_bookmark,
+        find_bookmark,
+        tag_names_of,
+        touch,
+    }
+    web_list ++> web_bulk { matches_of }
+    website ++> web_bulk { load_website_metadata }
+    assets ++> web_bulk { request_snapshot }
+    assets ++> web_list { snapshots_enabled }
+    web_bulk ++> ui.bookmark_list { bulk_edit }
     bookmarks ++> admin { list_bookmarks }
     admin ++> cli { import_bookmarks, export_bookmarks }
     bookmarks ++> website { Bookmark }
@@ -307,6 +336,7 @@ graph import {
         mark_bookmark_read,
         unshare_bookmark,
     }
+    ui.bulk_edit_bar ++> ui.bookmark_list { BulkEditBar, bulk_action_options }
     ui.confirm_removal ++> ui.bookmark_list | ui.tag_table { ConfirmRemoval }
     ui.site_nav ++> ui.bookmark_list | ui.tag_table | ui.bookmark_edit | pages.bookmarks.new | pages.settings.general {
         SiteNav,

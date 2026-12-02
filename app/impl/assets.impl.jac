@@ -4,6 +4,12 @@ impl snapshots_enabled -> bool {
 
 impl ask_for_snapshot(owner: Root, bookmark: Bookmark) {
     if snapshots_enabled() and profile_of(owner).enable_automatic_html_snapshots {
+        request_snapshot(owner, bookmark);
+    }
+}
+
+impl request_snapshot(owner: Root, bookmark: Bookmark) {
+    if snapshots_enabled() {
         bookmark +>:HasAsset:+> Asset(id=next_asset_id(owner), date_created=now_utc());
     }
 }

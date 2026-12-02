@@ -16,7 +16,11 @@ A tag of the matched bookmarks and how many of them carry it.
 
 ## ListPage
 
-What the list page shows: one page of bookmarks, how many pages there are, and the tags of all the matches.
+What the list page shows: one page of bookmarks, how many pages there are, and the tags of all the matches; `snapshots` says the server makes snapshots, which decides whether the bulk bar offers one.
+
+## matches_of
+
+Every bookmark of the caller that the list's search finds, not cut into pages; the list and the bulk bar's "All N bookmarks" read the same set through it.
 
 ## bookmark_page
 
