@@ -73,6 +73,16 @@ def sharing_page(browser):
     page.close()
 
 
+@pytest.fixture(scope="session")
+def settings_page(browser):
+    """A page signed in as the account the settings checks change."""
+    page = browser.new_page()
+    page.set_default_timeout(10000)
+    sign_in(page, "parity5")
+    yield page
+    page.close()
+
+
 @pytest.fixture
 def visitor(browser):
     """A page in a browser context of its own, so nobody is signed in."""

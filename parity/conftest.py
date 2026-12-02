@@ -17,6 +17,7 @@ TOKEN = os.environ.get("LINKDING_TOKEN", "")
 TOKEN_OTHER = os.environ.get("LINKDING_TOKEN_OTHER", "")
 TOKEN_JOBS = os.environ.get("LINKDING_TOKEN_JOBS", "")
 TOKEN_SHARING = os.environ.get("LINKDING_TOKEN_SHARING", "")
+TOKEN_SETTINGS = os.environ.get("LINKDING_TOKEN_SETTINGS", "")
 # "original" or "port": which of the two is being checked.
 TARGET = os.environ.get("PARITY_TARGET", "original")
 RESULTS_PATH = os.environ.get("PARITY_RESULTS", "")
@@ -75,6 +76,16 @@ def sharing_api():
     if not TOKEN_SHARING:
         pytest.fail("LINKDING_TOKEN_SHARING is not set: the target needs an account with sharing on")
     with api_client(TOKEN_SHARING) as client:
+        yield client
+        wipe_account(client)
+
+
+@pytest.fixture(scope="session")
+def settings_api():
+    """A client for the account the settings page checks change and put back; no other check uses it."""
+    if not TOKEN_SETTINGS:
+        pytest.fail("LINKDING_TOKEN_SETTINGS is not set: the target needs an account for the settings checks")
+    with api_client(TOKEN_SETTINGS) as client:
         yield client
         wipe_account(client)
 
