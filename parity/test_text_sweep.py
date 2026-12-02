@@ -28,7 +28,10 @@ PAGES = {
     "tag_new": "/tags/new",
     "search": "/bookmarks?q=%23blue",
     "empty": "/bookmarks?q=zzzz",
+    "preferences": "/bookmarks",
 }
+# A page that is read with something opened first: the button (by its accessible name) that is pressed after the page has loaded.
+OPENED_BY = {"preferences": "Search preferences"}
 
 # What a user reads in a form control: its label (or placeholder) and its value, the selected option for a menu.
 READ_FIELDS = """() => [...document.querySelectorAll('input,textarea,select')]
@@ -53,19 +56,21 @@ SHOW_SUBMITS = "document.querySelectorAll('input[type=submit]').forEach(e => e.a
 BRAND = ("LINKDING", "")  # the original's heading text; the port has no brand
 MENU = ("Settings", "Archived Tags")  # the original's Bookmarks menu holds Archived and Tags, and it has Settings
 DATE_VIEW = ("<date> | View", "")  # the date link and the View link of each bookmark (no details page, no date shown)
-UNREAD_MARK = ("| Unread", "")  # the unread mark of a bookmark
+UNREAD_BAR = ("|", "")  # the bar before the unread mark of a bookmark (the mark itself is the same)
+PREFERENCES_BUTTON = ("", "Preferences")  # the original's button for the search preferences is an icon with a label for a screen reader; the port's has the word
 NOTES_TOGGLE = ("| Notes", "")  # the button that shows a bookmark's notes
 BUNDLES = ("Bundles", "")  # the bundles region (bundles are not ported)
 LETTER = ("b lue r ed", "blue red")  # the tag cloud puts a tag's first letter in an element of its own
 TAG_BAR = ("|", "")  # the bar between a bookmark's tags and its description
 KNOWN = {
-    "list": [BRAND, MENU, DATE_VIEW, DATE_VIEW, UNREAD_MARK, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, LETTER],
-    "archived": [BRAND, MENU, DATE_VIEW, BUNDLES, ("g reen", "green")],
+    "list": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, LETTER],
+    "archived": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, BUNDLES, ("g reen", "green")],
     "new": [BRAND, MENU],
     "edit": [BRAND, MENU, ("Refresh from website Clear", ""), ("Clear Notes", "")],
     "tags": [BRAND, MENU, ("Merge Tags", ""), ("Previous 1 Next", "")],
-    "search": [BRAND, MENU, DATE_VIEW, UNREAD_MARK, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, ("-blue r ed", "blue red")],
-    "empty": [BRAND, MENU, ("bookmarklet . Bundles", "bookmarklet.")],
+    "search": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, ("-blue r ed", "blue red")],
+    "empty": [BRAND, MENU, PREFERENCES_BUTTON, ("bookmarklet . Bundles", "bookmarklet.")],
+    "preferences": [BRAND, MENU, PREFERENCES_BUTTON, DATE_VIEW, DATE_VIEW, UNREAD_BAR, TAG_BAR, DATE_VIEW, NOTES_TOGGLE, BUNDLES, LETTER],
 }
 
 
@@ -103,6 +108,9 @@ def page_texts(api, browser):
         for name, address in PAGES.items():
             page.goto(BASE_URL + address.format(first=ids[0]))
             page.wait_for_load_state("networkidle")
+            if name in OPENED_BY:
+                page.get_by_role("button", name=OPENED_BY[name]).click()
+                page.get_by_role("button", name="Apply").wait_for()
             page.evaluate(SHOW_SUBMITS)
             texts[name] = normalised(page.evaluate(READ_TEXT) + " [fields] " + " | ".join(page.evaluate(READ_FIELDS)))
     finally:

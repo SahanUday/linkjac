@@ -1,10 +1,20 @@
+glob __all__: list[str] = ["BookmarkDraft", "create_bookmark"];
+
 obj ListedBookmark {
     has id: int = 0,
         url: str = "",
         title: str = "",
         description: str = "",
         tag_names: list[str] = [],
-        is_archived: bool = False;
+        is_archived: bool = False,
+        unread: bool = False,
+        shared: bool = False;
+}
+
+obj SearchChoices {
+    has sort: str = "added_desc",
+        shared: str = "off",
+        unread: str = "off";
 }
 
 obj ListedTag {
@@ -17,8 +27,14 @@ obj ListPage {
         tags: list[ListedTag] = [],
         page: int = 1,
         pages: int = 1,
-        total: int = 0;
+        total: int = 0,
+        chosen: SearchChoices | None = None,
+        saved: SearchChoices | None = None,
+        sharing: bool = False;
 }
 
-def:prot bookmark_page(q: str, page: int, archived: bool = False) -> ListPage;
+def choices_of(profile: UserProfile, sort: str, shared: str, unread: str) -> SearchChoices;
+def:prot bookmark_page(
+    q: str, page: int, archived: bool = False, sort: str = "", shared: str = "", unread: str = ""
+) -> ListPage;
 def tags_of_matches(found: list[Bookmark]) -> list[ListedTag];

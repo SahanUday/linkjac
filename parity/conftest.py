@@ -16,6 +16,7 @@ BASE_URL = os.environ.get("LINKDING_URL", "http://127.0.0.1:8000").rstrip("/")
 TOKEN = os.environ.get("LINKDING_TOKEN", "")
 TOKEN_OTHER = os.environ.get("LINKDING_TOKEN_OTHER", "")
 TOKEN_JOBS = os.environ.get("LINKDING_TOKEN_JOBS", "")
+TOKEN_SHARING = os.environ.get("LINKDING_TOKEN_SHARING", "")
 # "original" or "port": which of the two is being checked.
 TARGET = os.environ.get("PARITY_TARGET", "original")
 RESULTS_PATH = os.environ.get("PARITY_RESULTS", "")
@@ -64,6 +65,16 @@ def jobs_api():
     if not TOKEN_JOBS:
         pytest.fail("LINKDING_TOKEN_JOBS is not set: the target needs an account with favicons and snapshots on")
     with api_client(TOKEN_JOBS) as client:
+        yield client
+        wipe_account(client)
+
+
+@pytest.fixture(scope="session")
+def sharing_api():
+    """A client for the account whose profile has sharing on; the checks of the shared marks use it alone."""
+    if not TOKEN_SHARING:
+        pytest.fail("LINKDING_TOKEN_SHARING is not set: the target needs an account with sharing on")
+    with api_client(TOKEN_SHARING) as client:
         yield client
         wipe_account(client)
 

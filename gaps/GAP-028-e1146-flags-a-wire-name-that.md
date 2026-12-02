@@ -17,6 +17,8 @@ A wire `a ++> b { make }` whose name `make` is used only in `b.test.jac` is acce
 
 Seen again in M4 S5 (2026-11-23) with `web_actions.test.jac`: `neojac test web_actions.test.jac` said `W2001 unknown name 'create_bookmark'` until the names were wired in, and then bare `neojac check` said `E1146` for `BookmarkDraft` and `create_bookmark`. The same workaround (`glob __all__` with a `WORKAROUND(GAP-028)` comment in `web_actions.jac`) cleared it.
 
+Seen again on 0.5.7 (2026-12-02, Q2) with the new `web_list.test.jac`: `neojac check` and `neojac fmt` were clean, and `neojac test` then stopped with `error[E2346]: 'create_bookmark' is a name of 'bookmarks', and no wire brings it into 'web_list'` (and the same for `BookmarkDraft`), so the missing wire shows only under `test`. After the wire was added, bare `check` was clean only because of the same `glob __all__` workaround, now also in `web_list.jac` (`WORKAROUND(GAP-028)` in `notes/web_list.md`).
+
 ## Repro
 ```sh
 neojac --version

@@ -247,13 +247,15 @@ graph import {
     rest_reply ++> rest { ApiReply, reply_detail, reply_not_found }
     rest_tags ++> rest { tags_route }
     rest_bookmarks ++> rest { bookmarks_route, shared_route }
-    bookmarks ++> web_list { Bookmark, tag_names_of }
+    bookmarks ++> web_list { Bookmark, tag_names_of, BookmarkDraft, create_bookmark }
     tags ++> web_list { name_key }
-    profiles ++> web_list { profile_of }
+    profiles ++> web_list { profile_of, UserProfile }
     profiles ++> search { UserProfile }
     favicons ++> rest_forms | rest { favicon_path }
     search ++> web_list { BookmarkFilter, search_bookmarks, with_search_settings }
-    web_list ++> ui.bookmark_list { bookmark_page, ListPage, ListedBookmark }
+    web_list ++> ui.bookmark_list { bookmark_page, ListPage, ListedBookmark, SearchChoices }
+    web_settings ++> ui.bookmark_list { save_search_preferences }
+    ui.search_preferences ++> ui.bookmark_list { SearchPreferences }
     urls ++> web_form { is_valid_url }
     urls ++> tag_suggestions { is_valid_url }
     tags ++> tag_suggestions { list_tags, parse_tag_string, name_key }
@@ -273,9 +275,16 @@ graph import {
         create_bookmark,
         find_bookmark,
         set_archived,
+        mark_read,
+        stop_sharing,
         delete_bookmark,
     }
-    web_actions ++> ui.bookmark_list { archive_bookmark, remove_bookmark }
+    web_actions ++> ui.bookmark_list {
+        archive_bookmark,
+        remove_bookmark,
+        mark_bookmark_read,
+        unshare_bookmark,
+    }
     ui.confirm_removal ++> ui.bookmark_list | ui.tag_table { ConfirmRemoval }
     ui.site_nav ++> ui.bookmark_list | ui.tag_table | ui.bookmark_edit | pages.bookmarks.new {
         SiteNav,

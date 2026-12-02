@@ -2,6 +2,10 @@
 
 Web list: one page of the caller's bookmarks, and the tags of what matched, as the bookmark list page shows them.
 
+## __all__
+
+WORKAROUND(GAP-028): names wired in for web_list.test.jac only; E1146 flags them under bare check unless listed here.
+
 ## ListedBookmark
 
 A bookmark as the list page shows it.
@@ -21,3 +25,11 @@ The caller's bookmarks that match `q`, page `page` of them (counted from 1), as 
 ## tags_of_matches
 
 The tags of `found` with the number of bookmarks carrying each, in name order.
+
+## SearchChoices
+
+The sort and the shared and unread filters of a list, as linkding names them (`added_desc`, `off`, `yes`, `no`).
+
+## choices_of
+
+The choices the address gave, and for each it left empty the profile's saved one, and failing that the default; the API never uses the saved ones.

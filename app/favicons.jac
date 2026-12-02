@@ -3,7 +3,8 @@ import re;
 import mimetypes;
 import from urllib.parse { urlsplit }
 
-glob favicon_path: str = "/static/";
+glob favicon_path: str = "/static/",
+     icon_type_registered: bool = mimetypes.add_type("image/x-icon", ".ico") is None;
 
 node Favicon {
     has file: str,

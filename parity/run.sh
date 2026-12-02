@@ -94,7 +94,8 @@ if [ -z "${LINKDING_URL:-}" ] && [ "$target" = "original" ]; then
   LINKDING_TOKEN="$(echo "$users" | sed -n 's/^TOKEN=//p')"
   LINKDING_TOKEN_OTHER="$(echo "$users" | sed -n 's/^TOKEN_OTHER=//p')"
   LINKDING_TOKEN_JOBS="$(echo "$users" | sed -n 's/^TOKEN_JOBS=//p')"
-  export LINKDING_TOKEN LINKDING_TOKEN_OTHER LINKDING_TOKEN_JOBS
+  LINKDING_TOKEN_SHARING="$(echo "$users" | sed -n 's/^TOKEN_SHARING=//p')"
+  export LINKDING_TOKEN LINKDING_TOKEN_OTHER LINKDING_TOKEN_JOBS LINKDING_TOKEN_SHARING
   setsid uv run manage.py runserver "127.0.0.1:$port" --noreload >/dev/null 2>&1 &
   server_pid=$!
   setsid uv run manage.py run_huey >/dev/null 2>&1 &
@@ -130,23 +131,25 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
   LINKDING_TOKEN="$(register parity)"
   LINKDING_TOKEN_OTHER="$(register parity2)"
   LINKDING_TOKEN_JOBS="$(register parity3)"
-  [ -n "$LINKDING_TOKEN" ] && [ -n "$LINKDING_TOKEN_OTHER" ] && [ -n "$LINKDING_TOKEN_JOBS" ] || { echo "could not make the parity users on the port"; exit 1; }
-  export LINKDING_TOKEN LINKDING_TOKEN_OTHER LINKDING_TOKEN_JOBS
+  LINKDING_TOKEN_SHARING="$(register parity4)"
+  [ -n "$LINKDING_TOKEN" ] && [ -n "$LINKDING_TOKEN_OTHER" ] && [ -n "$LINKDING_TOKEN_JOBS" ] && [ -n "$LINKDING_TOKEN_SHARING" ] || { echo "could not make the parity users on the port"; exit 1; }
+  export LINKDING_TOKEN LINKDING_TOKEN_OTHER LINKDING_TOKEN_JOBS LINKDING_TOKEN_SHARING
   # The profile has no API in either app: the original's accounts were set up by its shell script, these by the port's own settings function.
   # WORKAROUND(GAP-059): a page's call cannot be made with an API token.
-  change_profile() { # username favicons snapshots: a page's call, so it takes a signed-in session
+  change_profile() { # username favicons snapshots [sharing]: a page's call, so it takes a signed-in session
     curl -sf -X POST -H "Authorization: Bearer $(session_token "$1" parity-pass)" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
-      -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2}}" >/dev/null \
+      -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2,\"enable_sharing\":${3:-false}}}" >/dev/null \
       || { echo "could not change the profile of $1 with a signed-in session"; exit 1; }
   }
   change_profile parity false
   change_profile parity2 false
   change_profile parity3 true
+  change_profile parity4 false true # the one account with sharing on, as the original's is (ensure_original_user.py)
 fi
 
 # A server this script started holds nothing yet; one that does is not the clean start the checks assume.
 if [ -n "$server_pid" ]; then
-  for token in "$LINKDING_TOKEN" "$LINKDING_TOKEN_OTHER" "$LINKDING_TOKEN_JOBS"; do
+  for token in "$LINKDING_TOKEN" "$LINKDING_TOKEN_OTHER" "$LINKDING_TOKEN_JOBS" "$LINKDING_TOKEN_SHARING"; do
     for path in bookmarks/ bookmarks/archived/ tags/; do
       curl -sf -m 10 -H "Authorization: Token $token" "$LINKDING_URL/api/$path" | grep -q '"count": *0,' \
         || { echo "not a clean start: $path of a parity account is not empty"; exit 1; }

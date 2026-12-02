@@ -4,4 +4,8 @@ Web settings: changing the signed-in caller's own profile, from the settings pag
 
 ## change_profile
 
-Turns the caller's favicons and automatic page snapshots on or off; true when it was saved.
+Turns the caller's favicons, automatic page snapshots and sharing on or off; true when it was saved.
+
+## save_search_preferences
+
+Keeps the sort and the two filters as the caller's defaults for the lists; true when saved.
