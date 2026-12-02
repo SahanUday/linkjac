@@ -7,4 +7,7 @@ def:pub BookmarkForm(
     description0: str = "",
     notes0: str = "",
     unread0: bool = False,
+    shared0: bool = False,
+    sharing0: bool = False,
+    public0: bool = False,
 ) -> JsxElement;

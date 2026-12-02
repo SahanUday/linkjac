@@ -6,6 +6,9 @@ impl BookmarkForm(
     description0: str = "",
     notes0: str = "",
     unread0: bool = False,
+    shared0: bool = False,
+    sharing0: bool = False,
+    public0: bool = False,
 ) -> JsxElement {
     has url: str = url0;
     has tag_string: str = tags0;
@@ -13,12 +16,13 @@ impl BookmarkForm(
     has description: str = description0;
     has notes: str = notes0;
     has unread: bool = unread0;
+    has shared: bool = shared0;
     has url_error: str = "";
 
     async def save(e: any) {
         e.preventDefault();
         result = await save_bookmark(
-            bookmark_id, url, title, description, notes, tag_string, unread
+            bookmark_id, url, title, description, notes, tag_string, unread, shared
         );
         if result.saved {
             navigate("/bookmarks");
@@ -83,6 +87,24 @@ impl BookmarkForm(
         <p>
             Unread bookmarks can be filtered for, and marked as read after you had a chance to look at them.
         </p>
+        {[
+            <div key="share">
+                <label><input
+                        type="checkbox"
+                        checked={shared}
+                        onChange={lambda (e: any) { shared = e.target.checked; }}
+                    />
+                    Share
+                </label>
+                <p>
+                    {"Share this bookmark with other registered users and anonymous users."
+                        if public0
+                        else "Share this bookmark with other registered users."}
+                </p>
+            </div>
+            for _ in range(1)
+            if sharing0
+        ]}
         <button type="submit">Save</button>
         {" "}
         <a href="/bookmarks">Cancel</a>

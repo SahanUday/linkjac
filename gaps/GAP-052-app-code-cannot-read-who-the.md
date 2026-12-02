@@ -35,3 +35,4 @@ Unknown.
 
 ## Rechecks
 - 2026-12-01 neojac 0.5.7: still-open. docs repro: apps/data 'Whose root' and stdjac's names give no server-side caller id (new address_checked() and the page's signed_in_account() only); neojac docs search found nothing else
+- 2026-12-02 neojac 0.5.7: still-open. 2026-12-02 the settings work needs it twice: the shared page ('Shared by <name>') and ?user= (on the API and the page) cannot be built; 4 checks in parity/test_shared.py are expected_gap_on_port(GAP-052), all pass on the original

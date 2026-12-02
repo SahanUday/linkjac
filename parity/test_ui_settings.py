@@ -89,19 +89,21 @@ def value_of(page, name, kind):
 
 
 def put_back(page):
-    """Sets every control to its default straight in the page (a hidden or disabled one cannot be reached by hand) and saves."""
+    """Sets every control that is not at its default back by hand, in an order the page allows, and saves if any was."""
     open_settings(page)
-    for name, _, kind, default, _ in SETTINGS:
-        if kind == "select":
-            page.evaluate("([n, label]) => { const e = document.getElementById('id_' + n); e.value = [...e.options].find(o => o.text.trim() == label).value; }", [name, default])
-        elif kind == "check":
-            page.evaluate("([n, v]) => { document.getElementById('id_' + n).checked = v; }", [name, default])
-        else:
-            page.evaluate("([n, v]) => { document.getElementById('id_' + n).value = v; }", [name, default])
-    page.evaluate("() => document.querySelectorAll('input:disabled').forEach(e => { e.disabled = false; e.checked = false; })")
-    for name in ("enable_sharing", "enable_public_sharing", "default_mark_shared"):
-        page.evaluate("n => { document.getElementById('id_' + n).checked = false; }", name)
-    save(page)
+    changed = False
+    order = ["bookmark_description_max_lines", "bookmark_description_display", "enable_public_sharing", "default_mark_shared", "enable_sharing"]
+    rest = [s for s in SETTINGS if s[0] not in order]
+    for name, _, kind, default, _ in [next(s for s in SETTINGS if s[0] == n) for n in order] + rest:
+        box = control(page, name)
+        if value_of(page, name, kind) == default or box.is_disabled():
+            continue
+        if name == "bookmark_description_max_lines" and not box.is_visible():
+            continue
+        set_value(page, name, kind, default)
+        changed = True
+    if changed:
+        save(page)
 
 
 @pytest.fixture
