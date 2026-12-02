@@ -257,3 +257,38 @@ def test_the_list_has_as_many_items_a_page_as_the_setting_says(settings, setting
     finally:
         for bookmark_id in made:
             settings_api.delete(f"/bookmarks/{bookmark_id}/")
+
+
+def _found(api, query):
+    response = api.get("/bookmarks/", params={"q": query})
+    assert response.status_code == 200, response.text
+    return sorted(b["title"] for b in response.json()["results"])
+
+
+def test_lax_tag_search_lets_a_bare_word_match_a_tag_name(settings, settings_api, unique):
+    word = f"laxtag{unique}"
+    made = settings_api.post("/bookmarks/", params={"disable_scraping": "", "disable_html_snapshot": ""}, json={"url": f"https://example.com/{unique}", "title": f"plain {unique}", "tag_names": [word]}).json()["id"]
+    try:
+        assert _found(settings_api, word) == []
+        open_settings(settings)
+        set_value(settings, "tag_search", "select", "Lax")
+        save(settings)
+        assert _found(settings_api, word) == [f"plain {unique}"]
+        assert _found(settings_api, f"#{word}") == [f"plain {unique}"]
+    finally:
+        settings_api.delete(f"/bookmarks/{made}/")
+
+
+def test_legacy_search_reads_or_as_a_plain_word(settings, settings_api, unique):
+    made = [settings_api.post("/bookmarks/", params={"disable_scraping": "", "disable_html_snapshot": ""}, json={"url": f"https://example.com/{unique}/{n}", "title": f"{n}{unique}"}).json()["id"] for n in ("aa", "bb")]
+    query = f"aa{unique} or bb{unique}"
+    try:
+        assert _found(settings_api, query) == [f"aa{unique}", f"bb{unique}"]
+        open_settings(settings)
+        set_value(settings, "legacy_search", "check", True)
+        save(settings)
+        assert _found(settings_api, query) == []
+        assert _found(settings_api, f"aa{unique}") == [f"aa{unique}"]
+    finally:
+        for bookmark_id in made:
+            settings_api.delete(f"/bookmarks/{bookmark_id}/")

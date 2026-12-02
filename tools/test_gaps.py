@@ -119,6 +119,18 @@ class NotesLayout(Tree):
         self.assertEqual(sum("marker not counted" in w for w in gaps.check_all()[1]), 2)
 
 
+class SmellEscape(Tree):
+    def test_a_line_named_in_the_smell_file_is_no_smell_and_nothing_else_is_let_off(self):
+        self.write("app/a.py", "x = 1  # for now\ny = 2  # temporarily\n")
+        self.write("app/b.py", "z = 3  # for now\n")
+        self.assertEqual(sum("without a GAP marker" in w for w in gaps.check_all()[1]), 3)
+        self.write("gaps/_smell-ok.txt", "# why: the original's help text\napp/a.py | # for now\n")
+        warned = [w for w in gaps.check_all()[1] if "without a GAP marker" in w]
+        self.assertEqual(len(warned), 2)
+        self.assertFalse(any("a.py:1:" in w for w in warned))
+        self.assertTrue(any("a.py:2:" in w for w in warned) and any("b.py:1:" in w for w in warned))
+
+
 class Versions(Tree):
     def test_resolved_needs_fixed_in_and_no_marker(self):
         self.gap("GAP-001", status="resolved")

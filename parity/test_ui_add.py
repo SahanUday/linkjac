@@ -6,6 +6,7 @@ from conftest import BASE_URL
 def open_form(ui):
     ui.goto(f"{BASE_URL}/bookmarks/new")
     ui.get_by_role("heading", name="New bookmark", level=1).wait_for()
+    ui.get_by_label("URL", exact=True).wait_for()  # the port shows the form a moment after the heading, when it has read the profile's defaults
 
 
 def fill_form(ui, url, title="", description="", tags="", notes="", unread=False):
