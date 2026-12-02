@@ -8,6 +8,12 @@ WORKAROUND(GAP-074): `on_archive` is typed and its call is the lambda's value, s
 
 One bookmark of the list: its title, its tags, its description and what can be done to it; `on_archive(id, archived)` and `on_ask(kind, id)` (kind `remove`, `read` or `unshare`) are called by its buttons. The Unread and Shared marks show for an unread bookmark and, when sharing is on, a shared one.
 
+## tag_query
+
+The query `q` with the tag `name` added, in parentheses first when `q` has an `or` outside any parentheses or quotes, as linkding does.
+
+WORKAROUND(GAP-079): no unit test; a test block in a browser-space module does not build, so a browser check covers it.
+
 ## list_address
 
 The address of page `number` of the list at `base` for the query `q`, with the choices that differ from the saved ones; a `number` of 0 names no page.

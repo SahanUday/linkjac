@@ -258,3 +258,37 @@ def test_marking_read_and_unsharing_leave_the_date_changed_alone(sharing_page, s
     ui.get_by_role("alertdialog", name="Unshare?").get_by_role("button", name="Confirm").click()
     soon(lambda: api.get(f"/bookmarks/{cherry['id']}/").json()["shared"], False)
     assert api.get(f"/bookmarks/{cherry['id']}/").json()["date_modified"] == before
+
+
+def link_query(link):
+    return {k: v[0] for k, v in parse_qs(urlparse(link.get_attribute("href")).query).items()}
+
+
+def test_a_tag_link_adds_the_tag_to_the_search_and_keeps_the_choices(ui, make_bookmark, unique):
+    tag = f"{unique}-k"
+    make_bookmark(title=f"needle {unique}", tag_names=[tag], unread=True)
+    ui.goto(f"{BASE_URL}/bookmarks?q=needle&sort=title_asc&unread=yes&shared=no")
+    wanted = {"q": f"needle #{tag}", "sort": "title_asc", "unread": "yes", "shared": "no"}
+    assert link_query(region(ui, "Tags").get_by_role("link", name=tag, exact=False)) == wanted
+    assert link_query(bookmark_items(ui).first.get_by_role("link", name=tag, exact=False)) == wanted
+
+
+def test_following_a_tag_link_keeps_the_sort_and_the_filters(ui, make_bookmark, unique):
+    tag = f"{unique}-f"
+    make_bookmark(title=f"b {unique}", tag_names=[tag], unread=True)
+    make_bookmark(title=f"a {unique}", tag_names=[tag], unread=True)
+    make_bookmark(title=f"c {unique} read", tag_names=[tag])
+    ui.goto(f"{BASE_URL}/bookmarks?q={unique}&sort=title_asc&unread=yes")
+    region(ui, "Tags").get_by_role("link", name=tag, exact=False).click()
+    ui.wait_for_url(f"**{tag}**")
+    assert titles(ui) == [f"a {unique}", f"b {unique}"]
+    assert query_of(ui)["sort"] == "title_asc" and query_of(ui)["unread"] == "yes"
+
+
+def test_a_tag_link_puts_an_or_search_in_parentheses(ui, make_bookmark, unique):
+    tag = f"{unique}-o"
+    make_bookmark(title=f"alpha {unique}", tag_names=[tag])
+    ui.goto(f"{BASE_URL}/bookmarks?q=alpha+or+{unique}")
+    assert link_query(region(ui, "Tags").get_by_role("link", name=tag, exact=False))["q"] == f"(alpha or {unique}) #{tag}"
+    ui.goto(f"{BASE_URL}/bookmarks?q=(alpha+or+{unique})+and+{unique}")
+    assert link_query(region(ui, "Tags").get_by_role("link", name=tag, exact=False))["q"] == f"(alpha or {unique}) and {unique} #{tag}"

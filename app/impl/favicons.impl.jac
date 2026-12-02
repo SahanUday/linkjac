@@ -27,7 +27,7 @@ impl find_favicon(file: str) -> Favicon | None {
 
 impl find_favicon_of_site(base: str) -> Favicon | None {
     for each in [root.shared --> [?:Favicon]] {
-        if os.path.splitext(each.file)[0] == base {
+        if os.path.splitext(each.file)[0] == base or each.file == base + "None" {
             return each;
         }
     }
@@ -36,7 +36,14 @@ impl find_favicon_of_site(base: str) -> Favicon | None {
 
 impl keep_favicon(base: str, content_type: str, data: bytes) -> Favicon {
     kind = content_type.split(";")[0].strip().lower() or "application/octet-stream";
-    extension = mimetypes.guess_extension(kind) or "";
+    extension = mimetypes.guess_extension(content_type.strip().lower());
+    if extension is None {
+        return root.shared ++> Favicon(
+            file=base + "None",
+            content_type="application/octet-stream",
+            image=File(data, "application/octet-stream"),
+        );
+    }
     return root.shared ++> Favicon(
         file=base + extension, content_type=kind, image=File(data, kind)
     );

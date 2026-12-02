@@ -6,3 +6,9 @@ test "a site's icon is named from its scheme and host, not its path" {
 test "the default provider is asked for the site's address" {
     assert "url=https://example.com&size=32" in provider_address("https://example.com/a");
 }
+
+test "an icon's type gives its extension as linkding's does" {
+    assert mimetypes.guess_extension("image/x-icon") == ".ico";
+    assert mimetypes.guess_extension("image/jpeg") == ".jpg";
+    assert mimetypes.guess_extension("image/png; charset=binary") is None;
+}

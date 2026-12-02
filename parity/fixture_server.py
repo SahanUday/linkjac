@@ -10,6 +10,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 
 PNG = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000001e221bc330000000049454e44ae426082")
+OTHER_ICONS = {
+    "/favicon/ico.test": ("image/x-icon", bytes.fromhex("000001000100010101000100180030000000160000002800000001000000020000000100180000000000040000000000000000000000000000000000000000ff00000000")),
+    "/favicon/jpeg.test": ("image/jpeg", bytes.fromhex("ffd8ffe000104a46494600010100000100010000ffd9")),
+    "/favicon/svg.test": ("image/svg+xml", b'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'),
+    "/favicon/typed.test": ("image/png; charset=binary", b"typed icon bytes"),
+}
 PAGES = {
     "/page": b'<html><head><title> Fixture page </title><meta name="description" content="About the fixture"><meta property="og:image" content="/image.png"></head><body><p>Body text</p></body></html>',
     "/og-description": b'<html><head><title>Only og</title><meta property="og:description" content="From og"></head><body></body></html>',
@@ -54,6 +60,9 @@ class Fixture(BaseHTTPRequestHandler):
             return self.reply(200, "text/html; charset=utf-8", b"<html><body>" + "é ".encode() * 1_600_000 + b"</body></html>")
         if path == "/favicon/liar.test":  # says image/png, is not
             return self.reply(200, "image/png", b"this is not an image")
+        if path in OTHER_ICONS:  # icons that are not PNG, for the checks of what an icon's type does to its name
+            kind, body = OTHER_ICONS[path]
+            return self.reply(200, kind, body)
         if path == "/image.png":
             return self.reply(200, "image/png", PNG)
         if path.startswith("/favicon/"):  # a different icon for each domain asked for, so an app that asks for the wrong one shows

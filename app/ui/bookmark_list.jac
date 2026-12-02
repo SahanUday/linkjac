@@ -4,7 +4,9 @@ def:pub BookmarkRow(
     sharing: bool,
     on_archive: Callable[[int, bool], Coroutine[any, any, None]],
     on_ask: any,
+    tag_address: Callable[[str], str],
 ) -> JsxElement;
+def tag_query(q: str, name: str) -> str;
 def list_address(
     base: str, q: str, chosen: SearchChoices, saved: SearchChoices, number: int
 ) -> str;

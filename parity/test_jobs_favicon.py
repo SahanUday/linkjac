@@ -54,3 +54,29 @@ def test_a_site_whose_icon_is_not_the_image_it_says_does_not_hold_up_the_others(
     time.sleep(6)  # long enough for the port's work to come round three times, if it asked for the liar's icon again each time
     asked = [path for path in httpx.get(f"{FIXTURE}/__seen").json() if path == "/favicon/liar.test"]
     assert len(asked) <= 2
+
+
+OTHER_TYPES = [
+    ("ico.test", "http_ico_test.ico", "image/x-icon"),
+    ("jpeg.test", "http_jpeg_test.jpg", "image/jpeg"),
+    ("svg.test", "http_svg_test.svg", "image/svg+xml"),
+]
+
+
+@pytest.mark.parametrize("host,file,kind", OTHER_TYPES)
+def test_an_icon_that_is_not_a_png_is_kept_under_its_own_extension(jobs_api, unique, host, file, kind):
+    made = make(jobs_api, f"http://{host}/{unique}")
+    address = eventually(favicon_of(jobs_api, made["id"]))
+    assert address == f"{BASE_URL}/static/{file}"
+    icon = httpx.get(address)
+    assert icon.status_code == 200 and icon.headers["content-type"].split(";")[0] == kind
+    assert icon.content == httpx.get(f"{FIXTURE}/favicon/{host}").content
+
+
+def test_an_icon_whose_type_has_a_parameter_is_kept_under_a_name_that_ends_in_none(jobs_api, unique):
+    made = make(jobs_api, f"http://typed.test/{unique}")
+    address = eventually(favicon_of(jobs_api, made["id"]))
+    assert address == f"{BASE_URL}/static/http_typed_testNone"
+    icon = httpx.get(address)
+    assert icon.status_code == 200 and icon.headers["content-type"] == "application/octet-stream"
+    assert icon.content == httpx.get(f"{FIXTURE}/favicon/typed.test").content

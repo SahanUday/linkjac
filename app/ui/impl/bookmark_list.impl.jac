@@ -3,12 +3,13 @@ impl BookmarkRow(
     sharing: bool,
     on_archive: Callable[[int, bool], Coroutine[any, any, None]],
     on_ask: any,
+    tag_address: Callable[[str], str],
 ) -> JsxElement {
     return <li>
         <a href={item.url}>{item.title or item.url}</a>
         <span>
             {[
-                <span key={n}><a href={"/bookmarks?q=%23" + n}>{"#" + n}</a>{" "}</span>
+                <span key={n}><a href={tag_address(n)}>{"#" + n}</a>{" "}</span>
                 for n in item.tag_names
             ]}
         </span>
@@ -35,6 +36,33 @@ impl BookmarkRow(
             if item.shared and sharing
         ]}
     </li>;
+}
+
+impl tag_query(q: str, name: str) -> str {
+    depth = 0;
+    quoted = False;
+    word = "";
+    has_or = False;
+    for ch in q + " " {
+        if ch == "\"" {
+            quoted = not quoted;
+        }
+        if not quoted and ch == "(" {
+            depth += 1;
+        } elif not quoted and ch == ")" {
+            depth -= 1;
+        }
+        if depth == 0 and not quoted and ch not in " ()" {
+            word += ch;
+        } else {
+            if word.lower() == "or" {
+                has_or = True;
+            }
+            word = "";
+        }
+    }
+    base = "(" + q + ")" if has_or else q;
+    return (base + " #" + name).strip();
 }
 
 impl list_address(
@@ -82,6 +110,10 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
             data = got;
             ready = True;
         }
+    }
+
+    def tag_link(name: str) -> str {
+        return list_address(base, tag_query(q, name), chosen, saved, 0);
     }
 
     async def change_archive(bookmark_id: int, wanted: bool) {
@@ -152,6 +184,7 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                         sharing={data.sharing}
                         on_archive={change_archive}
                         on_ask={ask}
+                        tag_address={tag_link}
                     />
                     for i in data.items
                 ]}
@@ -192,7 +225,7 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
         <section aria-label="Tags">
             <h2>Tags</h2>
             {[
-                <span key={t.name}><a href={base + "?q=%23" + t.name}>{t.name}</a>{" "}</span>
+                <span key={t.name}><a href={tag_link(t.name)}>{t.name}</a>{" "}</span>
                 for t in data.tags
             ]}
         </section>
