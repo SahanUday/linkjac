@@ -52,3 +52,6 @@ Fixed in the stand-in 2026-11-30: both are answered as linkding answers them (`p
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. restspec still GET/POST, exact path, no request (030-033 rerun); apps/plugins and the writing-a-plugin skill: a plugin is never imported (E2218), no library of transport plugins like auth's accountbook

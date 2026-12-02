@@ -3,13 +3,14 @@ id: GAP-056
 title: neojac check in a plugin's own directory stops with E5152 'no main.jac', though the plugins page says it checks the plugin
 kind: docs
 severity: minor
-status: worked-around
+status: resolved
 area: cli
 milestone: M6
 found: 2026-11-26
 neojac: 0.4.0
 command: neojac check (in plugins/linkauth)
 code: E5152
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -36,3 +37,6 @@ neojac docs apps/plugins | grep -n "plugin's own directory"
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: resolved. neojac check exits 0 in each of the four package directories of the repo; the four marker comments are removed. On the ported app: parity 213/214 (the one is GAP-045), guard 46/46

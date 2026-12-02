@@ -50,9 +50,9 @@ class Tree(unittest.TestCase):
     def gap(self, gap_id: str, **given) -> Path:
         return self.write(f"gaps/{gap_id}-x.md", gap_text(gap_id, **given))
 
-    def recheck(self, gap_id: str, version: str, outcome: str, note: str = "seen") -> None:
+    def recheck(self, gap_id: str, version: str, outcome: str, note: str = "seen", pending: bool = False) -> None:
         with contextlib.redirect_stdout(io.StringIO()):
-            gaps.cmd_recheck(argparse.Namespace(gap=gap_id, version=version, outcome=outcome, note=note))
+            gaps.cmd_recheck(argparse.Namespace(gap=gap_id, version=version, outcome=outcome, note=note, pending=pending))
 
     def errors(self) -> str:
         return "\n".join(gaps.check_all()[0])
@@ -94,9 +94,26 @@ class NotesLayout(Tree):
         self.assertEqual(dict(gaps.module_docs()),
                          {"cli.jac": "At the root.", "ui/form.jac": "From the docstring.", "ui/list.jac": "Beside the module."})
 
-    def test_a_marker_elsewhere_in_a_note_is_not_counted_and_is_said(self):
+    def test_markers_joined_into_one_paragraph_are_each_counted(self):
+        for gap_id in ("GAP-001", "GAP-002", "GAP-003"):
+            self.gap(gap_id, status="worked-around")
+        other = MARK.replace("001", "002")
+        last = MARK.replace("001", "003")
+        self.write("app/notes/a.md", f"# a\n\nA.\n\n## f\n\nWhat f is for.\n{MARK}: one.\n{other}: two.\nSee {last} too.\n")
+        self.assertEqual(self.errors(), "")
+        self.assertEqual(gaps.scan_code()[0], {"GAP-001": ["app/notes/a.md:8"], "GAP-002": ["app/notes/a.md:9"],
+                                               "GAP-003": ["app/notes/a.md:10"]})
+        self.assertEqual([w for w in gaps.check_all()[1] if "a.md" in w], [])
+
+    def test_a_marker_that_starts_its_own_paragraph_is_counted_once(self):
         self.gap("GAP-001", status="worked-around")
-        self.write("app/notes/tags.md", f"# tags\n\n{MARK}: above any declaration.\n\n## f\n\nSee {MARK}.\n")
+        self.write("app/notes/a.md", f"# a\n\nA.\n\n## f\n\n{MARK}: why,\nover two lines.\n\nMore.\n\n### g\n\n{MARK}: there.\n")
+        self.assertEqual(self.errors(), "")
+        self.assertEqual(gaps.scan_code()[0], {"GAP-001": ["app/notes/a.md:7", "app/notes/a.md:14"]})
+
+    def test_a_marker_above_any_declaration_heading_is_not_counted_and_is_said(self):
+        self.gap("GAP-001", status="worked-around")
+        self.write("app/notes/tags.md", f"{MARK}: before the title.\n\n# tags\n\nSee {MARK}.\n\n## f\n\nWhat f is for.\n")
         self.assertIn(f"no {MARK}", self.errors())
         self.assertEqual(gaps.scan_code()[0], {})
         self.assertEqual(sum("marker not counted" in w for w in gaps.check_all()[1]), 2)
@@ -254,7 +271,8 @@ class Site(Tree):
         self.assertIn("words of adopt.md", upgrades)
         parts = upgrades.split("<h3>")
         self.assertEqual([("GAP-001" in p, "GAP-002" in p, "GAP-003" in p, "GAP-004" in p) for p in parts[1:]],
-                         [(True, False, False, False), (False, True, False, False), (False, False, True, False)])
+                         [(True, False, False, False), (False, True, False, False), (False, False, False, False),
+                          (False, False, True, False)])
         index = pages["index.html"]
         self.assertIn("<h2>Versions</h2>", index)
         self.assertIn("<tr><td>0.2.0</td><td>0</td><td>1</td><td>1</td></tr>", index)
@@ -265,6 +283,30 @@ class Site(Tree):
         gap_page = pages["gaps/GAP-001.html"]
         self.assertIn('<ol class="timeline">', gap_page)
         self.assertEqual(gap_page.count("<h2>Rechecks</h2>"), 1)
+
+    def test_a_gap_resolved_with_its_workaround_still_in_the_code(self):
+        self.gap("GAP-001", status="worked-around")
+        self.write("app/notes/a.md", f"# a\n\n## f\n\n{MARK}: still here.\n")
+        self.recheck("GAP-001", "0.2.0", "resolved", "the symptom is gone", pending=True)
+        text = gaps.load_gaps()[0]
+        self.assertEqual((text.get("status"), text.get("fixed-in")), ("worked-around", ""))
+        self.assertEqual(gaps.pending_removal(text), "0.2.0")
+        self.assertEqual(self.errors(), "")
+        pages = self.build()
+        self.assertIn("Resolved, with the workaround still in the code", pages["resolved.html"])
+        self.assertIn("[pending removal] the symptom is gone", pages["resolved.html"])
+        self.assertNotIn("Fixed in 0.2.0", pages["resolved.html"])
+        self.write("app/notes/a.md", "# a\n\n## f\n\nWhat f is for.\n")
+        self.recheck("GAP-001", "0.2.0", "resolved", "removed")
+        again = gaps.load_gaps()[0]
+        self.assertEqual((again.get("status"), again.get("fixed-in"), gaps.pending_removal(again)), ("resolved", "0.2.0", ""))
+        self.assertEqual(self.errors(), "")
+
+    def test_pending_needs_a_marker_and_the_outcome_resolved(self):
+        self.gap("GAP-001")
+        for outcome in ("resolved", "changed"):
+            with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()):
+                self.recheck("GAP-001", "0.2.0", outcome, "seen", pending=True)
 
     def test_empty_pages_say_so(self):
         self.gap("GAP-001")

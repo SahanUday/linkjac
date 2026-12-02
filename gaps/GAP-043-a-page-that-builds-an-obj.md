@@ -3,13 +3,14 @@ id: GAP-043
 title: A page that builds an obj of the server's space (has data: ListPage = ListPage()) fails in the browser: this.init is not a function
 kind: bug
 severity: minor
-status: worked-around
+status: resolved
 area: ui
 milestone: M4
 found: 2026-11-23
 neojac: 0.4.0
 command: neojac browse open http://127.0.0.1:8341/bookmarks
 code:
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -33,3 +34,7 @@ One `has` per field instead of the obj (`pages/impl/bookmarks.impl.jac`).
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-02 neojac 0.5.7: resolved. [pending removal] a page builds another space's obj with constant defaults and renders it (apps/crossings, apps/pages); the workaround is still in the page
+- 2026-12-02 neojac 0.5.7: resolved. BookmarkList and TagTable keep the server's ListPage and TagTable (as TagPage) in one state each; neojac check clean; port parity 213/214 (GAP-045), the browser checks of both pages among them

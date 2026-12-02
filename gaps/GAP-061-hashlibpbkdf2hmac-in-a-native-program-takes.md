@@ -57,3 +57,6 @@ None. The rounds stay at 600000 (lowering them would weaken the stored hashes ag
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. pbkdf2_hmac 600000 rounds: 1.67 to 2.75 s a hash in a default build, CPython 0.23 to 0.25 s on the same machine

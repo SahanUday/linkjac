@@ -3,13 +3,14 @@ id: GAP-060
 title: An endpoint refuses null for a str | None or list | None argument or field, though int | None and bool | None take it
 kind: bug
 severity: major
-status: worked-around
+status: resolved
 area: compiler
 milestone: M6
 found: 2026-11-30
 neojac: 0.4.0
 command: curl -X POST /__jac/call/server/main/str_bare -d '{"args":{"v":null}}'
 code:
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -68,3 +69,6 @@ The REST bridge leaves the argument out when there is no text to send, and the e
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: resolved. scratch app takes null for every optional type tried; the bridge now sends body null; app and plugin tests pass. On the ported app: parity 213/214 (the one is GAP-045), guard 46/46

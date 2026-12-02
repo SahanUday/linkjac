@@ -64,7 +64,6 @@ impl save_listed(owner: Root, listed: NetscapeBookmark, map_private_flag: bool) 
     if map_private_flag and not listed.private {
         bookmark.shared = True;
     }
-    # The original saves the archived marker only for a bookmark it creates, never for one it updates.
     if listed.archived and is_new {
         bookmark.is_archived = True;
     }
@@ -78,7 +77,6 @@ impl import_netscape(owner: Root, text: str, map_private_flag: bool = False) -> 
     done: set[str] = set();
     for each in listed {
         result.total += 1;
-        # The same address twice in one file: the first is kept, the rest are refused.
         if each.href_normalized in done or is_refused(each) {
             result.failed += 1;
             continue;

@@ -32,3 +32,6 @@ Domain logic is tested with `neojac test`; that the store keeps data is checked 
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. neojac test over a module that writes under root: 2 passed, no .db file anywhere in the project; each test now runs alone

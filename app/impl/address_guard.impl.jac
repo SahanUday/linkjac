@@ -1,4 +1,3 @@
-# IPv6 ranges that count as global but embed an IPv4 address or only mean something on a local network (linkding's list).
 glob embedding_or_local: list[str] = ["64:ff9b::/96", "::/96", "fec0::/10"];
 
 impl read_allow_list(text: str) -> AllowList {
@@ -57,7 +56,6 @@ impl checked_addresses(host: str, port: int) -> list[str] | None {
     } except (OSError, UnicodeError) {
         return None;
     }
-    # A scoped address (fe80::1%eth0) is judged without its zone.
     addresses = [str(each[4][0]).split("%")[0] for each in resolved];
     if allowed.everything or names_host(allowed, host) {
         return addresses;

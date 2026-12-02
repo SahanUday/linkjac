@@ -52,3 +52,6 @@ The original's format, taken from a run of linkding 1.47.0 (`USE_TZ = True`, no 
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. served app: add and count answer 'expected exactly the class its type names, got a timezone'; after a restart count is 0

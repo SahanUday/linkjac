@@ -1,7 +1,5 @@
 impl TagTable -> JsxElement {
-    # WORKAROUND(GAP-043): one state each, not an obj of the server's space.
-    has rows: list[TagRow] = [];
-    has total: int = 0;
+    has data: TagPage = TagPage();
     has sort: str = "name_asc";
     has unused: bool = False;
     has draft: str = "";
@@ -10,15 +8,14 @@ impl TagTable -> JsxElement {
     search = params.get("search") or "";
 
     count_text = (
-        "Showing " + str(len(rows)) + " of " + str(total) + " tags"
+        "Showing " + str(len(data.rows)) + " of " + str(data.total) + " tags"
             if search.strip() != "" or unused
-            else str(total) + " tags total"
+            else str(data.total) + " tags total"
     );
 
     async def load(wanted_sort: str, wanted_unused: bool) {
         got = await tag_table(search, wanted_sort, wanted_unused);
-        rows = got.rows;
-        total = got.total;
+        data = got;
     }
 
     can with [search] entry {
@@ -86,7 +83,7 @@ impl TagTable -> JsxElement {
                             >Remove</button>
                         </td>
                     </tr>
-                    for r in rows
+                    for r in data.rows
                 ]}
             </tbody>
         </table>

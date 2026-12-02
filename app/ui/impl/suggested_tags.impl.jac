@@ -9,8 +9,6 @@ impl SuggestedTags(
     async can with entry {
         offered = await suggestions_offered();
     }
-
-    # Only a press asks: the page's address and texts leave the server for the model's provider.
     async def ask {
         asking = True;
         note = "";

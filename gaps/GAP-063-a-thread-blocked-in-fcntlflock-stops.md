@@ -79,3 +79,6 @@ Ask for the lock with `LOCK_NB` and sleep between tries (`WORKAROUND(GAP-063)` i
 
 ## Cause
 Guess: the runtime does not let other threads run while this call is in the system. Not checked.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. stall read exits 0 after five ticks; stall flock prints 'thread: calling flock' and nothing more, exit 124 at 15 s

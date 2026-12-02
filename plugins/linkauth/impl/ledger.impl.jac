@@ -3,7 +3,6 @@ impl Ledger.postinit {
     self.held_file = -1;
 }
 
-"""Which file is at `path` now: every save puts a new one there."""
 def stamp_of(path: str) -> str {
     if not os.path.exists(path) {
         return "";
@@ -15,9 +14,7 @@ def stamp_of(path: str) -> str {
 impl Ledger.__enter__ -> Ledger {
     self.lock.acquire();
     try {
-        # WORKAROUND(GAP-055): the data directory may not exist yet.
         os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True);
-        # The lock is on a file beside the ledger, because the ledger itself is replaced by every save.
         self.held_file = os.open(self.path + ".lock", os.O_RDWR | os.O_CREAT, 0o600);
         wait_for_lock(self.held_file);
         self.seen = "";
@@ -29,8 +26,6 @@ impl Ledger.__enter__ -> Ledger {
     return self;
 }
 
-"""Takes the file's lock, asking again until its holder gives it up."""
-# WORKAROUND(GAP-063): a flock that waits stops every other thread, the holder's among them.
 def wait_for_lock(held_file: int) {
     while True {
         try {
@@ -42,7 +37,6 @@ def wait_for_lock(held_file: int) {
     }
 }
 
-"""Gives up both locks; closing the file ends its lock."""
 def release(ledger: Ledger) {
     if ledger.held_file >= 0 {
         os.close(ledger.held_file);
@@ -83,7 +77,6 @@ impl Ledger.refresh {
         );
     }
     for row in kept["tokens"] {
-        # A file written before 2026-11-30 holds the key itself.
         kept_as = row["digest"] if "digest" in row else digest(row["key"]);
         tokens[kept_as] = ApiToken(
             digest=kept_as, username=row["username"], name=row["name"], created=row["created"]
@@ -127,9 +120,7 @@ impl Ledger.save {
         ],
     };
     folder = os.path.dirname(self.path) or ".";
-    # A name of its own, made only if nothing has it, so the mode below is the file's from the start.
     fresh = f"{self.path}.{secrets.token_hex(8)}.new";
-    # The file holds password hashes and digests of credentials, so only its owner may read it.
     handle = os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600);
     try {
         with os.fdopen(handle, "w") as out {
@@ -143,7 +134,6 @@ impl Ledger.save {
             os.remove(fresh);
         }
     }
-    # The new name is on disk only once its directory is.
     directory = os.open(folder, os.O_RDONLY);
     try {
         os.fsync(directory);

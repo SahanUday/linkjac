@@ -1,7 +1,6 @@
 glob term_stops: str = "()\"'#!",
      word_stops: str = "()\"'";
 
-"""Where a run of characters that is not blank and holds none of `stops` ends, from `start`."""
 def run_end(text: str, start: int, stops: str) -> int {
     at = start;
     while at < len(text) and not text[at].isspace() and text[at] not in stops {
@@ -10,7 +9,6 @@ def run_end(text: str, start: int, stops: str) -> int {
     return at;
 }
 
-"""The character a backslash and `mark` stand for."""
 def unescaped(mark: str) -> str {
     if mark == "n" {
         return "\n";
@@ -24,7 +22,6 @@ def unescaped(mark: str) -> str {
     return mark;
 }
 
-"""The text of a quoted string whose opening quote is at `start`, and where it ends; an unclosed one runs to the end."""
 def read_quoted(text: str, start: int) -> tuple[str, int] {
     quote = text[start];
     content = "";
@@ -44,7 +41,6 @@ def read_quoted(text: str, start: int) -> tuple[str, int] {
     return (content, at + 1 if at < len(text) else at);
 }
 
-"""The kind of a bare word: and, or and not are operators, anything else is a term."""
 def operator_kind(word: str) -> str {
     lowered = word.lower();
     return lowered if lowered in ["and", "or", "not"] else "term";
@@ -82,23 +78,19 @@ impl tokenize(query: str) -> list[Token] {
     return tokens;
 }
 
-"""A reader over the tokens of one query, which parse functions move along."""
 obj Reader {
     has tokens: list[Token],
         at: int = 0;
 }
 
-"""The kind of the token the reader is at, or "end" past the last one."""
 def peek_kind(reader: Reader) -> str {
     return reader.tokens[reader.at].kind if reader.at < len(reader.tokens) else "end";
 }
 
-"""Whether a token of this kind can begin an operand."""
 def starts_operand(kind: str) -> bool {
     return kind in ["term", "tag", "keyword", "open", "not"];
 }
 
-"""Read a not, a parenthesized group or a leaf."""
 def parse_not(reader: Reader) -> SearchNode {
     kind = peek_kind(reader);
     if kind == "not" {
@@ -122,7 +114,6 @@ def parse_not(reader: Reader) -> SearchNode {
     raise ValueError("unexpected " + kind);
 }
 
-"""Read operands joined by and, or by nothing at all."""
 def parse_and(reader: Reader) -> SearchNode {
     left = parse_not(reader);
     while peek_kind(reader) == "and" or starts_operand(peek_kind(reader)) {
@@ -134,7 +125,6 @@ def parse_and(reader: Reader) -> SearchNode {
     return left;
 }
 
-"""Read and-groups joined by or."""
 def parse_or(reader: Reader) -> SearchNode {
     left = parse_and(reader);
     while peek_kind(reader) == "or" {
@@ -161,7 +151,6 @@ impl parse_expression(query: str) -> ExpressionReading {
     return ExpressionReading(tree=tree);
 }
 
-"""Whether a bookmark meets a `!keyword`; an unknown keyword holds for every bookmark."""
 def keyword_holds(bookmark: Bookmark, word: str) -> bool {
     if word.lower() == "unread" {
         return bookmark.unread;

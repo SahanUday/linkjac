@@ -4,12 +4,11 @@ kind = "plugin"
 
 [plugin]
 fills = "auth"
-interface_ver = 1
+interface_ver = 4
 class = "linkauth.keyring.LinkAuth"
 
 [packages]
 token_header = { path = "../../libraries/token_header" }
 
-# WORKAROUND(GAP-056): check this package on its own with `neojac check` on keyring.jac.
-[check.lint]
-ignore = ["strip-comments", "strip-docstrings"]
+[fmt]
+notes = true

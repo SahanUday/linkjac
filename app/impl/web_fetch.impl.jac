@@ -19,7 +19,6 @@ def read_body(response: HTTPResponse, head_only: bool) -> bytes {
     return content;
 }
 
-# The socket is opened to an address that was checked, never to the name again: a second lookup could give another answer.
 def open_to(addresses: list[str], port: int) -> socket.socket {
     for address in addresses[:-1] {
         try {

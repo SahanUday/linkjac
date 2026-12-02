@@ -33,14 +33,16 @@ test "terms match url, title, notes ignoring case, and all must match" {
     assert urls_of(search_bookmarks(root, BookmarkFilter(text="mango beta"))) == [];
 }
 
-# WORKAROUND(GAP-026): every test of a module shares one root, so tags here are named for this test.
 test "tag terms need every named tag, ignoring case" {
     seed("https://s3.example", "Tagged", "red, blue");
     seed("https://s4.example", "One tag", "red");
     assert urls_of(search_bookmarks(root, BookmarkFilter(text="#RED #blue"))) == [
         "https://s3.example",
     ];
-    assert "https://s4.example" in urls_of(search_bookmarks(root, BookmarkFilter(text="#red")));
+    assert sorted(urls_of(search_bookmarks(root, BookmarkFilter(text="#red")))) == [
+        "https://s3.example",
+        "https://s4.example",
+    ];
 }
 
 test "untagged, unread, shared and archived narrow the list" {
@@ -56,16 +58,10 @@ test "untagged, unread, shared and archived narrow the list" {
     assert plain in search_bookmarks(root, BookmarkFilter(text="s5.example", archived=True));
 }
 
-# WORKAROUND(GAP-026): every test of a module shares one root, so this test filters to names of its own.
 test "newest first by default, and titles sort ignoring case" {
     older = seed("https://s7.example", "b-title", "");
     newer = seed("https://s8.example", "A-title", "");
-    found = [
-        b
-        for b in search_bookmarks(root, BookmarkFilter(text="-title"))
-        if b is older or b is newer
-    ];
-    assert found == [newer, older];
+    assert search_bookmarks(root, BookmarkFilter(text="-title")) == [newer, older];
     by_title = search_bookmarks(root, BookmarkFilter(text="-title", sort="title_asc"));
     assert urls_of(by_title) == ["https://s8.example", "https://s7.example"];
     assert urls_of(search_bookmarks(root, BookmarkFilter(text="-title", sort="title_desc"))) == [

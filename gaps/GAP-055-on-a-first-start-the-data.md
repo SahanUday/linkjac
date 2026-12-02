@@ -31,3 +31,6 @@ neojac build api && JAC_API_DATA=$(mktemp -d)/new JAC_API_LISTEN=127.0.0.1:8312 
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. stub auth plugin writing in open(): with JAC_API_DATA naming a new directory the program stopped, FileNotFoundError on <data>/stub.txt; apps/plugins data_dir() still says nothing of creating it

@@ -1,7 +1,10 @@
-test "a page's first title, description and image are read, the plain description before the Open Graph one" {
+test "a page's first title, description and image are read, the plain description before the Open "
+    "Graph one" {
     reader = MetadataReader();
     reader.feed(
-        '<head><title> One </title><title>Two</title><meta property="og:description" content="og"><meta name="description" content=" plain "><meta property="og:image" content="/i.png"></head>',
+        '<head><title> One </title><title>Two</title><meta property="og:description" '
+        'content="og"><meta name="description" content=" plain "><meta property="og:image" '
+        'content="/i.png"></head>',
     );
     assert reader.title == " One ";
     assert reader.description == "plain";

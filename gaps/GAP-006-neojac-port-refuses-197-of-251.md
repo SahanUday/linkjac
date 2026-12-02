@@ -15,6 +15,8 @@ code: E4001
 ## Symptom
 On a copy of linkding's `bookmarks/` (251 .py and .js files outside `static/`), `neojac port --check bookmarks` ended with `197 sources refused, nothing written for them`: 1496 E4001 and 394 E4005 diagnostics. The 54 files that raise no error are mostly `__init__.py` files and small modules (`services/bundles.py`, `services/exporter.py`, `services/wayback.py`, `tasks.py`, `urls.py`, `settings/base.py`). `models.py` (571 lines, 204 errors), `queries.py`, `api/routes.py`, `api/serializers.py` and the rest of the data and API code are refused whole. A file ports whole or not at all, so no part of a refused file is written. Output was saved in `~/.claude-scratch/linkjac/port-check-bookmarks.log` (log lost; excerpt from a re-run below).
 
+On 0.5.7 (2026-12-01): `neojac port --check bookmarks` on a fresh copy ends after 9 seconds with an internal error and reports no source (GAP-070). Run on each entry of `bookmarks/` by itself, admin, api, forms, models, queries, services, views, the tests and most others are still refused; `frontend/utils/focus.js` hits a second internal error (GAP-071). The refusals were not counted again.
+
 ## Repro
 ```sh
 neojac --version
@@ -73,3 +75,6 @@ Re-run 2026-12-01 on new copies of the six files (the M5 copies are gone): `6 so
       2 error[E4001]: port does not translate a Python class decorator yet
       1 error[E4001]: port does not translate a Python method whose first parameter is not `self` yet
 ```
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: changed. port --check bookmarks now ends with an internal error and no report (GAP-070, GAP-071); run part by part, every part with logic is still refused, __init__.py, templates, api.js, dev.js, shortcuts.js would port

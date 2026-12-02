@@ -1,11 +1,8 @@
-"""Tests of the keyring: sign-in, tokens, sessions and who may make accounts."""
-
 import tempfile;
 import time;
 import from common.contract { Secret }
 import from token_header.api_mark { marked_headers }
 
-"""A host that gives a data directory and the two superuser settings."""
 obj FakeHost(AuthHost) {
     has directory: str;
 
@@ -28,6 +25,12 @@ obj FakeHost(AuthHost) {
     def consume_limit(scope: str, actor: str, limit: int, seconds: int) -> int {
         return 0;
     }
+
+    def sends_mail -> bool {
+        return False;
+    }
+
+    def send_mail(to: str, subject: str, text: str) {}
 }
 
 def opened(directory: str) -> LinkAuth {
@@ -201,7 +204,8 @@ test "starting rewrites an older file, so that no API key stays readable in it" 
         path = os.path.join(top, "linkauth.json");
         with open(path, "w") as out {
             out.write(
-                "{\"users\": [], \"sessions\": [], \"tokens\": [{\"key\": \"plain-key\", \"username\": \"root\", \"name\": \"n\", \"created\": 1.0}]}",
+                "{\"users\": [], \"sessions\": [], \"tokens\": [{\"key\": \"plain-key\", "
+                "\"username\": \"root\", \"name\": \"n\", \"created\": 1.0}]}",
             );
         }
         os.chmod(path, 0o644);
@@ -211,5 +215,24 @@ test "starting rewrites an older file, so that no API key stays readable in it" 
         }
         assert os.stat(path).st_mode & 0o777 == 0o600;
         assert keyring.caller(on_the_api("Token plain-key")) == "root";
+    }
+}
+
+test "no program without a page is signed in and no link is mailed" {
+    with tempfile.TemporaryDirectory() as top {
+        keyring = opened(top);
+        assert not keyring.mails() and keyring.checked("root");
+        refused: list[str] = [];
+        try {
+            keyring.device("here");
+        } except Rejected as e {
+            refused.append(e.detail);
+        }
+        try {
+            keyring.forgot("root", "here");
+        } except Rejected as e {
+            refused.append(e.detail);
+        }
+        assert refused == [no_device, no_mail];
     }
 }

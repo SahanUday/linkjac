@@ -4,7 +4,6 @@ def missing_bookmark -> ApiReply {
     return reply_detail(404, "No Bookmark matches the given query.");
 }
 
-# The query values every list of bookmarks takes, whoever's they are.
 def query_filter(call: ApiCall) -> BookmarkFilter {
     return BookmarkFilter(
         text=query_value(call, "q"),
@@ -33,7 +32,6 @@ def list_reply(call: ApiCall, owner: Root, archived: bool) -> ApiReply {
     return page_reply(call, "bookmarks/archived" if archived else "bookmarks", found);
 }
 
-# UNTESTED(GAP-035): allroots() is empty in `neojac test`, and no API turns sharing on, so this has never run.
 def sharing_owners(public_only: bool) -> list[Root] {
     owners: list[Root] = [];
     for candidate in allroots() {
@@ -117,14 +115,12 @@ def one_reply(call: ApiCall, owner: Root, bookmark: Bookmark) -> ApiReply {
     return reply_not_allowed(call.method);
 }
 
-# The paths under one bookmark: itself, its assets, and the two that move it between the lists.
 def under_bookmark(call: ApiCall, owner: Root) -> ApiReply {
     below = call.segments[2:];
     moves = below == ["archive"] or below == ["unarchive"];
     if below and below[0] != "assets" and not moves {
         return reply_not_found();
     }
-    # A wrong method is refused before the bookmark is looked for.
     if moves and call.method != "POST" {
         return reply_not_allowed(call.method);
     }

@@ -46,3 +46,7 @@ M6 note (2026-11-26): an auth plugin of our own does not change this: the app st
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: needs-human. the repro is a command of app/, which does not build on 0.5.7; by the docs allroots() still gives no names. Run again after the plugin work
+- 2026-12-02 neojac 0.5.7: still-open. scratch served app with an untagged count_roots and a command-line program, deployment key s3cret: key only RemoteFailed 'count_roots failed'; key with alice's session [1, 1, 1]; with bobby's [2, 0, 1], as on 0.4.0; allroots() still gives no names

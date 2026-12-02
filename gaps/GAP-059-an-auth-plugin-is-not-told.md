@@ -39,3 +39,7 @@ Checks: `parity/test_api_token_scope.py` (12, original first).
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: needs-human. the repro needs app/ and linkauth, which do not build on 0.5.7; the contract in apps/stdjac-server still gives caller(headers) -> str | None and nothing about the endpoint. Run again after the plugin work
+- 2026-12-02 neojac 0.5.7: still-open. the app's repro, run with linkauth: an API key is 401 on a :prot call under Token and Bearer, 200 on /api/, a session 200; so it holds only through the transport's mark, and caller(headers) in apps/stdjac-server is still given nothing of the endpoint

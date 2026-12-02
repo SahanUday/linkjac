@@ -1,11 +1,8 @@
 graph layers {
-    """Password hashing."""
     layer secrets_kept { passwords; }
 
-    """The accounts, tokens and sessions kept in a file."""
     layer records { ledger; }
 
-    """The auth abstraction carried out: who a caller is, and signing in."""
     layer auth { keyring; }
 }
 

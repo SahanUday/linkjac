@@ -35,3 +35,6 @@ Run the tests under `timeout`, and find the one that hangs with `-k`.
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. a test that never ends: timeout 90 neojac test, exit 124, only the header line printed, the passing test not shown

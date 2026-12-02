@@ -10,7 +10,8 @@ test "a file's bookmarks are made with their dates, flags and tags" {
     text = one_file([
         row(
             "https://imp.example/a",
-            "ADD_DATE=\"1700000000\" LAST_MODIFIED=\"1700000500\" TOREAD=\"1\" TAGS=\"imp-x,imp-y,linkding:bookmarks.archived\"",
+            "ADD_DATE=\"1700000000\" LAST_MODIFIED=\"1700000500\" TOREAD=\"1\" "
+            "TAGS=\"imp-x,imp-y,linkding:bookmarks.archived\"",
             "Title A",
         ),
         "<DD>Desc[linkding-notes]Notes[/linkding-notes]",

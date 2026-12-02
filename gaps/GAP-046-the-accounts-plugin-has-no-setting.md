@@ -3,13 +3,14 @@ id: GAP-046
 title: The accounts plugin has no setting to turn off public sign-up: the sign-in dialog offers Create account and register works for anyone
 kind: gap
 severity: major
-status: worked-around
+status: resolved
 area: auth
 milestone: M4
 found: 2026-11-23
 neojac: 0.4.0
 command: curl -X POST /__jac/auth/register
 code:
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -31,3 +32,6 @@ Since M6 (2026-11-26): `plugins/linkauth` offers `login` alone and refuses `regi
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: resolved. scratch app: [auth] registration = false answers register with 400; linkauth's marker removed, app/jac.toml sets it. On the ported app: parity 213/214 (the one is GAP-045), guard 46/46

@@ -30,3 +30,6 @@ The docs' examples to pass the default `neojac check`, or the pages to say that 
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. apps/pages' 'The shortest site' page as written: neojac check E W3055 on page

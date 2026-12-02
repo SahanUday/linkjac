@@ -20,13 +20,18 @@ test "bookmarks are written as the original writes them" {
     five.date_modified = read_epoch("55") or five.date_modified;
     text = export_netscape([one, two, three, four, five]);
     expected = [
-        "<DT><A HREF=\"https://export.example/1\" ADD_DATE=\"1\" LAST_MODIFIED=\"11\" PRIVATE=\"1\" TOREAD=\"0\" TAGS=\"\">Title 1</A>",
+        "<DT><A HREF=\"https://export.example/1\" ADD_DATE=\"1\" LAST_MODIFIED=\"11\" "
+        "PRIVATE=\"1\" TOREAD=\"0\" TAGS=\"\">Title 1</A>",
         "<DD>Example description",
-        "<DT><A HREF=\"https://export.example/2\" ADD_DATE=\"2\" LAST_MODIFIED=\"22\" PRIVATE=\"1\" TOREAD=\"0\" TAGS=\"tag1,tag2,tag3\">Title 2</A>",
-        "<DT><A HREF=\"https://export.example/3\" ADD_DATE=\"3\" LAST_MODIFIED=\"33\" PRIVATE=\"1\" TOREAD=\"1\" TAGS=\"\">Title 3</A>",
-        "<DT><A HREF=\"https://export.example/4\" ADD_DATE=\"4\" LAST_MODIFIED=\"44\" PRIVATE=\"0\" TOREAD=\"0\" TAGS=\"\">Title 4</A>",
+        "<DT><A HREF=\"https://export.example/2\" ADD_DATE=\"2\" LAST_MODIFIED=\"22\" "
+        "PRIVATE=\"1\" TOREAD=\"0\" TAGS=\"tag1,tag2,tag3\">Title 2</A>",
+        "<DT><A HREF=\"https://export.example/3\" ADD_DATE=\"3\" LAST_MODIFIED=\"33\" "
+        "PRIVATE=\"1\" TOREAD=\"1\" TAGS=\"\">Title 3</A>",
+        "<DT><A HREF=\"https://export.example/4\" ADD_DATE=\"4\" LAST_MODIFIED=\"44\" "
+        "PRIVATE=\"0\" TOREAD=\"0\" TAGS=\"\">Title 4</A>",
         "<DD>Example description[linkding-notes]Example notes[/linkding-notes]",
-        "<DT><A HREF=\"https://export.example/5\" ADD_DATE=\"5\" LAST_MODIFIED=\"55\" PRIVATE=\"1\" TOREAD=\"0\" TAGS=\"tag4,linkding:bookmarks.archived\">Title 5</A>",
+        "<DT><A HREF=\"https://export.example/5\" ADD_DATE=\"5\" LAST_MODIFIED=\"55\" "
+        "PRIVATE=\"1\" TOREAD=\"0\" TAGS=\"tag4,linkding:bookmarks.archived\">Title 5</A>",
     ];
     assert "\n\r".join(expected) in text;
     assert text.startswith("<!DOCTYPE NETSCAPE-Bookmark-file-1>\n\r<META HTTP-EQUIV");

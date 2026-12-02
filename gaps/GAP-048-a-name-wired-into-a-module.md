@@ -35,3 +35,6 @@ The test builds what it needs from names the module already has (`app/assets.tes
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. scratch project: neojac test passes b.jac, neojac check E1146 for a name used only in b.test.jac

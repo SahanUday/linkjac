@@ -3,13 +3,14 @@ id: GAP-016
 title: neojac port refuses a Python attribute that __init__ does not always bind
 kind: limitation
 severity: minor
-status: open
+status: resolved
 area: port
 milestone: M0
 found: 2026-11-23
 neojac: 0.4.0
 command: neojac port --check init_partial.py
 code: E4005
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -41,3 +42,6 @@ None needed in M0. The affected units are written by hand in Jac in later milest
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: resolved. neojac port --check and neojac port both exit 0 on init_partial.py and write the Jac; interop/port-python's table lists it. Accepted by port; ported output compiled, not run against the original.

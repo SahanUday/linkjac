@@ -17,6 +17,8 @@ code:
 
 2026-12-01: once `app/` itself imports a library of this repository (`refusal`), `neojac arch --text` lists its name among the imports beside `stdjac`. Its modules and wires are not drawn, and the plugins and the library only they use (`token_header`) are still absent.
 
+On 0.5.7 (2026-12-01): `--text` is gone and `neojac arch` prints on the terminal. A Jac library declared by path is drawn, in a box titled `Python` (GAP-073). A plugin bound in `jac.toml` is still in neither the layers view nor `--view spaces`.
+
 ## Repro
 ```sh
 neojac --version                      # neojac 0.4.0 (linux-x86_64, bdb6b2746f64)
@@ -32,3 +34,6 @@ None. The review read each package's `archwire.jac` and `jac.toml`; PLAN.md (M6)
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: changed. a library declared by path is now drawn (titled Python, GAP-073); a bound plugin still appears in neither view

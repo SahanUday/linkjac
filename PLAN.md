@@ -14,7 +14,7 @@ Update the Status column as work moves: `todo`, `doing`, `done`, `blocked`, `ski
 | M5 | Background work | done (judged 2026-11-23, see M5 below) | page snapshot and favicon jobs run and a scheduled job fires |
 | M6 | Sign-in and architecture review | closed with exceptions (judged 2026-12-01, see M6 below) | sign-in and API tokens work through the `auth` plugin; the architecture picture matches the code and no duplicate implementations remain |
 | M7 | Optional extras | done (judged 2026-12-01, see M7 below) | any of: desktop window, Android app on the Pixel 6a, `by llm()` tag suggestions |
-| M8 | Living report and triage | todo | every gap has kind, severity, a verified repro (it has a `## Rechecks` line naming the version in `NEOJAC_VERSION`) and a cited docs page or "docs silent"; the Known deviations and Port usage pages exist on the site; the README has a handover section (run, test, bump, add a gap); every number on the site can be rebuilt from the repository; CI is green |
+| M8 | Living report and triage | todo | every gap has kind, severity, a verified repro (it has a `## Rechecks` line naming the version in `NEOJAC_VERSION` with the outcome still-open, changed or resolved) and a cited docs page or "docs silent"; the Known deviations and Port usage pages exist on the site; the README has a handover section (run, test, bump, add a gap); every number the site computes can be rebuilt from the repository, and every measurement it quotes names the command that gives it; CI is green |
 
 ## Working rules for slices
 
@@ -330,7 +330,8 @@ One row per neojac release the project has run on; `/bump-neojac` adds a row. `f
 
 | neojac | from | to | status | parity | gaps open | resolved | regressions |
 |---|---|---|---|---|---|---|---|
-| 0.4.0 | 2026-11-23 | | in use | original 214/214, port 213/214 (1 expected, GAP-045); guard 46/46 on each; tag suggestions, port only, 15/15 (2026-12-01) | 67 not resolved (34 open, 33 worked-around) | 0 | 0 |
+| 0.4.0 | 2026-11-23 | 2026-12-01 | replaced on branch `bump/0.5.7`, not merged | original 214/214, port 213/214 (1 expected, GAP-045); guard 46/46 on each; tag suggestions, port only, 15/15 (2026-12-01) | 67 not resolved (34 open, 33 worked-around) | 0 | 0 |
+| 0.5.7 | 2026-12-01 | | on branch `bump/0.5.7`, not merged | original 214/214, port 213/214 (1 expected, GAP-045); guard port 46/46; tag suggestions, port only, 15/15 (2026-12-02); `bump/0.4.0-0.5.7/result.md` | 51 not resolved (23 open, 28 worked-around) | 23 | 3 (GAP-069, GAP-074, GAP-075) |
 
 ## Port usage
 

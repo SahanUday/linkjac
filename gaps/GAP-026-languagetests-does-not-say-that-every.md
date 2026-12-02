@@ -3,13 +3,14 @@ id: GAP-026
 title: language/tests does not say that every test of a module shares one root
 kind: docs
 severity: nit
-status: worked-around
+status: resolved
 area: docs
 milestone: M1
 found: 2026-11-23
 neojac: 0.4.0
 command:
 code:
+fixed-in: 0.5.7
 ---
 
 ## Symptom
@@ -33,3 +34,7 @@ Tests count relative to what exists (`before = len(...)`) or use names unique to
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-02 neojac 0.5.7: resolved. [pending removal] each test runs alone, so the second test sees an empty root (language/tests); the tests that work around it are still written for one process
+- 2026-12-02 neojac 0.5.7: resolved. the three tests that named their data apart now assert on a whole list; search.jac and bookmarks.jac 12 passed; only test files changed, so parity was not rerun for this commit

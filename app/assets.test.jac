@@ -1,4 +1,3 @@
-# WORKAROUND(GAP-048): built from Bookmark itself, because a wire for create_bookmark used only by this test file is refused by neojac check.
 def seed(url: str) -> Bookmark {
     return root ++> Bookmark(
         id=next_asset_id(root),

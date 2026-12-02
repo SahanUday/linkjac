@@ -32,3 +32,6 @@ Documented, so a limitation and not a bug: `neojac docs language/numbers` ("The 
 
 ## Cause
 Unknown. The docs state the range; nothing was found that says why `int` is not unbounded.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. neojac run main.jac: OverflowError int too large to fit in 64 bits

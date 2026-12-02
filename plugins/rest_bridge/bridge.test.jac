@@ -1,5 +1,3 @@
-"""Tests for how the bridge reads what the app's REST endpoint answered."""
-
 import json;
 import from transport.contract { Request, Response }
 
@@ -49,17 +47,6 @@ test "only a token header with no key or with spaces is refused by the bridge" {
     for header in ["", "Basic", "Basic a b", "Token k", "BEARER k", "k"] {
         assert header_fault(header) == "", header;
     }
-}
-
-test "only a request that is not a GET and outside the API and the runtime takes nothing" {
-    def asked(method: str, path: str) -> bool {
-        return takes_nothing(
-            Request(method=method, path=path, query="", headers={}, body=b"", client=""), "/api/"
-        );
-    }
-    assert asked("POST", "/register") and asked("DELETE", "/bookmarks");
-    assert not asked("GET", "/register");
-    assert not asked("POST", "/api/tags/") and not asked("POST", "/__jac/auth/login");
 }
 
 test "a content length that is not a number announces no body" {

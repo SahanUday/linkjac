@@ -34,3 +34,6 @@ The plugin prints the line itself after it calls `listening` (`WORKAROUND(GAP-03
 
 ## Cause
 Guess: the standard transport prints it, not the code that calls `listening`.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. scratch transport plugin (interface 2) whose listen calls listening(8313): the built app printed only the plugin's own two lines, no 'listening on'; apps/stdjac still says listening is 'told the port it took'

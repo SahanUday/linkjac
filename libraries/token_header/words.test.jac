@@ -1,5 +1,3 @@
-"""Tests of the header's words."""
-
 test "a header is read under either keyword in any case, and under nothing else" {
     for header in ["Token k", "token k", "BEARER k"] {
         assert token_words(header)[1] == "k", header;

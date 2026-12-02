@@ -11,7 +11,6 @@ impl set_tags(owner: Root, bookmark: Bookmark, tag_string: str) {
 
 impl find_existing(owner: Root, url: str) -> Bookmark | None {
     wanted = normalize_url(url);
-    # A bookmark saved with no normal form (an empty one) is found by its exact URL.
     for bookmark in [owner --> [?:Bookmark]] {
         if bookmark.url_normalized == wanted
             or (bookmark.url_normalized == "" and bookmark.url == url)

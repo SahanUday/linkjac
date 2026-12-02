@@ -31,3 +31,6 @@ M6 note (2026-11-26): the port now keeps linkding's user fields in its own auth 
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. docs repro: apps/data 'Where it is kept' still puts accounts and sessions in accounts.db, the auth plugin's, not under root

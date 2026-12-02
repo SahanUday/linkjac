@@ -1,8 +1,8 @@
 [project]
 name = "linkjac"
 
-[check.lint]
-ignore = ["strip-comments", "strip-docstrings"]
+[fmt]
+notes = true
 
 # WORKAROUND(GAP-038): run `capped --mem 4G -- neojac test -j 2`; the default of one build per core is killed for memory and reported as "failed to build".
 [test]
@@ -13,11 +13,13 @@ rest_bridge = { path = "../plugins/rest_bridge" }
 linkauth = { path = "../plugins/linkauth" }
 refusal = { path = "../libraries/refusal" }
 
-# WORKAROUND(GAP-027, GAP-034, GAP-046, GAP-050, GAP-051, GAP-053, GAP-055): the standard accounts plugin cannot be made to behave as linkding's sign-in.
+# WORKAROUND(GAP-027, GAP-034, GAP-050, GAP-051, GAP-053, GAP-055): the standard accounts plugin cannot be made to behave as linkding's sign-in.
 [auth]
 plugin = "linkauth"
+session_seconds = 1209600
+registration = false
 
-# WORKAROUND(GAP-037, GAP-039, GAP-054, GAP-057): one project-wide transport that stands in for the standard one and also carries the CLI's calls.
+# WORKAROUND(GAP-037, GAP-039, GAP-054): one project-wide transport that stands in for the standard one and also carries the CLI's calls.
 [transport]
 plugin = "rest_bridge"
 
@@ -37,15 +39,15 @@ api = "http://127.0.0.1:8000"
 model = "claude-opus-5-5"
 timeout = 30
 
-[npm.web]
+[npm."eco/web"]
 private = true
 type = "module"
 
-[npm.web.dependencies]
+[npm."eco/web".dependencies]
 react = "^19.1.0"
 react-dom = "^19.1.0"
 react-router-dom = "^7.6.0"
 
-[npm.web.devDependencies]
+[npm."eco/web".devDependencies]
 "@vitejs/plugin-react" = "^5.0.0"
 vite = "^7.1.0"

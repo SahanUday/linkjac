@@ -32,3 +32,6 @@ The paths are written twice, with a comment at the code's copy (`WORKAROUND(GAP-
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. docs: no function gives app code a plugin's setting; docs search found none

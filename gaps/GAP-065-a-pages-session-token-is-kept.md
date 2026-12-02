@@ -30,3 +30,6 @@ None. The port's pages run no third-party scripts beyond their npm packages.
 
 ## Cause
 Unknown.
+
+## Rechecks
+- 2026-12-01 neojac 0.5.7: still-open. docs: apps/pages still keeps the session token in localStorage under jac_token; docs search 'cookie' finds no session cookie
