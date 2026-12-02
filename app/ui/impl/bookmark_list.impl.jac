@@ -27,9 +27,7 @@ impl page_href(base: str, q: str, number: int) -> str {
 }
 
 impl BookmarkList(archived: bool = False) -> JsxElement {
-    has items: list[ListedBookmark] = [];
-    has tags: list[ListedTag] = [];
-    has pages: int = 1;
+    has data: ListPage = ListPage();
     has ready: bool = False;
     has removing: int = 0;
     has version: int = 0;
@@ -42,9 +40,7 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
     async can with [q, number, archived, version] entry {
         if await sign_in() {
             got = await bookmark_page(q, number, archived);
-            items = got.items;
-            tags = got.tags;
-            pages = got.pages;
+            data = got;
             ready = True;
         }
     }
@@ -87,7 +83,7 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                         on_archive={change_archive}
                         on_remove={ask_removal}
                     />
-                    for i in items
+                    for i in data.items
                 ]}
             </ul>
             {[
@@ -98,7 +94,7 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                     </p>
                 </div>
                 for _ in range(1)
-                if ready and len(items) == 0
+                if ready and len(data.items) == 0
             ]}
             {[
                 <ul key="pages">
@@ -107,21 +103,23 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                     </li>
                     {[
                         <li key={"p" + str(n)}><a href={page_href(base, q, n)}>{str(n)}</a></li>
-                        for n in range(1, pages + 1)
+                        for n in range(1, data.pages + 1)
                     ]}
                     <li>
-                        <a href={page_href(base, q, number + 1) if number < pages else "#"}>Next</a>
+                        <a
+                            href={page_href(base, q, number + 1) if number < data.pages else "#"}
+                        >Next</a>
                     </li>
                 </ul>
                 for _ in range(1)
-                if len(items) > 0
+                if len(data.items) > 0
             ]}
         </section>
         <section aria-label="Tags">
             <h2>Tags</h2>
             {[
                 <span key={t.name}><a href={base + "?q=%23" + t.name}>{t.name}</a>{" "}</span>
-                for t in tags
+                for t in data.tags
             ]}
         </section>
         {[

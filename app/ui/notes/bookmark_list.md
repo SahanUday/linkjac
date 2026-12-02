@@ -15,5 +15,3 @@ The address of page `number` of the list at `base` for the query `q`.
 ## BookmarkList
 
 The caller's live bookmarks, or the archived ones when `archived` is set.
-
-WORKAROUND(GAP-043): one state each, not `has data: ListPage = ListPage()`, which fails in the browser.

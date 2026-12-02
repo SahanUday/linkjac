@@ -253,7 +253,7 @@ graph import {
     profiles ++> search { UserProfile }
     favicons ++> rest_forms | rest { favicon_path }
     search ++> web_list { BookmarkFilter, search_bookmarks, with_search_settings }
-    web_list ++> ui.bookmark_list { bookmark_page, ListedBookmark, ListedTag }
+    web_list ++> ui.bookmark_list { bookmark_page, ListPage, ListedBookmark }
     urls ++> web_form { is_valid_url }
     urls ++> tag_suggestions { is_valid_url }
     tags ++> tag_suggestions { list_tags, parse_tag_string, name_key }
@@ -294,7 +294,7 @@ graph import {
         name_key,
     }
     bookmarks ++> web_tags { tag_counts }
-    web_tags ++> ui.tag_table { tag_table, remove_tag, TagRow }
+    web_tags ++> ui.tag_table { tag_table, remove_tag, TagTable as TagPage }
     web_tags ++> ui.tag_dialog { tag_name, save_tag }
     ui.tag_table ++> pages.tags.index { TagTable }
     ui.tag_dialog ++> pages.tags.index { TagDialog }
