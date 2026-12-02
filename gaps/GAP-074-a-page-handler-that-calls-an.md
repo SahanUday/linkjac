@@ -17,6 +17,8 @@ code:
 ## Symptom
 A component calls an `async def` it was given as a prop typed `any`, as a statement in a handler: `onClick={lambda { on_go(); }}`. A click does nothing: the function's body never runs, the browser reports no error, and `neojac check` and `neojac build` are clean. In the port the Archive and Unarchive buttons stopped working (parity 211/214), though the same code passed on 0.4.0 (parity 213/214, `bump/0.4.0-0.5.7/baseline.md`).
 
+Only the parity suite caught it: `neojac check`, `neojac build` and all 79 `neojac test` tests (none runs a page) were clean, and the first parity run of the port failed two browser checks (`test_archiving_moves_the_bookmark_to_the_archived_list` and `test_unarchiving_moves_the_bookmark_back`).
+
 ## Repro
 A browser space with React (`index.html`, `vite.config.ts` and the `[npm."eco/web"]` table as in `app/`) and this `pages/index.jac`, its bodies moved to `impl/` by `neojac fmt --fix`:
 
