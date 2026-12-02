@@ -4,6 +4,9 @@
 # PARITY_TARGET=port: builds app/, starts it on a fresh data directory, writes parity/results-port.json.
 # LINKDING_URL + LINKDING_TOKEN: check a server that is already running (results.json).
 # PARITY_SUITE=llm (port only): the checks of tag suggestions (llm_checks.py), with a stand-in for the model; writes results-llm-port.json.
+# PARITY_SUITE=sweep: sweep_checks.py, whether a removed snapshot's bytes are freed; on the port from a copy of app/ whose sweep runs every 2 s (the real one runs hourly); writes results-sweep[-port].json.
+# PARITY_NO_AGING=1 and PARITY_COPY_EDIT='<sed script>' (sweep suite, port): a control without the aging, and a mutant of the copy's background work.
+# PARITY_ORIGINAL=<folder>: a copy of the original (a mutant) instead of reference/linkding.
 # PARITY_SUITE=guard: only the address guard checks (guard_checks.py), in a network namespace of their own (netns.sh); writes results-guard[-port].json.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -14,11 +17,12 @@ if [ "$suite" = "guard" ] && [ -z "${PARITY_IN_NETNS:-}" ]; then # the whole run
 fi
 cap=(capped --mem 4G --)
 [ -n "${PARITY_IN_NETNS:-}" ] && cap=()
-original="$here/../reference/linkding"
+original="${PARITY_ORIGINAL:-$here/../reference/linkding}"
 target="${PARITY_TARGET:-original}"
 results="results"
 [ "$suite" = "guard" ] && results="results-guard"
 [ "$suite" = "llm" ] && results="results-llm"
+[ "$suite" = "sweep" ] && results="results-sweep"
 [ "$suite" = "llm" ] && [ "$target" != "port" ] && { echo "the original has no tag suggestions: PARITY_SUITE=llm runs with PARITY_TARGET=port"; exit 1; }
 export PARITY_RESULTS="$here/$results.json"
 [ "$target" = "port" ] && PARITY_RESULTS="$here/$results-port.json"
@@ -60,6 +64,7 @@ wait_for "$FIXTURE_URL/__seen"
 # The favicon provider is the fixture site too.
 export LD_FAVICON_PROVIDER="$FIXTURE_URL/favicon/{domain}"
 export LD_ENABLE_SNAPSHOTS=True
+[ "$suite" = "sweep" ] && checks=(sweep_checks.py)
 # No run may reach a model: suggestions are off, except in their own suite, which points them at a stand-in with a made-up key.
 unset LINKJAC_TAG_SUGGESTIONS ANTHROPIC_API_KEY
 if [ "$suite" = "llm" ]; then
@@ -82,6 +87,7 @@ if [ -z "${LINKDING_URL:-}" ] && [ "$target" = "original" ]; then
   # Everything the original writes goes into a new directory (original_settings.py); reference/linkding/data is left alone.
   work="$(mktemp -d)"
   mkdir "$work/favicons" "$work/previews" "$work/assets"
+  export PARITY_ASSET_DIR="$work/assets"
   export PARITY_DATA="$work" DJANGO_SETTINGS_MODULE=original_settings PYTHONPATH="$here" PYTHONDONTWRITEBYTECODE=1
   uv run manage.py migrate --noinput > "$work/migrate.log" 2>&1 || { cat "$work/migrate.log"; exit 1; }
   users="$(uv run manage.py shell < "$here/ensure_original_user.py")"
@@ -99,7 +105,19 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
   port="${PARITY_PORT:-8010}"
   ss -ltn | grep -q ":$port " && { echo "port $port is busy"; exit 1; }
   work="$(mktemp -d)"
-  build_port "$here/.." "$work/build.log" "${cap[@]}"
+  build_root="$here/.."
+  if [ "$suite" = "sweep" ]; then # a copy whose hourly sweep runs every 2 s, built where the repository's own app/ is not touched
+    build_root="$work/repo"
+    mkdir -p "$build_root"
+    for part in app plugins libraries; do cp -r "$here/../$part" "$build_root/$part"; done
+    rm -rf "$build_root/app/dist" "$build_root/app/.jac"
+    sed -i 's/@schedule(interval=3600.0)/@schedule(interval=2.0)/' "$build_root/app/background.jac"
+    [ -n "${PARITY_COPY_EDIT:-}" ] && sed -i "$PARITY_COPY_EDIT" "$build_root/app/impl/background.impl.jac" # a sed script that makes a mutant of the copy
+    grep -q 'interval=2.0)' "$build_root/app/background.jac" && [ "$(grep -c 'interval=2.0' "$build_root/app/background.jac")" = 2 ] || { echo "the copy's sweep interval was not changed"; exit 1; }
+  fi
+  build_port "$build_root" "$work/build.log" "${cap[@]}"
+  export PARITY_ASSET_DIR="$work/data/files" PARITY_FILES_DB="$work/data/files/files.db"
+  [ "${PARITY_NO_AGING:-}" = 1 ] && unset PARITY_FILES_DB # control: the files are not made older, so the sweep may not take them yet
   export PARITY_CLI="$cli_bin"
   # The superuser makes the three parity accounts.
   export LD_SUPERUSER_NAME=parity-admin LD_SUPERUSER_PASSWORD=parity-admin-pass

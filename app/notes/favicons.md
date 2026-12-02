@@ -32,4 +32,4 @@ The kept icon of the site named `base`, whatever its extension, or None.
 
 Keeps an icon for the site named `base`; its extension comes from the content type.
 
-WORKAROUND(GAP-076): no unit test; a test block cannot make a File, the favicon checks of parity cover it.
+WORKAROUND(GAP-076): no unit test; a test block cannot make a File, the favicon checks of parity cover it: `test_a_bookmark_gets_the_favicon_of_its_site` (the name and the `.png` extension of the content type, served by its file), `test_another_bookmark_of_the_same_site_shares_the_file` (found by the site) and `test_a_favicon_that_is_not_there_is_not_served` (a miss). No check covers an extension other than `.png`.

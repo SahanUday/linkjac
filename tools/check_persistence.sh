@@ -3,6 +3,7 @@
 # Why the REST path and not a function endpoint: that is how a client reaches the data, and it also proves
 # that accounts, API tokens, per-caller roots and the transport plugin survive a restart together.
 # It also keeps a favicon and a page snapshot (kept as File) and reads their bytes again after the restart.
+# PERSISTENCE_MUTANT=volatile (a control: this script must then fail): the files plugin's path is a directory that is emptied at every stop, as a temporary one is, in a copy of the app built apart.
 # Needs: neojac, curl, capped, python3. Uses a throwaway data directory, port 8301 and the fixture site on 9102.
 set -euo pipefail
 
@@ -14,7 +15,15 @@ fixture_pid=""
 trap '[ -n "$server_pid" ] && kill -- "-$server_pid" 2>/dev/null || true; [ -n "$fixture_pid" ] && kill -- "-$fixture_pid" 2>/dev/null || true; rm -rf "$work"' EXIT
 
 source "$root/tools/served_port.sh"
-build_port "$root" "$work/build.log" capped --mem 4G --
+build_root="$root"
+if [ "${PERSISTENCE_MUTANT:-}" = volatile ]; then
+  build_root="$work/repo"
+  mkdir -p "$build_root" "$work/volatile"
+  for part in app plugins libraries; do cp -r "$root/$part" "$build_root/$part"; done
+  rm -rf "$build_root/app/dist" "$build_root/app/.jac"
+  printf '\n[files.local_files]\npath = "%s"\n' "$work/volatile" >> "$build_root/app/jac.toml"
+fi
+build_port "$build_root" "$work/build.log" capped --mem 4G --
 
 setsid python3 "$root/parity/fixture_server.py" 9102 > /dev/null 2>&1 &
 fixture_pid=$!
@@ -23,7 +32,11 @@ wait_for "$fixture/__seen"
 export LD_SUPERUSER_NAME=keeper LD_SUPERUSER_PASSWORD=keeper-pass LD_ALLOWED_INTERNAL_HOSTS=127.0.0.1
 export LD_FAVICON_PROVIDER="$fixture/favicon/{domain}" LD_ENABLE_SNAPSHOTS=True
 start() { start_port "$work/data" "$port" "$work/server.log" || exit 1; }
-stop() { kill -- "-$server_pid"; wait "$server_pid" 2>/dev/null || true; server_pid=""; }
+stop() {
+  kill -- "-$server_pid"; wait "$server_pid" 2>/dev/null || true; server_pid=""
+  [ "${PERSISTENCE_MUTANT:-}" = volatile ] && find "$work/volatile" -mindepth 1 -delete
+  return 0
+}
 api() { curl -s -X "$1" "$port_url/api/$2" -H "Authorization: Token $token" -H 'Content-Type: application/json' ${3:+-d "$3"}; }
 expect() { # name, actual, wanted
   if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got $2, wanted $3"; failed=1; fi
