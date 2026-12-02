@@ -331,7 +331,7 @@ One row per neojac release the project has run on; `/bump-neojac` adds a row. `f
 | neojac | from | to | status | parity | gaps open | resolved | regressions |
 |---|---|---|---|---|---|---|---|
 | 0.4.0 | 2026-11-23 | 2026-12-01 | replaced on branch `bump/0.5.7`, not merged | original 214/214, port 213/214 (1 expected, GAP-045); guard 46/46 on each; tag suggestions, port only, 15/15 (2026-12-01) | 67 not resolved (34 open, 33 worked-around) | 0 | 0 |
-| 0.5.7 | 2026-12-01 | | on branch `bump/0.5.7`, not merged | original 214/214, port 213/214 (1 expected, GAP-045); guard port 46/46; tag suggestions, port only, 15/15 (2026-12-02); `bump/0.4.0-0.5.7/result.md` | 50 not resolved (22 open, 28 worked-around) | 23 | 2 (GAP-069, GAP-074) |
+| 0.5.7 | 2026-12-01 | | on branch `bump/0.5.7`, not merged | original 214/214, port 213/214 (1 expected, GAP-045); guard port 46/46; tag suggestions, port only, 15/15 (2026-12-02); `bump/0.4.0-0.5.7/result.md` | 51 not resolved (23 open, 28 worked-around) | 23 | 3 (GAP-069, GAP-074, GAP-075) |
 
 ## Port usage
 

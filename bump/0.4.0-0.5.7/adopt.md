@@ -8,7 +8,7 @@
 | `[auth] registration`, `session_seconds` (abstraction settings) | **adopted** | `app/jac.toml` sets both; GAP-046 is resolved by it. |
 | `NEOJAC_TELEMETRY=off` in `.claude/settings.json` | **adopted** | The statistics are sent by `build`, `test`, `install` and `dev`; the variable keeps them off for the agent and leaves the machine's own choice alone. |
 | The `files` abstraction, `File`, `@accepts`, `local_files` | **later, a slice of its own** | It would replace the base64 text in `Asset.data` and `Favicon.data` (GAP-049, resolved on 0.5.7, its workaround still in the code). A `File` was kept and read back after a restart. The bridge must then serve `/__jac/files` or the paths linkding uses. |
-| Each test runs alone, in its own directory (`NEOJAC_TEST_DIR`) | **adopted** | GAP-026 is resolved; three tests now assert on whole lists. The full run is slower on a cold cache (8 minutes against 2 at `-j 2`). |
+| Each test runs alone, in its own directory (`NEOJAC_TEST_DIR`) | **adopted** | GAP-026 is resolved; three tests now assert on whole lists. A cold full run is slower: 8m13s against 133 s at `-j 2` (GAP-075). |
 | `llm` plugin `rates`, `ByUsage.cost` | **later** | See below. |
 | Libraries as pages, `[spaces.<space>.headers]`, `dom` `ui`, no-bundler spaces | **no** | The app's React page with a bundler works and no gap asks for them. |
 | A page's own sign-in functions (`sign_in_with`, `sign_in_asks`) | **no** | They give the page a Session, which is not what GAP-053 needs (server code calling the plugin). |
