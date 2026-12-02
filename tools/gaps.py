@@ -346,6 +346,24 @@ def read_plan() -> list[dict[str, str]]:
     return rows
 
 
+def read_queue() -> str:
+    """The "Queued ..." section of PLAN.md as markdown: what is planned next, in order."""
+    if not PLAN.exists():
+        return ""
+    lines: list[str] = []
+    inside = False
+    for line in PLAN.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            if inside and not line.startswith("####"):
+                break
+            if line.lstrip("#").strip().startswith("Queued"):
+                inside = True
+                line = "## " + line.lstrip("#").strip()
+        if inside:
+            lines.append(line)
+    return "\n".join(lines)
+
+
 def is_closed(status: str) -> bool:
     """Whether a milestone's status, which may carry a note, says no more work is planned on it."""
     return status.startswith(("done", "closed", "skipped"))
@@ -821,6 +839,9 @@ def build_site(out: Path) -> None:
     )
     body = ("<h1>Plan</h1><table><thead><tr><th></th><th>Milestone</th><th>Status</th><th>Done when</th></tr></thead>"
             f"<tbody>{plan_rows}</tbody></table>")
+    queue = read_queue()
+    if queue:
+        body += render_markdown(queue)
     (out / "plan.html").write_text(page("Plan", body, "plan.html"), encoding="utf-8")
 
     # structure: module map and architecture picture
