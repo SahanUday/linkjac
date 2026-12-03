@@ -22,10 +22,14 @@ impl TagDialog(tag_id: int = 0) -> JsxElement {
         }
     }
 
-    return <div>
+    return <div className="page">
         {[
-            <form key="dialog" onSubmit={save}>
-                <div role="dialog" aria-label={"Edit Tag" if tag_id != 0 else "Create Tag"}>
+            <form key="dialog" onSubmit={save} className="stack">
+                <div
+                    role="dialog"
+                    className="panel"
+                    aria-label={"Edit Tag" if tag_id != 0 else "Create Tag"}
+                >
                     <h2>{"Edit Tag" if tag_id != 0 else "Create Tag"}</h2>
                     <label htmlFor="id_name">Name</label>
                     <input
@@ -35,6 +39,7 @@ impl TagDialog(tag_id: int = 0) -> JsxElement {
                         onInput={lambda (e: any) { name = e.target.value; }}
                     />
                     <p
+                        className="hint"
                     >Tag names are case-insensitive and cannot contain spaces (spaces will be replaced with hyphens).</p>
                     {[
                         <p key="problem" role="alert">{problem}</p>

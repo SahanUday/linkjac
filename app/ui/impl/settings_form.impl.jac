@@ -2,8 +2,12 @@ impl SettingField(
     spec: SettingSpec, value: str, off: bool, hidden: bool, on_change: Callable[[str, str], None]
 ) -> JsxElement {
     field_id = "id_" + spec.name;
-    return <div key={spec.name} hidden={hidden}>
-        {[<span key="caption">{spec.caption}</span> for _ in range(1) if spec.caption != ""]}
+    return <div key={spec.name} hidden={hidden} className="setting">
+        {[
+            <span key="caption" className="caption">{spec.caption}</span>
+            for _ in range(1)
+            if spec.caption != ""
+        ]}
         {[
             <div key="select">
                 <label htmlFor={field_id}>{spec.label}</label>
@@ -31,7 +35,7 @@ impl SettingField(
         ]}
         {[
             <div key="check">
-                <label>
+                <label className="check">
                     <input
                         id={field_id}
                         type="checkbox"
@@ -58,7 +62,7 @@ impl SettingField(
             for _ in range(1)
             if spec.kind == "text"
         ]}
-        {[<div key="help">{spec.help}</div> for _ in range(1) if spec.help != ""]}
+        {[<div key="help" className="help">{spec.help}</div> for _ in range(1) if spec.help != ""]}
     </div>;
 }
 
@@ -128,8 +132,8 @@ impl SettingsForm -> JsxElement {
 
     return <div>
         {[
-            <section key="settings" aria-label="Settings form">
-                <form onSubmit={save}>
+            <section key="settings" aria-label="Settings form" className="settings">
+                <form onSubmit={save} className="stack">
                     <h2>Profile</h2>
                     {[<p key={s}>{s}</p> for s in saying]}
                     {[
@@ -148,20 +152,20 @@ impl SettingsForm -> JsxElement {
                         />
                         for s in specs
                     ]}
-                    <button type="submit">Save</button>
+                    <button type="submit" className="primary">Save</button>
                 </form>
                 <h2>Import</h2>
                 <p>
                     Import bookmarks and tags in the Netscape HTML format. This will execute a sync where new bookmarks are added and existing ones are updated.
                 </p>
                 {[<p key={s}>{s}</p> for s in import_said]}
-                <form onSubmit={upload}>
+                <form onSubmit={upload} className="stack">
                     <input
                         key={picker}
                         type="file"
                         onChange={lambda (e: any) { chosen = File(e.target.files[0]) if len(e.target.files) > 0 else None; }}
                     />
-                    <label><input
+                    <label className="check"><input
                             id="import_map_private_flag"
                             type="checkbox"
                             checked={map_private}
@@ -169,16 +173,16 @@ impl SettingsForm -> JsxElement {
                         />
                         Import public bookmarks as shared
                     </label>
-                    <div>
+                    <div className="help">
                         When importing bookmarks from a service that supports marking bookmarks as public or private (using the PRIVATE attribute), enabling this option will import all bookmarks that are marked as not private as shared bookmarks. Otherwise, all bookmarks will be imported as private bookmarks.
                     </div>
-                    <button type="submit">Upload</button>
+                    <button type="submit" className="primary">Upload</button>
                 </form>
                 <h2>Export</h2>
                 <p>Export all bookmarks in Netscape HTML format.</p>
                 <a href="#" onClick={download}>Download (.html)</a>
                 <h2>About</h2>
-                <table>
+                <table className="table about">
                     <tbody>
                         <tr><td>Version</td><td>1.47.0</td></tr>
                         <tr>

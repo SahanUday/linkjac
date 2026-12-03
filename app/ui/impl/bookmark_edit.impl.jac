@@ -28,7 +28,7 @@ impl EditBookmark(bookmark_id: int) -> JsxElement {
         }
     }
 
-    return <main aria-label="Edit bookmark">
+    return <main aria-label="Edit bookmark" className="page">
         <SiteNav />
         <h1>Edit bookmark</h1>
         {[

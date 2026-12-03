@@ -35,7 +35,7 @@ impl BookmarkForm(
         tag_string = (tag_string.strip() + " " + name).strip();
     }
 
-    return <form onSubmit={save}>
+    return <form onSubmit={save} className="stack">
         <label htmlFor="id_url">URL</label>
         <input
             id="id_url"
@@ -43,14 +43,18 @@ impl BookmarkForm(
             value={url}
             onInput={lambda (e: any) { url = e.target.value; }}
         />
-        {[<ul key="e"><li>{url_error}</li></ul> for _ in range(1) if url_error != ""]}
+        {[
+            <ul key="e" className="errors"><li>{url_error}</li></ul>
+            for _ in range(1)
+            if url_error != ""
+        ]}
         <label htmlFor="id_tags">Tags</label>
         <input
             id="id_tags"
             value={tag_string}
             onInput={lambda (e: any) { tag_string = e.target.value; }}
         />
-        <p>
+        <p className="hint">
             Enter any number of tags separated by space and without the hash (#). If a tag does not exist it will be automatically created.
         </p>
         <SuggestedTags
@@ -75,28 +79,28 @@ impl BookmarkForm(
                 value={notes}
                 onInput={lambda (e: any) { notes = e.target.value; }}
             />
-            <p>Additional notes, supports Markdown.</p>
+            <p className="hint">Additional notes, supports Markdown.</p>
         </details>
-        <label><input
+        <label className="check"><input
                 type="checkbox"
                 checked={unread}
                 onChange={lambda (e: any) { unread = e.target.checked; }}
             />
             Mark as unread
         </label>
-        <p>
+        <p className="hint">
             Unread bookmarks can be filtered for, and marked as read after you had a chance to look at them.
         </p>
         {[
             <div key="share">
-                <label><input
+                <label className="check"><input
                         type="checkbox"
                         checked={shared}
                         onChange={lambda (e: any) { shared = e.target.checked; }}
                     />
                     Share
                 </label>
-                <p>
+                <p className="hint">
                     {"Share this bookmark with other registered users and anonymous users."
                         if public0
                         else "Share this bookmark with other registered users."}
@@ -105,8 +109,9 @@ impl BookmarkForm(
             for _ in range(1)
             if sharing0
         ]}
-        <button type="submit">Save</button>
-        {" "}
-        <a href="/bookmarks">Cancel</a>
+        <div className="buttons">
+            <button type="submit" className="primary">Save</button>
+            <a href="/bookmarks">Cancel</a>
+        </div>
     </form>;
 }
