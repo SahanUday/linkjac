@@ -1,4 +1,4 @@
-# cli
+# main
 
 Command line: the admin commands (import and export of Netscape files), each one a call to the server.
 

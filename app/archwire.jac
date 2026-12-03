@@ -1,9 +1,9 @@
 graph layers {
     layer domain { core.* | search.* | netscape.*; }
 
-    layer service { admin; }
+    layer service { service.*; }
 
-    layer client { cli; }
+    layer client { cli.*; }
 
     layer web { web.*; }
 
@@ -19,11 +19,13 @@ graph layers {
 }
 
 graph spaces {
-    space api: native { web.* | rest.* | jobs.* | core.* | net.* | search.* | netscape.* | admin; }
+    space api: native {
+        service.* | web.* | rest.* | jobs.* | core.* | net.* | search.* | netscape.*;
+    }
 
     space site: browser { pages.* | ui.*; }
 
-    space cli: native { entry cli; }
+    space cli: native { entry cli.main; }
 
     app api { run api; serve site; }
     app cli { run cli; }
@@ -123,8 +125,8 @@ graph import {
         tag_names_of,
     }
     netscape.exporter ++> netscape.importer { export_netscape }
-    netscape.importer ++> admin { import_netscape }
-    netscape.exporter ++> admin { export_netscape }
+    netscape.importer ++> service.admin { import_netscape }
+    netscape.exporter ++> service.admin { export_netscape }
     core.bookmarks ++> core.bulk_changes {
         Bookmark,
         BookmarkDraft,
@@ -150,8 +152,8 @@ graph import {
     core.assets ++> web.bulk { request_snapshot }
     core.assets ++> web.listing { snapshots_enabled }
     web.bulk ++> ui.bookmark_list { bulk_edit }
-    core.bookmarks ++> admin { list_bookmarks }
-    admin ++> cli { import_bookmarks, export_bookmarks }
+    core.bookmarks ++> service.admin { list_bookmarks }
+    service.admin ++> cli.main { import_bookmarks, export_bookmarks }
     core.bookmarks ++> net.website { Bookmark }
     core.bookmarks ++> jobs.background { Bookmark, list_bookmarks }
     core.profiles ++> jobs.background { find_profile }
