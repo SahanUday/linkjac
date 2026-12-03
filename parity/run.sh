@@ -115,9 +115,9 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
     mkdir -p "$build_root"
     for part in app plugins libraries; do cp -r "$here/../$part" "$build_root/$part"; done
     rm -rf "$build_root/app/dist" "$build_root/app/.jac"
-    sed -i 's/@schedule(interval=3600.0)/@schedule(interval=2.0)/' "$build_root/app/background.jac"
-    [ -n "${PARITY_COPY_EDIT:-}" ] && sed -i "$PARITY_COPY_EDIT" "$build_root/app/impl/background.impl.jac" # a sed script that makes a mutant of the copy
-    grep -q 'interval=2.0)' "$build_root/app/background.jac" && [ "$(grep -c 'interval=2.0' "$build_root/app/background.jac")" = 2 ] || { echo "the copy's sweep interval was not changed"; exit 1; }
+    sed -i 's/@schedule(interval=3600.0)/@schedule(interval=2.0)/' "$build_root/app/jobs/background.jac"
+    [ -n "${PARITY_COPY_EDIT:-}" ] && sed -i "$PARITY_COPY_EDIT" "$build_root/app/jobs/impl/background.impl.jac" # a sed script that makes a mutant of the copy
+    grep -q 'interval=2.0)' "$build_root/app/jobs/background.jac" && [ "$(grep -c 'interval=2.0' "$build_root/app/jobs/background.jac")" = 2 ] || { echo "the copy's sweep interval was not changed"; exit 1; }
   fi
   build_port "$build_root" "$work/build.log" "${cap[@]}"
   export PARITY_ASSET_DIR="$work/data/files" PARITY_FILES_DB="$work/data/files/files.db"

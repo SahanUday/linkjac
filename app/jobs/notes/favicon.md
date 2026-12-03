@@ -1,4 +1,4 @@
-# favicon_job
+# favicon
 
 Favicon job: an icon fetched from a provider apart from the server, which cannot see the graph, so it gives back what the server keeps.
 

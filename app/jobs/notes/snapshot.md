@@ -1,4 +1,4 @@
-# snapshot_job
+# snapshot
 
 Snapshot job: a page fetched apart from the server, which cannot see the graph, so it gives back the text the server keeps.
 

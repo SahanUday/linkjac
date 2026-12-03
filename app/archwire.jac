@@ -23,7 +23,7 @@ graph layers {
 
     layer net { net.*; }
 
-    layer background { favicon_job | snapshot_job | background; }
+    layer jobs { jobs.*; }
 
     layer rest {
         rest
@@ -42,15 +42,13 @@ graph layers {
 
 graph spaces {
     space api: native {
-        core.*
+        jobs.*
+            | core.*
             | net.*
             | search.*
             | settings_specs
             | profile_settings
             | netscape.*
-            | favicon_job
-            | snapshot_job
-            | background
             | rest_assets
             | rest_static
             | web_settings
@@ -84,8 +82,8 @@ graph import {
     edge Exposes: domain --> rest | service | web;
     edge Reads: net --> rest | web;
     edge Describes: domain --> net;
-    edge Keeps: domain --> background;
-    edge Fetches: net --> background;
+    edge Keeps: domain --> jobs;
+    edge Fetches: net --> jobs;
     edge Shows: web --> ui;
     edge Builds: ui --> pages;
     edge Calls: service --> client;
@@ -204,22 +202,22 @@ graph import {
     core.bookmarks ++> admin { list_bookmarks }
     admin ++> cli { import_bookmarks, export_bookmarks }
     core.bookmarks ++> net.website { Bookmark }
-    core.bookmarks ++> background { Bookmark, list_bookmarks }
-    core.profiles ++> background { find_profile }
-    core.favicons ++> background {
+    core.bookmarks ++> jobs.background { Bookmark, list_bookmarks }
+    core.profiles ++> jobs.background { find_profile }
+    core.favicons ++> jobs.background {
         favicon_base_name,
         provider_address,
         find_favicon_of_site,
         keep_favicon,
     }
-    favicon_job ++> background { load_favicon }
-    snapshot_job ++> background { load_snapshot }
-    net.fetch ++> snapshot_job { fetch_page }
+    jobs.favicon ++> jobs.background { load_favicon }
+    jobs.snapshot ++> jobs.background { load_snapshot }
+    net.fetch ++> jobs.snapshot { fetch_page }
     core.bookmarks ++> core.assets { Asset, HasAsset, Bookmark, touch }
     core.ids ++> core.assets { next_asset_id }
     core.clock ++> core.assets { now_utc }
     core.profiles ++> core.assets { profile_of }
-    core.assets ++> background { Asset, assets_of, complete_snapshot, fail_snapshot }
+    core.assets ++> jobs.background { Asset, assets_of, complete_snapshot, fail_snapshot }
     core.assets ++> rest_bookmarks { ask_for_snapshot, assets_of }
     core.assets ++> rest_assets { Asset, assets_of, find_asset, delete_asset }
     core.bookmarks ++> rest_assets { Bookmark }

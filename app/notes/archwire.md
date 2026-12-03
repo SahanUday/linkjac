@@ -28,7 +28,7 @@ The pages the browser shows.
 
 Reading web pages: fetching one and what it says about itself.
 
-## layer background
+## layer jobs
 
 Work done apart from requests: icons and page snapshots fetched by jobs and kept, started by one scheduled function.
 
