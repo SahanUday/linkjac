@@ -1,4 +1,4 @@
-# netscape_parse
+# parser
 
 Netscape parse: a Netscape bookmark file read into the bookmarks it lists, the way linkding reads one.
 

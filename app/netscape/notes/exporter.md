@@ -1,4 +1,4 @@
-# netscape_export
+# exporter
 
 Netscape export: a list of bookmarks written as a Netscape bookmark file, the way linkding writes one.
 

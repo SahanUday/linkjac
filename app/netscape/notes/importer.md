@@ -1,4 +1,4 @@
-# netscape_import
+# importer
 
 Netscape import: the bookmarks of a Netscape file made or updated for one owner, the way linkding imports them.
 

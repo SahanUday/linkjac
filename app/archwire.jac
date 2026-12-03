@@ -9,9 +9,7 @@ graph layers {
             | search_expression
             | search
             | profiles
-            | netscape_parse
-            | netscape_export
-            | netscape_import
+            | netscape.*
             | bulk_changes;
     }
 
@@ -67,9 +65,7 @@ graph spaces {
             | profiles
             | settings_specs
             | profile_settings
-            | netscape_parse
-            | netscape_export
-            | netscape_import
+            | netscape.*
             | bulk_changes
             | address_guard
             | web_fetch
@@ -178,22 +174,22 @@ graph import {
     }
     profiles ++> rest_bookmarks { profile_of, find_profile }
     clock ++> search { read_instant }
-    tags ++> netscape_parse { parse_tag_string }
-    urls ++> netscape_parse { normalize_url }
-    clock ++> netscape_export { epoch_of, read_epoch }
-    bookmarks ++> netscape_export {
+    tags ++> netscape.parser { parse_tag_string }
+    urls ++> netscape.parser { normalize_url }
+    clock ++> netscape.exporter { epoch_of, read_epoch }
+    bookmarks ++> netscape.exporter {
         Bookmark,
         BookmarkDraft,
         create_bookmark,
         set_archived,
         tag_names_of,
     }
-    netscape_parse ++> netscape_export { archived_marker }
-    netscape_parse ++> netscape_import { NetscapeBookmark, parse_netscape }
-    urls ++> netscape_import { is_valid_url }
-    clock ++> netscape_import { read_epoch, epoch_of, now_utc }
-    tags ++> netscape_import { find_or_make_tag, find_tag, name_key }
-    bookmarks ++> netscape_import {
+    netscape.parser ++> netscape.exporter { archived_marker }
+    netscape.parser ++> netscape.importer { NetscapeBookmark, parse_netscape }
+    urls ++> netscape.importer { is_valid_url }
+    clock ++> netscape.importer { read_epoch, epoch_of, now_utc }
+    tags ++> netscape.importer { find_or_make_tag, find_tag, name_key }
+    bookmarks ++> netscape.importer {
         Bookmark,
         BookmarkDraft,
         Tagged,
@@ -202,9 +198,9 @@ graph import {
         delete_bookmark,
         tag_names_of,
     }
-    netscape_export ++> netscape_import { export_netscape }
-    netscape_import ++> admin { import_netscape }
-    netscape_export ++> admin { export_netscape }
+    netscape.exporter ++> netscape.importer { export_netscape }
+    netscape.importer ++> admin { import_netscape }
+    netscape.exporter ++> admin { export_netscape }
     bookmarks ++> bulk_changes {
         Bookmark,
         BookmarkDraft,
@@ -272,8 +268,8 @@ graph import {
     profiles ++> profile_settings { UserProfile, set_custom_css }
     profile_settings ++> web_settings { profile_values, apply_settings }
     settings_specs ++> web_settings { SettingSpec, setting_specs }
-    netscape_import ++> web_settings { import_netscape }
-    netscape_export ++> web_settings { export_netscape }
+    netscape.importer ++> web_settings { import_netscape }
+    netscape.exporter ++> web_settings { export_netscape }
     bookmarks ++> web_settings { list_bookmarks }
     clock ++> web_settings { now_utc }
     settings_specs ++> profile_settings { setting_specs }

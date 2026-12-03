@@ -530,7 +530,7 @@ Branch `restructure`, 2026-12-03. Rule: no behaviour change. Phase A is this pro
 - A space takes the same patterns. The `/__jac/call/<space>/<module>/<name>` URL uses the dotted module name.
 - `neojac arch --diff` compares with a git revision, so wires and rules that change show.
 
-Spike (scratch project, nothing in the repo; removed): a package `web/` with `impl/` and `notes/` annexes checks clean, and `neojac run` answered `POST /__jac/call/api/web.entry/shown`; `api/web/entry/shown` and `api/entry/shown` answered "no such endpoint". Modules named `list`, `import` and `export` are accepted in wires and layers (the only errors were E1146, unused wired names); whether such a module builds and serves is for the pilot to show.
+Spike (scratch project, nothing in the repo; removed): a package `web/` with `impl/` and `notes/` annexes checks clean, and `neojac run` answered `POST /__jac/call/api/web.entry/shown`; `api/web/entry/shown` and `api/entry/shown` answered "no such endpoint". A module named `list` or `import` was accepted by the wire grammar in the spike, but reserved words cannot name modules (decided 2026-12-03, below).
 
 ### Now (2026-12-03, `main` at 75cc889)
 
@@ -556,11 +556,11 @@ Confirmed from the wiring, with four changes to the hypothesis (marked *):
 | `core` (domain) | clock, ids, urls, tags, bookmarks, profiles, bulk_changes | `core.clock`, `core.ids`, `core.urls`, `core.tags`, `core.bookmarks`, `core.profiles`, `core.bulk_changes` |
 | | assets, favicons (now in layer background) | `core.assets`, `core.favicons` |
 | `search` (domain) | matching, search_expression, search | `search.matching`, `search.expression`, `search.query` * |
-| `netscape` (domain) | netscape_parse, netscape_export, netscape_import | `netscape.parse`, `netscape.export`, `netscape.import` |
+| `netscape` (domain) | netscape_parse, netscape_export, netscape_import | `netscape.parser`, `netscape.exporter`, `netscape.importer` |
 | `net` (net) | address_guard, web_fetch, website | `net.address_guard`, `net.fetch`, `net.website` |
 | `jobs` (layer background, renamed `jobs`) * | background, favicon_job, snapshot_job | `jobs.background`, `jobs.favicon`, `jobs.snapshot` |
-| `rest` (rest) | rest, rest_assets, rest_bookmarks, rest_call, rest_check, rest_forms, rest_paging, rest_reply, rest_static, rest_tags, rest_user | `rest.router` *, `rest.assets`, `rest.bookmarks`, `rest.call`, `rest.check`, `rest.forms`, `rest.paging`, `rest.reply`, `rest.static`, `rest.tags`, `rest.user` |
-| `web` (web) | web_list, web_form, web_tags, web_actions, web_bulk, web_settings, settings_specs, profile_settings, tag_suggestions | `web.list`, `web.form`, `web.tags`, `web.actions`, `web.bulk`, `web.settings`, `web.settings_specs`, `web.profile_settings`, `web.tag_suggestions` |
+| `rest` (rest) | rest, rest_assets, rest_bookmarks, rest_call, rest_check, rest_forms, rest_paging, rest_reply, rest_static, rest_tags, rest_user | `rest.router` *, `rest.assets`, `rest.bookmarks`, `rest.call`, `rest.check`, `rest.forms`, `rest.paging`, `rest.reply`, `rest.files`, `rest.tags`, `rest.user` |
+| `web` (web) | web_list, web_form, web_tags, web_actions, web_bulk, web_settings, settings_specs, profile_settings, tag_suggestions | `web.listing`, `web.form`, `web.tags`, `web.actions`, `web.bulk`, `web.settings`, `web.settings_specs`, `web.profile_settings`, `web.tag_suggestions` |
 | `service` (service) * | admin | `service.admin` |
 | `cli` (client) | cli | `cli.main` |
 | `ui` (ui), `pages` (pages) | unchanged | unchanged |
@@ -572,7 +572,7 @@ Changes to the hypothesis, and why:
 1. **`admin` is not in `cli/`.** `admin` runs in space `api` (the CLI calls it as a server endpoint) and `cli` runs in space `cli`; one package in two spaces cannot be named by one pattern, and the final archwire is to use package patterns. `service/` holds `admin` alone and `cli/` the client. If you prefer `cli/` for both, the spaces keep two module names (`cli.admin`, `cli.main`).
 2. **`web_fetch` is already in layer `net`.** Only `assets` and `favicons` leave layer `background`. `matching` goes to `search/`: only `search` and `search_expression` use it.
 3. **Layer `background` becomes `jobs`** to match its package; `Keeps` and `Fetches` follow. Cosmetic: it can stay `background`.
-4. **Names that would repeat or shadow**: `rest.rest` and `search.search` repeat the package, so `rest.router` and `search.query`. `netscape.import`, `netscape.export` and `web.list` are words that are keywords or built-ins in Jac or Python; the grammar accepts them, and the pilot (netscape) shows whether the module builds and serves. Fallbacks: `netscape.importer`, `netscape.exporter`, `netscape.parser`, `web.listing`.
+4. **Names that would repeat or shadow**: `rest.rest` and `search.search` repeat the package, so `rest.router` and `search.query`. `import`, `list` and `static` are reserved words in Jac (`neojac docs language/lexical-structure`) and cannot name modules, so `netscape.parser`, `netscape.exporter`, `netscape.importer`, `web.listing` and `rest.files` (decided 2026-12-03).
 
 Wiring changes (every module name in `graph layers`, `graph spaces` and the 138 wires becomes dotted; beyond renaming):
 
