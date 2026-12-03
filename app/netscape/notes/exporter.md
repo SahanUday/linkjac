@@ -4,7 +4,7 @@ Netscape export: a list of bookmarks written as a Netscape bookmark file, the wa
 
 ## __all__
 
-WORKAROUND(GAP-028): names wired in for netscape_export.test.jac only; E1146 flags them under bare check unless listed here.
+WORKAROUND(GAP-028): names wired in for exporter.test.jac only; E1146 flags them under bare check unless listed here.
 
 ## export_netscape
 

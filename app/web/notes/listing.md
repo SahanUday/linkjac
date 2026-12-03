@@ -4,7 +4,7 @@ Web list: one page of the caller's bookmarks, and the tags of what matched, as t
 
 ## __all__
 
-WORKAROUND(GAP-028): names wired in for web_list.test.jac only; E1146 flags them under bare check unless listed here.
+WORKAROUND(GAP-028): names wired in for listing.test.jac only; E1146 flags them under bare check unless listed here.
 
 ## ListedBookmark
 

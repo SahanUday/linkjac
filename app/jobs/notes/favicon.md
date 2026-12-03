@@ -6,4 +6,4 @@ Favicon job: an icon fetched from a provider apart from the server, which cannot
 
 The content type and the base64 bytes of what the provider gives at `address`.
 
-Not through web_fetch: the provider is the admin's setting, which linkding does not guard.
+Not through net.fetch: the provider is the admin's setting, which linkding does not guard.

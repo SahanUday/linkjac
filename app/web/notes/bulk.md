@@ -4,7 +4,7 @@ Web bulk edit: the one call the list page makes to run an action of its bulk bar
 
 ## __all__
 
-WORKAROUND(GAP-028): names wired in for web_bulk.test.jac only; E1146 flags them under bare check unless listed here.
+WORKAROUND(GAP-028): names wired in for bulk.test.jac only; E1146 flags them under bare check unless listed here.
 
 ## bulk_edit
 

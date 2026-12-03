@@ -4,7 +4,7 @@ Search expression: linkding's search language (and, or, not, quotes, parentheses
 
 ## __all__
 
-WORKAROUND(GAP-028): names wired in for search_expression.test.jac only; E1146 flags them under bare check unless listed here.
+WORKAROUND(GAP-028): names wired in for expression.test.jac only; E1146 flags them under bare check unless listed here.
 
 ## Token
 

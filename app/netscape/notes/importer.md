@@ -4,7 +4,7 @@ Netscape import: the bookmarks of a Netscape file made or updated for one owner,
 
 ## __all__
 
-WORKAROUND(GAP-028): names wired in for netscape_import.test.jac only; E1146 flags them under bare check unless listed here.
+WORKAROUND(GAP-028): names wired in for importer.test.jac only; E1146 flags them under bare check unless listed here.
 
 ## ImportResult
 

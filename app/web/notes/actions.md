@@ -4,7 +4,7 @@ Web actions: archiving, unarchiving and removing one bookmark of the caller from
 
 ## __all__
 
-WORKAROUND(GAP-028): names wired in for web_actions.test.jac only; E1146 flags them under bare check unless listed here.
+WORKAROUND(GAP-028): names wired in for actions.test.jac only; E1146 flags them under bare check unless listed here.
 
 ## archive_bookmark
 
