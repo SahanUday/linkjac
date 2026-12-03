@@ -110,7 +110,7 @@ graph import {
         set_archived,
         tag_names_of,
     }
-    netscape.parser ++> netscape.exporter { archived_marker }
+    netscape.parser ++> netscape.exporter { archived_marker, notes_open, notes_close }
     netscape.parser ++> netscape.importer { NetscapeBookmark, parse_netscape }
     core.urls ++> netscape.importer { is_valid_url }
     core.clock ++> netscape.importer { read_epoch, epoch_of, now_utc }

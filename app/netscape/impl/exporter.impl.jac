@@ -2,7 +2,7 @@ impl bookmark_lines(bookmark: Bookmark) -> list[str] {
     title = html.escape(bookmark.title or bookmark.url);
     desc = html.escape(bookmark.description);
     if bookmark.notes {
-        desc += f"[linkding-notes]{html.escape(bookmark.notes)}[/linkding-notes]";
+        desc += f"{notes_open}{html.escape(bookmark.notes)}{notes_close}";
     }
     names = sorted(tag_names_of(bookmark));
     if bookmark.is_archived {

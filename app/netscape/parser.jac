@@ -1,6 +1,8 @@
 import from html.parser { HTMLParser }
 
-glob archived_marker: str = "linkding:bookmarks.archived";
+glob archived_marker: str = "linkding:bookmarks.archived",
+     notes_open: str = "[linkding-notes]",
+     notes_close: str = "[/linkding-notes]";
 
 obj NetscapeBookmark {
     has href: str,

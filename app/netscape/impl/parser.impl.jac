@@ -54,10 +54,10 @@ impl NetscapeReader.end_bookmark {
 
 impl NetscapeReader.read_description(data: str) {
     text = data.strip();
-    if "[linkding-notes]" in text {
-        self.notes = text.split("[linkding-notes]")[1].split("[/linkding-notes]")[0];
+    if notes_open in text {
+        self.notes = text.split(notes_open)[1].split(notes_close)[0];
     }
-    self.description = text.split("[linkding-notes]")[0];
+    self.description = text.split(notes_open)[0];
 }
 
 impl NetscapeReader.handle_starttag(tag: str, attrs: list[tuple[str, str | None]]) {
