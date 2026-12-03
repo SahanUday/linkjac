@@ -74,7 +74,7 @@ def read_url(given: dict[str, any], into: DraftReading) {
 def read_tag_names(given: dict[str, any], into: DraftReading) {
     value = given["tag_names"];
     if isinstance(value, list) and all([isinstance(n, str) for n in value]) {
-        into.draft.tag_string = ",".join([str(n) for n in value]);
+        into.draft.tag_string = ",".join(value);
     } else {
         into.errors["tag_names"] = ["Expected a list of strings."];
     }
