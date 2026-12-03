@@ -1,4 +1,4 @@
-# web_fetch
+# fetch
 
 Web fetch: the text of a web page, read the way linkding reads one: only from public addresses, a few redirects, a size limit.
 

@@ -23,7 +23,7 @@ graph layers {
 
     layer pages { pages.*; }
 
-    layer net { address_guard | web_fetch | website; }
+    layer net { net.*; }
 
     layer background { favicons | favicon_job | snapshot_job | assets | background; }
 
@@ -44,7 +44,8 @@ graph layers {
 
 graph spaces {
     space api: native {
-        search.*
+        net.*
+            | search.*
             | clock
             | ids
             | urls
@@ -55,9 +56,6 @@ graph spaces {
             | profile_settings
             | netscape.*
             | bulk_changes
-            | address_guard
-            | web_fetch
-            | website
             | favicons
             | favicon_job
             | snapshot_job
@@ -210,13 +208,13 @@ graph import {
         touch,
     }
     web_list ++> web_bulk { matches_of }
-    website ++> web_bulk { load_website_metadata }
+    net.website ++> web_bulk { load_website_metadata }
     assets ++> web_bulk { request_snapshot }
     assets ++> web_list { snapshots_enabled }
     web_bulk ++> ui.bookmark_list { bulk_edit }
     bookmarks ++> admin { list_bookmarks }
     admin ++> cli { import_bookmarks, export_bookmarks }
-    bookmarks ++> website { Bookmark }
+    bookmarks ++> net.website { Bookmark }
     bookmarks ++> background { Bookmark, list_bookmarks }
     profiles ++> background { find_profile }
     favicons ++> background {
@@ -227,7 +225,7 @@ graph import {
     }
     favicon_job ++> background { load_favicon }
     snapshot_job ++> background { load_snapshot }
-    web_fetch ++> snapshot_job { fetch_page }
+    net.fetch ++> snapshot_job { fetch_page }
     bookmarks ++> assets { Asset, HasAsset, Bookmark, touch }
     ids ++> assets { next_asset_id }
     clock ++> assets { now_utc }
@@ -261,10 +259,10 @@ graph import {
     bookmarks ++> web_settings { list_bookmarks }
     clock ++> web_settings { now_utc }
     settings_specs ++> profile_settings { setting_specs }
-    address_guard ++> web_fetch { checked_addresses }
-    web_fetch ++> website { fetch_page }
-    website ++> rest_check { load_website_metadata }
-    website ++> rest_bookmarks { enhance_with_website_metadata }
+    net.address_guard ++> net.fetch { checked_addresses }
+    net.fetch ++> net.website { fetch_page }
+    net.website ++> rest_check { load_website_metadata }
+    net.website ++> rest_bookmarks { enhance_with_website_metadata }
     rest_call ++> rest_check { ApiCall, query_value }
     rest_reply ++> rest_check { ApiReply, reply_not_allowed, reply_json }
     bookmarks ++> rest_check { find_existing }
