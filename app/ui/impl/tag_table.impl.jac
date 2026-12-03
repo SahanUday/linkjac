@@ -42,11 +42,11 @@ impl TagTable -> JsxElement {
         await load(sort, unused);
     }
 
-    return <main aria-label="Tags">
+    return <main aria-label="Tags" className="page">
         <SiteNav />
         <h1>Tags</h1>
-        <a href="/tags/new">Create Tag</a>
-        <form method="get" action="/tags">
+        <a href="/tags/new" className="button-link">Create Tag</a>
+        <form method="get" action="/tags" className="filter-form">
             <label htmlFor="search">Search tags</label>
             <input
                 id="search"
@@ -67,7 +67,7 @@ impl TagTable -> JsxElement {
             </label>
         </form>
         <p>{count_text}</p>
-        <table>
+        <table className="table">
             <thead><tr><th>Name</th><th>Bookmarks</th><th>Actions</th></tr></thead>
             <tbody>
                 {[

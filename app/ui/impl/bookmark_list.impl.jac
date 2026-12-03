@@ -8,10 +8,11 @@ impl BookmarkRow(
     selected: bool,
     on_select: any,
 ) -> JsxElement {
-    return <li>
+    return <li className="bookmark">
         {[
             <input
                 key="pick"
+                className="pick"
                 type="checkbox"
                 name="bookmark_id"
                 value={str(item.id)}
@@ -21,35 +22,41 @@ impl BookmarkRow(
             for _ in range(1)
             if selecting
         ]}
-        <a href={item.url}>{item.title or item.url}</a>
-        <span>
+        <a href={item.url} className="bookmark-title">{item.title or item.url}</a>
+        <span className="bookmark-tags">
             {[
-                <span key={n}><a href={tag_address(n)}>{"#" + n}</a>{" "}</span>
+                <span key={n} className="tag"><a href={tag_address(n)}>{"#" + n}</a>{" "}</span>
                 for n in item.tag_names
             ]}
         </span>
-        <p>{item.description}</p>
-        <a href={"/bookmarks/" + str(item.id) + "/edit"}>Edit</a>
-        {" "}
-        <button type="button" onClick={lambda { on_archive(item.id, not item.is_archived) }}>
-            {"Unarchive" if item.is_archived else "Archive"}
-        </button>
-        {" "}
-        <button type="button" onClick={lambda { on_ask("remove", item.id); }}>Remove</button>
-        {[
-            <button key="read" type="button" onClick={lambda { on_ask("read", item.id); }}>
+        <p className="description">{item.description}</p>
+        <div className="actions">
+            <a href={"/bookmarks/" + str(item.id) + "/edit"}>Edit</a>
+            {" "}
+            <button type="button" onClick={lambda { on_archive(item.id, not item.is_archived) }}>
+                {"Unarchive" if item.is_archived else "Archive"}
+            </button>
+            {" "}
+            <button type="button" onClick={lambda { on_ask("remove", item.id); }}>Remove</button>
+            {[
+                <button key="read" type="button" onClick={lambda { on_ask("read", item.id); }}>
                 Unread
             </button>
-            for _ in range(1)
-            if item.unread
-        ]}
-        {[
-            <button key="unshare" type="button" onClick={lambda { on_ask("unshare", item.id); }}>
+                for _ in range(1)
+                if item.unread
+            ]}
+            {[
+                <button
+                    key="unshare"
+                    type="button"
+                    onClick={lambda { on_ask("unshare", item.id); }}
+                >
                 Shared
             </button>
-            for _ in range(1)
-            if item.shared and sharing
-        ]}
+                for _ in range(1)
+                if item.shared and sharing
+            ]}
+        </div>
     </li>;
 }
 
@@ -211,33 +218,35 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
         "bulk": "Are you sure?",
     };
 
-    return <main aria-label={heading}>
+    return <main aria-label={heading} className="page listing">
         <SiteNav />
         <h1>{heading}</h1>
-        <button type="button" title="Bulk edit" onClick={lambda { bulk_open = not bulk_open; }}>
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" fill="none" />
-            </svg>
-        </button>
-        <search>
-            <form method="get" action={base}>
-                <input
-                    type="search"
-                    name="q"
-                    aria-label="Search for words or #tags"
-                    defaultValue={q}
-                />
-                <button type="submit">Search</button>
-            </form>
-        </search>
-        <SearchPreferences
-            key={chosen.sort + "/" + chosen.shared + "/" + chosen.unread}
-            sort={chosen.sort}
-            shared={chosen.shared}
-            unread={chosen.unread}
-            on_apply={apply_choices}
-            on_save={save_choices}
-        />
+        <div className="toolbar">
+            <button type="button" title="Bulk edit" onClick={lambda { bulk_open = not bulk_open; }}>
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" fill="none" />
+                </svg>
+            </button>
+            <search>
+                <form method="get" action={base} className="search">
+                    <input
+                        type="search"
+                        name="q"
+                        aria-label="Search for words or #tags"
+                        defaultValue={q}
+                    />
+                    <button type="submit">Search</button>
+                </form>
+            </search>
+            <SearchPreferences
+                key={chosen.sort + "/" + chosen.shared + "/" + chosen.unread}
+                sort={chosen.sort}
+                shared={chosen.shared}
+                unread={chosen.unread}
+                on_apply={apply_choices}
+                on_save={save_choices}
+            />
+        </div>
         {[
             <BulkEditBar
                 key="bulk"
@@ -258,7 +267,7 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
             if bulk_open
         ]}
         <section aria-label="Bookmark list">
-            <ul>
+            <ul className="bookmark-list">
                 {[
                     <BookmarkRow
                         key={i.id}
@@ -275,7 +284,7 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                 ]}
             </ul>
             {[
-                <div key="empty">
+                <div key="empty" className="empty">
                     <p>You have no bookmarks yet</p>
                     <p>
                         You can get started by adding bookmarks, importing your existing bookmarks or configuring the browser extension or the bookmarklet.
@@ -285,7 +294,7 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                 if ready and len(data.items) == 0
             ]}
             {[
-                <ul key="pages">
+                <ul key="pages" className="pagination">
                     <li>
                         <a
                             href={list_address(base, q, chosen, saved, number - 1) if number > 1 else "#"}
@@ -307,10 +316,13 @@ impl BookmarkList(archived: bool = False) -> JsxElement {
                 if len(data.items) > 0
             ]}
         </section>
-        <section aria-label="Tags">
+        <section aria-label="Tags" className="tag-cloud">
             <h2>Tags</h2>
             {[
-                <span key={t.name}><a href={tag_link(t.name)}>{t.name}</a>{" "}</span>
+                <span key={t.name} className="tag">
+                    <a href={tag_link(t.name)}>{t.name}</a>
+                    {" "}
+                </span>
                 for t in data.tags
             ]}
         </section>

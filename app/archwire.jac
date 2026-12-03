@@ -23,7 +23,7 @@ graph spaces {
         service.* | web.* | rest.* | jobs.* | core.* | net.* | search.* | netscape.*;
     }
 
-    space site: browser { pages.* | ui.*; }
+    space site: browser { entry ui.site_style; pages.* | ui.*; }
 
     space cli: native { entry cli.main; }
 

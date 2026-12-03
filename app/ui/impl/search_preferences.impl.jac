@@ -25,24 +25,24 @@ impl SearchPreferences(
         on_apply(next_sort, next_shared, next_unread);
     }
 
-    return <div>
+    return <div className="preferences">
         <button
             type="button"
             aria-label="Search preferences"
             onClick={lambda { open = not open; }}
         >Preferences</button>
         {[
-            <form key="menu" onSubmit={apply}>
+            <form key="menu" onSubmit={apply} className="stack panel">
                 <label htmlFor="id_sort">Sort by</label>
                 <select
                     id="id_sort"
                     value={next_sort}
                     onChange={lambda (e: any) { next_sort = e.target.value; }}
                 >{[<option key={s[0]} value={s[0]}>{s[1]}</option> for s in sorts]}</select>
-                <div role="radiogroup" aria-labelledby="search-shared-label">
+                <div role="radiogroup" className="choice" aria-labelledby="search-shared-label">
                     <span id="search-shared-label">Shared filter</span>
                     {[
-                        <label key={f[0]}>
+                        <label key={f[0]} className="check">
                             <input
                                 type="radio"
                                 name="shared"
@@ -55,10 +55,10 @@ impl SearchPreferences(
                         for f in sharing_filters
                     ]}
                 </div>
-                <div role="radiogroup" aria-labelledby="search-unread-label">
+                <div role="radiogroup" className="choice" aria-labelledby="search-unread-label">
                     <span id="search-unread-label">Unread filter</span>
                     {[
-                        <label key={f[0]}>
+                        <label key={f[0]} className="check">
                             <input
                                 type="radio"
                                 name="unread"

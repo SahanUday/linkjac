@@ -62,7 +62,7 @@ impl BulkEditBar(
             onClick={lambda { on_execute(); }}
         >Execute</button>
         {[
-            <label key="across">
+            <label key="across" className="check">
                 <input
                     type="checkbox"
                     name="bulk_select_across"

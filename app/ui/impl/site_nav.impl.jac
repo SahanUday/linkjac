@@ -4,7 +4,7 @@ impl SiteNav -> JsxElement {
         navigate("/");
     }
 
-    return <nav aria-label="Site">
+    return <nav aria-label="Site" className="site-nav">
         <a href="/bookmarks/new">Add bookmark</a>
         {" "}
         <a href="/bookmarks">Bookmarks</a>

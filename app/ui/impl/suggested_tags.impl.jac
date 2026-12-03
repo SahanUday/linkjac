@@ -30,7 +30,7 @@ impl SuggestedTags(
 
     return <div>
         {[
-            <div key="offer">
+            <div key="offer" className="suggestions">
                 <button type="button" disabled={asking} onClick={ask}>Suggest tags</button>
                 {[
                     <button key={n} type="button" onClick={lambda { pick(n); }}>
