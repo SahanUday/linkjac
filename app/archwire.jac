@@ -1,7 +1,5 @@
 graph layers {
-    layer domain {
-        search.* | clock | ids | urls | tags | bookmarks | profiles | netscape.* | bulk_changes;
-    }
+    layer domain { core.* | search.* | netscape.*; }
 
     layer service { admin; }
 
@@ -25,7 +23,7 @@ graph layers {
 
     layer net { net.*; }
 
-    layer background { favicons | favicon_job | snapshot_job | assets | background; }
+    layer background { favicon_job | snapshot_job | background; }
 
     layer rest {
         rest
@@ -44,22 +42,14 @@ graph layers {
 
 graph spaces {
     space api: native {
-        net.*
+        core.*
+            | net.*
             | search.*
-            | clock
-            | ids
-            | urls
-            | tags
-            | bookmarks
-            | profiles
             | settings_specs
             | profile_settings
             | netscape.*
-            | bulk_changes
-            | favicons
             | favicon_job
             | snapshot_job
-            | assets
             | background
             | rest_assets
             | rest_static
@@ -96,20 +86,19 @@ graph import {
     edge Describes: domain --> net;
     edge Keeps: domain --> background;
     edge Fetches: net --> background;
-    edge Serves: background --> rest | web;
     edge Shows: web --> ui;
     edge Builds: ui --> pages;
     edge Calls: service --> client;
 
-    clock ++> tags | bookmarks { now_utc }
-    ids ++> tags { next_tag_id }
-    ids ++> bookmarks { next_bookmark_id }
-    urls ++> bookmarks { normalize_url }
-    tags ++> bookmarks { Tag, find_or_make_tag, parse_tag_string, name_key }
-    tags ++> search.matching { name_key }
-    bookmarks ++> search.matching { Bookmark, tag_names_of }
+    core.clock ++> core.tags | core.bookmarks { now_utc }
+    core.ids ++> core.tags { next_tag_id }
+    core.ids ++> core.bookmarks { next_bookmark_id }
+    core.urls ++> core.bookmarks { normalize_url }
+    core.tags ++> core.bookmarks { Tag, find_or_make_tag, parse_tag_string, name_key }
+    core.tags ++> search.matching { name_key }
+    core.bookmarks ++> search.matching { Bookmark, tag_names_of }
     search.matching ++> search.expression | search.query { has_text, has_tag }
-    bookmarks ++> search.query {
+    core.bookmarks ++> search.query {
         Bookmark,
         BookmarkDraft,
         create_bookmark,
@@ -118,9 +107,9 @@ graph import {
         tag_names_of,
     }
 
-    bookmarks ++> rest_forms { Bookmark, BookmarkDraft, tag_names_of }
-    tags ++> rest_forms { Tag }
-    urls ++> rest_forms { is_valid_url }
+    core.bookmarks ++> rest_forms { Bookmark, BookmarkDraft, tag_names_of }
+    core.tags ++> rest_forms { Tag }
+    core.urls ++> rest_forms { is_valid_url }
     rest_call ++> rest_paging { ApiCall, query_value }
     rest_call ++> rest_tags { ApiCall, body_object, id_in_path }
     rest_call ++> rest_bookmarks { ApiCall, body_object, id_in_path, query_value }
@@ -135,11 +124,11 @@ graph import {
         reply_not_found,
     }
     rest_forms ++> rest_tags { tag_json }
-    profiles ++> rest_forms { UserProfile }
+    core.profiles ++> rest_forms { UserProfile }
     rest_forms ++> rest_bookmarks { DraftReading, bookmark_json, read_draft }
     rest_paging ++> rest_tags | rest_bookmarks { window_of, page_of, shown_by }
-    tags ++> rest_tags { find_tag_by_id, list_tags, delete_tag, find_or_make_tag }
-    bookmarks ++> rest_bookmarks {
+    core.tags ++> rest_tags { find_tag_by_id, list_tags, delete_tag, find_or_make_tag }
+    core.bookmarks ++> rest_bookmarks {
         Bookmark,
         BookmarkDraft,
         create_bookmark,
@@ -150,7 +139,7 @@ graph import {
         draft_of,
         list_bookmarks,
     }
-    bookmarks ++> search.expression { Bookmark, BookmarkDraft, create_bookmark, tag_names_of }
+    core.bookmarks ++> search.expression { Bookmark, BookmarkDraft, create_bookmark, tag_names_of }
     search.expression ++> search.query { parse_expression, node_matches }
     search.query ++> rest_bookmarks {
         BookmarkFilter,
@@ -158,12 +147,12 @@ graph import {
         search_many,
         with_search_settings,
     }
-    profiles ++> rest_bookmarks { profile_of, find_profile }
-    clock ++> search.query { read_instant }
-    tags ++> netscape.parser { parse_tag_string }
-    urls ++> netscape.parser { normalize_url }
-    clock ++> netscape.exporter { epoch_of, read_epoch }
-    bookmarks ++> netscape.exporter {
+    core.profiles ++> rest_bookmarks { profile_of, find_profile }
+    core.clock ++> search.query { read_instant }
+    core.tags ++> netscape.parser { parse_tag_string }
+    core.urls ++> netscape.parser { normalize_url }
+    core.clock ++> netscape.exporter { epoch_of, read_epoch }
+    core.bookmarks ++> netscape.exporter {
         Bookmark,
         BookmarkDraft,
         create_bookmark,
@@ -172,10 +161,10 @@ graph import {
     }
     netscape.parser ++> netscape.exporter { archived_marker }
     netscape.parser ++> netscape.importer { NetscapeBookmark, parse_netscape }
-    urls ++> netscape.importer { is_valid_url }
-    clock ++> netscape.importer { read_epoch, epoch_of, now_utc }
-    tags ++> netscape.importer { find_or_make_tag, find_tag, name_key }
-    bookmarks ++> netscape.importer {
+    core.urls ++> netscape.importer { is_valid_url }
+    core.clock ++> netscape.importer { read_epoch, epoch_of, now_utc }
+    core.tags ++> netscape.importer { find_or_make_tag, find_tag, name_key }
+    core.bookmarks ++> netscape.importer {
         Bookmark,
         BookmarkDraft,
         Tagged,
@@ -187,7 +176,7 @@ graph import {
     netscape.exporter ++> netscape.importer { export_netscape }
     netscape.importer ++> admin { import_netscape }
     netscape.exporter ++> admin { export_netscape }
-    bookmarks ++> bulk_changes {
+    core.bookmarks ++> core.bulk_changes {
         Bookmark,
         BookmarkDraft,
         create_bookmark,
@@ -197,9 +186,9 @@ graph import {
         tag_names_of,
         touch,
     }
-    tags ++> bulk_changes { find_or_make_tag, find_tag, parse_tag_string, name_key }
-    bulk_changes ++> web_bulk { change_bookmarks }
-    bookmarks ++> web_bulk {
+    core.tags ++> core.bulk_changes { find_or_make_tag, find_tag, parse_tag_string, name_key }
+    core.bulk_changes ++> web_bulk { change_bookmarks }
+    core.bookmarks ++> web_bulk {
         Bookmark,
         BookmarkDraft,
         create_bookmark,
@@ -209,15 +198,15 @@ graph import {
     }
     web_list ++> web_bulk { matches_of }
     net.website ++> web_bulk { load_website_metadata }
-    assets ++> web_bulk { request_snapshot }
-    assets ++> web_list { snapshots_enabled }
+    core.assets ++> web_bulk { request_snapshot }
+    core.assets ++> web_list { snapshots_enabled }
     web_bulk ++> ui.bookmark_list { bulk_edit }
-    bookmarks ++> admin { list_bookmarks }
+    core.bookmarks ++> admin { list_bookmarks }
     admin ++> cli { import_bookmarks, export_bookmarks }
-    bookmarks ++> net.website { Bookmark }
-    bookmarks ++> background { Bookmark, list_bookmarks }
-    profiles ++> background { find_profile }
-    favicons ++> background {
+    core.bookmarks ++> net.website { Bookmark }
+    core.bookmarks ++> background { Bookmark, list_bookmarks }
+    core.profiles ++> background { find_profile }
+    core.favicons ++> background {
         favicon_base_name,
         provider_address,
         find_favicon_of_site,
@@ -226,14 +215,14 @@ graph import {
     favicon_job ++> background { load_favicon }
     snapshot_job ++> background { load_snapshot }
     net.fetch ++> snapshot_job { fetch_page }
-    bookmarks ++> assets { Asset, HasAsset, Bookmark, touch }
-    ids ++> assets { next_asset_id }
-    clock ++> assets { now_utc }
-    profiles ++> assets { profile_of }
-    assets ++> background { Asset, assets_of, complete_snapshot, fail_snapshot }
-    assets ++> rest_bookmarks { ask_for_snapshot, assets_of }
-    assets ++> rest_assets { Asset, assets_of, find_asset, delete_asset }
-    bookmarks ++> rest_assets { Bookmark }
+    core.bookmarks ++> core.assets { Asset, HasAsset, Bookmark, touch }
+    core.ids ++> core.assets { next_asset_id }
+    core.clock ++> core.assets { now_utc }
+    core.profiles ++> core.assets { profile_of }
+    core.assets ++> background { Asset, assets_of, complete_snapshot, fail_snapshot }
+    core.assets ++> rest_bookmarks { ask_for_snapshot, assets_of }
+    core.assets ++> rest_assets { Asset, assets_of, find_asset, delete_asset }
+    core.bookmarks ++> rest_assets { Bookmark }
     rest_call ++> rest_assets { ApiCall, id_in_path }
     rest_paging ++> rest_assets { window_of, page_of, shown_by }
     rest_forms ++> rest_assets { iso_utc }
@@ -247,17 +236,17 @@ graph import {
         reply_not_found,
     }
     rest_assets ++> rest_bookmarks { assets_route }
-    favicons ++> rest_static { find_favicon, favicon_path }
+    core.favicons ++> rest_static { find_favicon, favicon_path }
     rest_reply ++> rest_static { ApiReply, reply_not_allowed, reply_not_found, reply_file }
     rest_static ++> rest { static_route }
-    profiles ++> web_settings { profile_of }
-    profiles ++> profile_settings { UserProfile, set_custom_css }
+    core.profiles ++> web_settings { profile_of }
+    core.profiles ++> profile_settings { UserProfile, set_custom_css }
     profile_settings ++> web_settings { profile_values, apply_settings }
     settings_specs ++> web_settings { SettingSpec, setting_specs }
     netscape.importer ++> web_settings { import_netscape }
     netscape.exporter ++> web_settings { export_netscape }
-    bookmarks ++> web_settings { list_bookmarks }
-    clock ++> web_settings { now_utc }
+    core.bookmarks ++> web_settings { list_bookmarks }
+    core.clock ++> web_settings { now_utc }
     settings_specs ++> profile_settings { setting_specs }
     net.address_guard ++> net.fetch { checked_addresses }
     net.fetch ++> net.website { fetch_page }
@@ -265,31 +254,31 @@ graph import {
     net.website ++> rest_bookmarks { enhance_with_website_metadata }
     rest_call ++> rest_check { ApiCall, query_value }
     rest_reply ++> rest_check { ApiReply, reply_not_allowed, reply_json }
-    bookmarks ++> rest_check { find_existing }
+    core.bookmarks ++> rest_check { find_existing }
     rest_forms ++> rest_check { bookmark_json }
     rest_check ++> rest_bookmarks { check_route }
     rest_call ++> rest_user { ApiCall }
     rest_reply ++> rest_user { ApiReply, reply_not_allowed, reply_json, reply_not_found }
     rest_forms ++> rest_user { profile_json }
-    profiles ++> rest_user { profile_of }
+    core.profiles ++> rest_user { profile_of }
     rest_user ++> rest { user_route }
     rest_call ++> rest { make_call }
     rest_reply ++> rest { ApiReply, reply_detail, reply_not_found }
     rest_tags ++> rest { tags_route }
     rest_bookmarks ++> rest { bookmarks_route, shared_route }
-    bookmarks ++> web_list { Bookmark, tag_names_of, BookmarkDraft, create_bookmark }
-    tags ++> web_list { name_key }
-    profiles ++> web_list { profile_of, UserProfile }
-    profiles ++> search.query { UserProfile }
-    favicons ++> rest_forms | rest { favicon_path }
+    core.bookmarks ++> web_list { Bookmark, tag_names_of, BookmarkDraft, create_bookmark }
+    core.tags ++> web_list { name_key }
+    core.profiles ++> web_list { profile_of, UserProfile }
+    core.profiles ++> search.query { UserProfile }
+    core.favicons ++> rest_forms | rest { favicon_path }
     search.query ++> web_list { BookmarkFilter, search_bookmarks, with_search_settings }
     web_list ++> ui.bookmark_list { bookmark_page, ListPage, ListedBookmark, SearchChoices }
     web_settings ++> ui.bookmark_list { save_search_preferences }
     ui.search_preferences ++> ui.bookmark_list { SearchPreferences }
-    urls ++> web_form { is_valid_url }
-    urls ++> tag_suggestions { is_valid_url }
-    tags ++> tag_suggestions { list_tags, parse_tag_string, name_key }
-    bookmarks ++> web_form {
+    core.urls ++> web_form { is_valid_url }
+    core.urls ++> tag_suggestions { is_valid_url }
+    core.tags ++> tag_suggestions { list_tags, parse_tag_string, name_key }
+    core.bookmarks ++> web_form {
         BookmarkDraft,
         create_bookmark,
         find_bookmark,
@@ -302,8 +291,8 @@ graph import {
     web_form ++> ui.bookmark_edit { bookmark_fields }
     web_form ++> ui.bookmark_new { bookmark_fields }
     ui.bookmark_new ++> pages.bookmarks.new { NewBookmark }
-    profiles ++> web_form { profile_of }
-    bookmarks ++> web_actions {
+    core.profiles ++> web_form { profile_of }
+    core.bookmarks ++> web_actions {
         BookmarkDraft,
         create_bookmark,
         find_bookmark,
@@ -334,7 +323,7 @@ graph import {
     settings_specs ++> ui.settings_form { SettingSpec }
     ui.settings_form ++> pages.settings.general { SettingsForm }
     ui.bookmark_form ++> ui.bookmark_new | ui.bookmark_edit { BookmarkForm }
-    tags ++> web_tags {
+    core.tags ++> web_tags {
         find_tag,
         find_tag_by_id,
         find_or_make_tag,
@@ -344,7 +333,7 @@ graph import {
         sanitize_tag_name,
         name_key,
     }
-    bookmarks ++> web_tags { tag_counts }
+    core.bookmarks ++> web_tags { tag_counts }
     web_tags ++> ui.tag_table { tag_table, remove_tag, TagTable as TagPage }
     web_tags ++> ui.tag_dialog { tag_name, save_tag }
     ui.tag_table ++> pages.tags.index { TagTable }
