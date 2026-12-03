@@ -122,14 +122,14 @@ class PortPages:
         return self.call(client, "service.admin/export_bookmarks")[1]
 
     def listing(self, client, query):
-        found = self.call(client, "web_list/bookmark_page", q=query, page=1)[1]
+        found = self.call(client, "web.listing/bookmark_page", q=query, page=1)[1]
         return None if found is None else " ".join(item["url"] for item in found["items"])
 
     def add(self, client, url):
-        return self.call(client, "web_form/save_bookmark", bookmark_id=0, url=url, title="", description="", notes="", tag_string="", unread=False)[0]
+        return self.call(client, "web.form/save_bookmark", bookmark_id=0, url=url, title="", description="", notes="", tag_string="", unread=False)[0]
 
     def remove(self, client, ident):
-        return self.call(client, "web_actions/remove_bookmark", bookmark_id=ident)[0]
+        return self.call(client, "web.actions/remove_bookmark", bookmark_id=ident)[0]
 
     def set_favicons(self, client, wanted):
         return self.call(client, "web.settings/change_profile", enable_favicons=wanted, enable_automatic_html_snapshots=True)[0]

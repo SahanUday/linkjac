@@ -28,7 +28,7 @@ Each day: do a slice of the current milestone in `PLAN.md`, log what neojac coul
 | `gaps/` | One file per gap; `_TEMPLATE.md` and `_EXAMPLE.md` show the form |
 | `journal/` | One short file per working day |
 | `parity/` | Checks that run against the original and the port |
-| `app/` | The Jac project |
+| `app/` | The Jac project, in packages (below) |
 | `reference/` | The original app, read-only |
 | `arch.svg` | Architecture picture from `neojac arch`, shown on the site |
 | `tools/gaps.py` | `new`, `recheck`, `check`, `status`, `update`, `map`, `site`; tests in `tools/test_gaps.py` |
@@ -38,14 +38,32 @@ Each day: do a slice of the current milestone in `PLAN.md`, log what neojac coul
 
 GitHub's language bar leaves out the test harness (`parity/`) and the Python and shell scripts in `tools/` (via `.gitattributes`): they run the project (gap log, site, version bump, secret scan) and are not the port, so the bar shows the port's own code.
 
-Bytes of source by language (2026-11-23, `.jac` and `.py` files only, no generated or dependency folders):
+Bytes of source by language (2026-12-03, `.jac` and `.py` files only, no generated or dependency folders):
 
 | Folder | Jac | Python |
 |---|---|---|
-| `app/` | 128,259 | 0 |
-| `plugins/` | 9,784 | 0 |
-| `parity/` | 0 | 62,964 |
-| `tools/` | 0 | 27,910 |
+| `app/` | 198,585 | 0 |
+| `plugins/` | 40,704 | 0 |
+| `libraries/` | 1,907 | 0 |
+| `parity/` | 0 | 202,858 |
+| `tools/` | 0 | 93,486 |
+
+The Jac project in `app/` is 60 modules in 11 packages. Each package has its own `impl/`, `notes/` and, where it has tests, `test/`; `archwire.jac` and `notes/archwire.md` are at the top. `neojac arch` draws the layers (`arch.svg`).
+
+| Package | Holds | Layer |
+|---|---|---|
+| `core/` | clock, ids, urls, tags, bookmarks, profiles, bulk_changes, assets, favicons | domain |
+| `search/` | matching, expression, query | domain |
+| `netscape/` | parser, exporter, importer | domain |
+| `net/` | address_guard, fetch, website | net |
+| `jobs/` | background, favicon, snapshot | jobs |
+| `rest/` | router, assets, bookmarks, call, check, forms, paging, reply, files, tags, user | rest |
+| `web/` | listing, form, tags, actions, bulk, settings, settings_specs, profile_settings, tag_suggestions | web |
+| `service/` | admin | service |
+| `cli/` | main | client |
+| `ui/`, `pages/` | the browser space: components and routes | ui, pages |
+
+A module is `<package>.<name>` in the archwire and in a served endpoint (`/__jac/call/api/web.settings/change_profile`). `PLAN.md` ("Restructure") has the old and new name of every module.
 
 Preview the site: `uv run --with markdown python tools/gaps.py site` then open `site/index.html`.
 

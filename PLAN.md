@@ -602,3 +602,11 @@ Wiring changes (every module name in `graph layers`, `graph spaces` and the 138 
 ### Order of Phase B
 
 One package per commit, with the same checks each time (`neojac check`, `neojac test -j 2` = 94, `neojac fmt --check .`, `gaps.py check` = 61 marker lines, `neojac arch --diff`): `netscape` (pilot), `search`, `net`, `core` (with `assets` and `favicons`; deletes `Serves`), `jobs`, `rest`, `web`, then `service` and `cli`. A last commit: space patterns, README, `arch.svg`, full parity on both targets, the persistence script, the site build, the secret scan.
+
+### Phase B result (2026-12-03)
+
+Done in 9 commits, one package each (netscape, search, net, core, jobs, rest, web, service and cli), `app/` now holds 11 packages and no loose module, `impl/` or test annex. Before and after, equal: `neojac test -j 2` 94 tests in 25 modules; 61 marker lines in 30 gaps; 149 wires (the 138 statements, expanded) with none lost or gained once the new names are mapped back to the old (`arch` graph checked by script); `neojac check`, `neojac fmt --check .`, `gaps.py check` clean. Arrows: 26 became 24, the two lost are `background --> web` and `background --> rest`, which went with the rule `Serves` when `assets` and `favicons` joined domain; none gained.
+
+Parity after the restructure: original 345/345 and guard 46/46; port main 339 + 6 expected (`expected_gap`, as before) and guard 46/46, llm 15/15, sweep 3/3; `tools/check_persistence.sh` rc 0. One miss on the way: the first full port run had 8 failures in `test_api_token_scope.py`, three endpoint path strings (`web_list`, `web_form`, `web_actions`) that my first search for them had not found; fixed (paths only), and the file passes 12/12 on the port. The rest of that run (331 + 6 expected) was unchanged, and the full main run was not repeated after the fix.
+
+Edits outside `app/`: `parity/` and `tools/` URL path strings only (`web.settings`, `web.listing`, `web.form`, `web.actions`, `web.tag_suggestions`, `service.admin`), the three `app/jobs/...` paths of `parity/run.sh`, and the two paths of `gaps/_smell-ok.txt`. `app/jac.toml`: `call_path` and `public_call_path` now `/__jac/call/api/rest.router/...`. New gap: GAP-080 (a module turned into a package of the same name leaves `neojac test` stopped by stale `.jac/test` output).
