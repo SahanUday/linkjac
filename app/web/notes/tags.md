@@ -1,4 +1,4 @@
-# web_tags
+# tags
 
 Web tags: the tags table of the tags page, and making, renaming and removing a tag from it.
 

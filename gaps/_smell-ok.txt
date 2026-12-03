@@ -1,4 +1,4 @@
 # Lines the smell scan of `gaps.py check` lets pass: `path | phrase`. The line must hold the phrase.
 # Both are help texts copied word for word from linkding; the word is the original's, not a workaround.
-app/impl/settings_specs.impl.jac | can be used to temporarily
-app/impl/settings_specs.impl.jac | option to temporarily switch back
+app/web/impl/settings_specs.impl.jac | can be used to temporarily
+app/web/impl/settings_specs.impl.jac | option to temporarily switch back

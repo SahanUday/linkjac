@@ -106,7 +106,7 @@ for bookmark in "${bookmarks[@]}"; do
   seen="$(wc -c < "$work/server.log")"
   : > "$work/reply.json"
   # A call that has to be asked twice may take twice the model's 30 seconds.
-  measured="$(curl -s -m 90 -o "$work/reply.json" -w '%{http_code} %{time_total}' -X POST "$port_url/__jac/call/api/tag_suggestions/suggest_tags" \
+  measured="$(curl -s -m 90 -o "$work/reply.json" -w '%{http_code} %{time_total}' -X POST "$port_url/__jac/call/api/web.tag_suggestions/suggest_tags" \
     -H "Authorization: Bearer $session" -H "Content-Type: application/json" --data-binary "@$work/ask.json")" || true
   tail -c "+$((seen + 1))" "$work/server.log" > "$work/fault.log"
   read -r status seconds <<< "$measured"

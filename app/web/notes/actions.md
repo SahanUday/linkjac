@@ -1,4 +1,4 @@
-# web_actions
+# actions
 
 Web actions: archiving, unarchiving and removing one bookmark of the caller from the list page.
 

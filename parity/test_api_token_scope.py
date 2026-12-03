@@ -119,7 +119,7 @@ class PortPages:
         return True, response.json()["data"]
 
     def export(self, client):
-        return self.call(client, "admin/export_bookmarks")[1]
+        return self.call(client, "service.admin/export_bookmarks")[1]
 
     def listing(self, client, query):
         found = self.call(client, "web_list/bookmark_page", q=query, page=1)[1]
@@ -132,7 +132,7 @@ class PortPages:
         return self.call(client, "web_actions/remove_bookmark", bookmark_id=ident)[0]
 
     def set_favicons(self, client, wanted):
-        return self.call(client, "web_settings/change_profile", enable_favicons=wanted, enable_automatic_html_snapshots=True)[0]
+        return self.call(client, "web.settings/change_profile", enable_favicons=wanted, enable_automatic_html_snapshots=True)[0]
 
 
 def pages_of(username):

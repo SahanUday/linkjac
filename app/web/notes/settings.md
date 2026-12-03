@@ -1,4 +1,4 @@
-# web_settings
+# settings
 
 Web settings: changing the signed-in caller's own profile, from the settings page when there is one.
 

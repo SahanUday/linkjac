@@ -53,7 +53,7 @@ api POST tags/ '{"name":"loose"}' > /dev/null
 expect "before restart: one bookmark" "$(api GET 'bookmarks/?q=%23alpha' | sed -n 's/.*"count": *\([0-9]*\).*/\1/p')" 1
 # A favicon and a snapshot, made by the background work, as the bytes the fixture site gave.
 session="$(session_token keeper keeper-pass)"
-curl -sf -X POST -H "Authorization: Bearer $session" "$port_url/__jac/call/api/web_settings/change_profile" \
+curl -sf -X POST -H "Authorization: Bearer $session" "$port_url/__jac/call/api/web.settings/change_profile" \
   -d '{"args":{"enable_favicons":true,"enable_automatic_html_snapshots":true}}' > /dev/null || { echo "FAIL could not change the profile"; exit 1; }
 api POST 'bookmarks/?disable_scraping=1' "{\"url\":\"$fixture/page\"}" > /dev/null
 favicon="" asset=""

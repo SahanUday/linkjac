@@ -141,7 +141,7 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
   # The profile has no API in either app: the original's accounts were set up by its shell script, these by the port's own settings function.
   # WORKAROUND(GAP-059): a page's call cannot be made with an API token.
   change_profile() { # username favicons snapshots [sharing]: a page's call, so it takes a signed-in session
-    curl -sf -X POST -H "Authorization: Bearer $(session_token "$1" parity-pass)" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
+    curl -sf -X POST -H "Authorization: Bearer $(session_token "$1" parity-pass)" "$LINKDING_URL/__jac/call/api/web.settings/change_profile" \
       -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2,\"enable_sharing\":${3:-false}}}" >/dev/null \
       || { echo "could not change the profile of $1 with a signed-in session"; exit 1; }
   }

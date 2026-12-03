@@ -1,4 +1,4 @@
-# web_bulk
+# bulk
 
 Web bulk edit: the one call the list page makes to run an action of its bulk bar on the bookmarks it chose, or on every bookmark of its search.
 
