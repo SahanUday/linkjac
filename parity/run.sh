@@ -115,9 +115,9 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
     mkdir -p "$build_root"
     for part in app plugins libraries; do cp -r "$here/../$part" "$build_root/$part"; done
     rm -rf "$build_root/app/dist" "$build_root/app/.jac"
-    sed -i 's/@schedule(interval=3600.0)/@schedule(interval=2.0)/' "$build_root/app/background.jac"
-    [ -n "${PARITY_COPY_EDIT:-}" ] && sed -i "$PARITY_COPY_EDIT" "$build_root/app/impl/background.impl.jac" # a sed script that makes a mutant of the copy
-    grep -q 'interval=2.0)' "$build_root/app/background.jac" && [ "$(grep -c 'interval=2.0' "$build_root/app/background.jac")" = 2 ] || { echo "the copy's sweep interval was not changed"; exit 1; }
+    sed -i 's/@schedule(interval=3600.0)/@schedule(interval=2.0)/' "$build_root/app/jobs/background.jac"
+    [ -n "${PARITY_COPY_EDIT:-}" ] && sed -i "$PARITY_COPY_EDIT" "$build_root/app/jobs/impl/background.impl.jac" # a sed script that makes a mutant of the copy
+    grep -q 'interval=2.0)' "$build_root/app/jobs/background.jac" && [ "$(grep -c 'interval=2.0' "$build_root/app/jobs/background.jac")" = 2 ] || { echo "the copy's sweep interval was not changed"; exit 1; }
   fi
   build_port "$build_root" "$work/build.log" "${cap[@]}"
   export PARITY_ASSET_DIR="$work/data/files" PARITY_FILES_DB="$work/data/files/files.db"
@@ -141,7 +141,7 @@ elif [ -z "${LINKDING_URL:-}" ] && [ "$target" = "port" ]; then
   # The profile has no API in either app: the original's accounts were set up by its shell script, these by the port's own settings function.
   # WORKAROUND(GAP-059): a page's call cannot be made with an API token.
   change_profile() { # username favicons snapshots [sharing]: a page's call, so it takes a signed-in session
-    curl -sf -X POST -H "Authorization: Bearer $(session_token "$1" parity-pass)" "$LINKDING_URL/__jac/call/api/web_settings/change_profile" \
+    curl -sf -X POST -H "Authorization: Bearer $(session_token "$1" parity-pass)" "$LINKDING_URL/__jac/call/api/web.settings/change_profile" \
       -d "{\"args\":{\"enable_favicons\":$2,\"enable_automatic_html_snapshots\":$2,\"enable_sharing\":${3:-false}}}" >/dev/null \
       || { echo "could not change the profile of $1 with a signed-in session"; exit 1; }
   }

@@ -30,7 +30,7 @@ def session():
 
 def ask(client, url="https://example.com/page", title="", description="", tag_string=""):
     args = {"url": url, "title": title, "description": description, "tag_string": tag_string}
-    return client.post("/__jac/call/api/tag_suggestions/suggest_tags", json={"args": args})
+    return client.post("/__jac/call/api/web.tag_suggestions/suggest_tags", json={"args": args})
 
 
 def suggested(client, **fields):
