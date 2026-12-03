@@ -1,4 +1,4 @@
-# rest_forms
+# forms
 
 Forms: the JSON linkding's API shows for a tag and a bookmark, and a bookmark's fields read from a JSON body.
 

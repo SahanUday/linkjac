@@ -1,4 +1,4 @@
-# rest_call
+# call
 
 Call: one REST request as the router sees it: the method, the path below /api/, the query values and the body.
 

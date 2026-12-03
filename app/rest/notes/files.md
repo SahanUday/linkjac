@@ -1,4 +1,4 @@
-# rest_static
+# files
 
 Static route: a kept favicon at /static/<file>, answered as a file.
 

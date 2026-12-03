@@ -25,49 +25,27 @@ graph layers {
 
     layer jobs { jobs.*; }
 
-    layer rest {
-        rest
-            | rest_assets
-            | rest_static
-            | rest_check
-            | rest_call
-            | rest_reply
-            | rest_forms
-            | rest_paging
-            | rest_tags
-            | rest_bookmarks
-            | rest_user;
-    }
+    layer rest { rest.*; }
 }
 
 graph spaces {
     space api: native {
-        jobs.*
+        rest.*
+            | jobs.*
             | core.*
             | net.*
             | search.*
             | settings_specs
             | profile_settings
             | netscape.*
-            | rest_assets
-            | rest_static
             | web_settings
-            | rest_check
             | admin
             | web_list
             | web_form
             | tag_suggestions
             | web_tags
             | web_actions
-            | web_bulk
-            | rest
-            | rest_call
-            | rest_reply
-            | rest_forms
-            | rest_paging
-            | rest_tags
-            | rest_bookmarks
-            | rest_user;
+            | web_bulk;
     }
 
     space site: browser { pages.* | ui.*; }
@@ -105,13 +83,13 @@ graph import {
         tag_names_of,
     }
 
-    core.bookmarks ++> rest_forms { Bookmark, BookmarkDraft, tag_names_of }
-    core.tags ++> rest_forms { Tag }
-    core.urls ++> rest_forms { is_valid_url }
-    rest_call ++> rest_paging { ApiCall, query_value }
-    rest_call ++> rest_tags { ApiCall, body_object, id_in_path }
-    rest_call ++> rest_bookmarks { ApiCall, body_object, id_in_path, query_value }
-    rest_reply ++> rest_tags | rest_bookmarks {
+    core.bookmarks ++> rest.forms { Bookmark, BookmarkDraft, tag_names_of }
+    core.tags ++> rest.forms { Tag }
+    core.urls ++> rest.forms { is_valid_url }
+    rest.call ++> rest.paging { ApiCall, query_value }
+    rest.call ++> rest.tags { ApiCall, body_object, id_in_path }
+    rest.call ++> rest.bookmarks { ApiCall, body_object, id_in_path, query_value }
+    rest.reply ++> rest.tags | rest.bookmarks {
         ApiReply,
         reply_not_allowed,
         reply_bad_body,
@@ -121,12 +99,12 @@ graph import {
         reply_field_errors,
         reply_not_found,
     }
-    rest_forms ++> rest_tags { tag_json }
-    core.profiles ++> rest_forms { UserProfile }
-    rest_forms ++> rest_bookmarks { DraftReading, bookmark_json, read_draft }
-    rest_paging ++> rest_tags | rest_bookmarks { window_of, page_of, shown_by }
-    core.tags ++> rest_tags { find_tag_by_id, list_tags, delete_tag, find_or_make_tag }
-    core.bookmarks ++> rest_bookmarks {
+    rest.forms ++> rest.tags { tag_json }
+    core.profiles ++> rest.forms { UserProfile }
+    rest.forms ++> rest.bookmarks { DraftReading, bookmark_json, read_draft }
+    rest.paging ++> rest.tags | rest.bookmarks { window_of, page_of, shown_by }
+    core.tags ++> rest.tags { find_tag_by_id, list_tags, delete_tag, find_or_make_tag }
+    core.bookmarks ++> rest.bookmarks {
         Bookmark,
         BookmarkDraft,
         create_bookmark,
@@ -139,13 +117,13 @@ graph import {
     }
     core.bookmarks ++> search.expression { Bookmark, BookmarkDraft, create_bookmark, tag_names_of }
     search.expression ++> search.query { parse_expression, node_matches }
-    search.query ++> rest_bookmarks {
+    search.query ++> rest.bookmarks {
         BookmarkFilter,
         search_bookmarks,
         search_many,
         with_search_settings,
     }
-    core.profiles ++> rest_bookmarks { profile_of, find_profile }
+    core.profiles ++> rest.bookmarks { profile_of, find_profile }
     core.clock ++> search.query { read_instant }
     core.tags ++> netscape.parser { parse_tag_string }
     core.urls ++> netscape.parser { normalize_url }
@@ -218,13 +196,13 @@ graph import {
     core.clock ++> core.assets { now_utc }
     core.profiles ++> core.assets { profile_of }
     core.assets ++> jobs.background { Asset, assets_of, complete_snapshot, fail_snapshot }
-    core.assets ++> rest_bookmarks { ask_for_snapshot, assets_of }
-    core.assets ++> rest_assets { Asset, assets_of, find_asset, delete_asset }
-    core.bookmarks ++> rest_assets { Bookmark }
-    rest_call ++> rest_assets { ApiCall, id_in_path }
-    rest_paging ++> rest_assets { window_of, page_of, shown_by }
-    rest_forms ++> rest_assets { iso_utc }
-    rest_reply ++> rest_assets {
+    core.assets ++> rest.bookmarks { ask_for_snapshot, assets_of }
+    core.assets ++> rest.assets { Asset, assets_of, find_asset, delete_asset }
+    core.bookmarks ++> rest.assets { Bookmark }
+    rest.call ++> rest.assets { ApiCall, id_in_path }
+    rest.paging ++> rest.assets { window_of, page_of, shown_by }
+    rest.forms ++> rest.assets { iso_utc }
+    rest.reply ++> rest.assets {
         ApiReply,
         reply_detail,
         reply_json,
@@ -233,10 +211,10 @@ graph import {
         reply_file,
         reply_not_found,
     }
-    rest_assets ++> rest_bookmarks { assets_route }
-    core.favicons ++> rest_static { find_favicon, favicon_path }
-    rest_reply ++> rest_static { ApiReply, reply_not_allowed, reply_not_found, reply_file }
-    rest_static ++> rest { static_route }
+    rest.assets ++> rest.bookmarks { assets_route }
+    core.favicons ++> rest.files { find_favicon, favicon_path }
+    rest.reply ++> rest.files { ApiReply, reply_not_allowed, reply_not_found, reply_file }
+    rest.files ++> rest.router { static_route }
     core.profiles ++> web_settings { profile_of }
     core.profiles ++> profile_settings { UserProfile, set_custom_css }
     profile_settings ++> web_settings { profile_values, apply_settings }
@@ -248,27 +226,27 @@ graph import {
     settings_specs ++> profile_settings { setting_specs }
     net.address_guard ++> net.fetch { checked_addresses }
     net.fetch ++> net.website { fetch_page }
-    net.website ++> rest_check { load_website_metadata }
-    net.website ++> rest_bookmarks { enhance_with_website_metadata }
-    rest_call ++> rest_check { ApiCall, query_value }
-    rest_reply ++> rest_check { ApiReply, reply_not_allowed, reply_json }
-    core.bookmarks ++> rest_check { find_existing }
-    rest_forms ++> rest_check { bookmark_json }
-    rest_check ++> rest_bookmarks { check_route }
-    rest_call ++> rest_user { ApiCall }
-    rest_reply ++> rest_user { ApiReply, reply_not_allowed, reply_json, reply_not_found }
-    rest_forms ++> rest_user { profile_json }
-    core.profiles ++> rest_user { profile_of }
-    rest_user ++> rest { user_route }
-    rest_call ++> rest { make_call }
-    rest_reply ++> rest { ApiReply, reply_detail, reply_not_found }
-    rest_tags ++> rest { tags_route }
-    rest_bookmarks ++> rest { bookmarks_route, shared_route }
+    net.website ++> rest.check { load_website_metadata }
+    net.website ++> rest.bookmarks { enhance_with_website_metadata }
+    rest.call ++> rest.check { ApiCall, query_value }
+    rest.reply ++> rest.check { ApiReply, reply_not_allowed, reply_json }
+    core.bookmarks ++> rest.check { find_existing }
+    rest.forms ++> rest.check { bookmark_json }
+    rest.check ++> rest.bookmarks { check_route }
+    rest.call ++> rest.user { ApiCall }
+    rest.reply ++> rest.user { ApiReply, reply_not_allowed, reply_json, reply_not_found }
+    rest.forms ++> rest.user { profile_json }
+    core.profiles ++> rest.user { profile_of }
+    rest.user ++> rest.router { user_route }
+    rest.call ++> rest.router { make_call }
+    rest.reply ++> rest.router { ApiReply, reply_detail, reply_not_found }
+    rest.tags ++> rest.router { tags_route }
+    rest.bookmarks ++> rest.router { bookmarks_route, shared_route }
     core.bookmarks ++> web_list { Bookmark, tag_names_of, BookmarkDraft, create_bookmark }
     core.tags ++> web_list { name_key }
     core.profiles ++> web_list { profile_of, UserProfile }
     core.profiles ++> search.query { UserProfile }
-    core.favicons ++> rest_forms | rest { favicon_path }
+    core.favicons ++> rest.forms | rest.router { favicon_path }
     search.query ++> web_list { BookmarkFilter, search_bookmarks, with_search_settings }
     web_list ++> ui.bookmark_list { bookmark_page, ListPage, ListedBookmark, SearchChoices }
     web_settings ++> ui.bookmark_list { save_search_preferences }

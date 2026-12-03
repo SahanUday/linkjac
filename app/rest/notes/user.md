@@ -1,4 +1,4 @@
-# rest_user
+# user
 
 User routes: /api/user/profile/ as linkding's API answers it.
 

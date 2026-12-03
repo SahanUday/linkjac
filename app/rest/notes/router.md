@@ -1,4 +1,4 @@
-# rest
+# router
 
 REST entry: the one endpoint the transport hands every /api/ request to, and the routing of it by path.
 

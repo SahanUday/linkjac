@@ -1,4 +1,4 @@
-# rest_paging
+# paging
 
 Paging: the limit and offset of a list request, and the page linkding's API wraps around a list.
 

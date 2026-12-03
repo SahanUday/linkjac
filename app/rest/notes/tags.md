@@ -1,4 +1,4 @@
-# rest_tags
+# tags
 
 Tag routes: /api/tags/ and /api/tags/<id>/ as linkding's API answers them.
 

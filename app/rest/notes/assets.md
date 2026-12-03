@@ -1,4 +1,4 @@
-# rest_assets
+# assets
 
 Asset routes: /api/bookmarks/<id>/assets/ and what is below it, as linkding's API answers them, for the snapshots of one bookmark.
 

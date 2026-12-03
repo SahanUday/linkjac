@@ -1,4 +1,4 @@
-# rest_reply
+# reply
 
 Reply: what the REST layer answers with: a status and a JSON body, in the shapes linkding's API uses.
 

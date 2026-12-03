@@ -1,4 +1,4 @@
-# rest_check
+# check
 
 Check route: /api/bookmarks/check/, what a page says about itself and the bookmark that already has its address.
 

@@ -1,4 +1,4 @@
-# rest_bookmarks
+# bookmarks
 
 Bookmark routes: /api/bookmarks/ and /api/bookmarks/<id>/ as linkding's API answers them.
 

@@ -25,9 +25,9 @@ plugin = "rest_bridge"
 
 [transport.rest_bridge]
 api_prefix = "/api/"
-call_path = "/__jac/call/api/rest/handle"
-public_call_path = "/__jac/call/api/rest/handle_public"
-# WORKAROUND(GAP-066): api_prefix and static_prefix are named again in impl/rest_paging.impl.jac and favicons.jac.
+call_path = "/__jac/call/api/rest.router/handle"
+public_call_path = "/__jac/call/api/rest.router/handle_public"
+# WORKAROUND(GAP-066): api_prefix and static_prefix are named again in rest/impl/paging.impl.jac and core/favicons.jac.
 static_prefix = "/static/"
 
 # The address the cli app calls by default (neojac docs apps/crossings); JAC_REMOTE_API overrides it where the program runs.
