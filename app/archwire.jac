@@ -1,16 +1,6 @@
 graph layers {
     layer domain {
-        clock
-            | ids
-            | urls
-            | tags
-            | bookmarks
-            | matching
-            | search_expression
-            | search
-            | profiles
-            | netscape.*
-            | bulk_changes;
+        search.* | clock | ids | urls | tags | bookmarks | profiles | netscape.* | bulk_changes;
     }
 
     layer service { admin; }
@@ -54,14 +44,12 @@ graph layers {
 
 graph spaces {
     space api: native {
-        clock
+        search.*
+            | clock
             | ids
             | urls
             | tags
             | bookmarks
-            | matching
-            | search_expression
-            | search
             | profiles
             | settings_specs
             | profile_settings
@@ -120,10 +108,10 @@ graph import {
     ids ++> bookmarks { next_bookmark_id }
     urls ++> bookmarks { normalize_url }
     tags ++> bookmarks { Tag, find_or_make_tag, parse_tag_string, name_key }
-    tags ++> matching { name_key }
-    bookmarks ++> matching { Bookmark, tag_names_of }
-    matching ++> search_expression | search { has_text, has_tag }
-    bookmarks ++> search {
+    tags ++> search.matching { name_key }
+    bookmarks ++> search.matching { Bookmark, tag_names_of }
+    search.matching ++> search.expression | search.query { has_text, has_tag }
+    bookmarks ++> search.query {
         Bookmark,
         BookmarkDraft,
         create_bookmark,
@@ -164,16 +152,16 @@ graph import {
         draft_of,
         list_bookmarks,
     }
-    bookmarks ++> search_expression { Bookmark, BookmarkDraft, create_bookmark, tag_names_of }
-    search_expression ++> search { parse_expression, node_matches }
-    search ++> rest_bookmarks {
+    bookmarks ++> search.expression { Bookmark, BookmarkDraft, create_bookmark, tag_names_of }
+    search.expression ++> search.query { parse_expression, node_matches }
+    search.query ++> rest_bookmarks {
         BookmarkFilter,
         search_bookmarks,
         search_many,
         with_search_settings,
     }
     profiles ++> rest_bookmarks { profile_of, find_profile }
-    clock ++> search { read_instant }
+    clock ++> search.query { read_instant }
     tags ++> netscape.parser { parse_tag_string }
     urls ++> netscape.parser { normalize_url }
     clock ++> netscape.exporter { epoch_of, read_epoch }
@@ -294,9 +282,9 @@ graph import {
     bookmarks ++> web_list { Bookmark, tag_names_of, BookmarkDraft, create_bookmark }
     tags ++> web_list { name_key }
     profiles ++> web_list { profile_of, UserProfile }
-    profiles ++> search { UserProfile }
+    profiles ++> search.query { UserProfile }
     favicons ++> rest_forms | rest { favicon_path }
-    search ++> web_list { BookmarkFilter, search_bookmarks, with_search_settings }
+    search.query ++> web_list { BookmarkFilter, search_bookmarks, with_search_settings }
     web_list ++> ui.bookmark_list { bookmark_page, ListPage, ListedBookmark, SearchChoices }
     web_settings ++> ui.bookmark_list { save_search_preferences }
     ui.search_preferences ++> ui.bookmark_list { SearchPreferences }

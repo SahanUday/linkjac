@@ -1,4 +1,4 @@
-# search
+# query
 
 Search: a query string and filters turned into the bookmarks of one owner that match, in order.
 

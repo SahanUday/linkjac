@@ -1,4 +1,4 @@
-# search_expression
+# expression
 
 Search expression: linkding's search language (and, or, not, quotes, parentheses, #tags, !keywords) read into a tree and tested on a bookmark.
 
